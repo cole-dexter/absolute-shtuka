@@ -358,12 +358,15 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
       : {yaw,pitch};
     go({...v,target:[...p],distance:clamp(fit*.40,bounds.radius*.65,bounds.radius*2.4)});
   }
-  function setGeometry(g) {
+  function setGeometry(g, {keepCamera=false} = {}) {
     const initial=!geometry, oldFit=fit, oldCenter=bounds.center;
     geometry=g;
     painter.load(g);
     bounds=measure(g.positions);
     fit=fitDistance(defaultView.yaw,defaultView.pitch);
+    // Different readings of the same marked places share an exact world frame.
+    // Retain the current orbit, focal target and zoom when the caller switches readings.
+    if(keepCamera && !initial) {request(); return;}
     if(initial) {
       target=[...bounds.center]; distance=fit;
     } else if(focused>=0 && g.anchors[focused]) {
