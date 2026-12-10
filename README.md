@@ -1,30 +1,49 @@
 # Shtuka Observatory
 
-An interactive 3D sculpture and arithmetic notebook investigating what a proposed absolute shtuka might encode. The live geometry is generated in the browser, with orbit, zoom, touch controls, site inspection, adjustable twist, a gold trace and PNG export.
+An interactive 3D guide to shtukas and elliptic curves. How much can you learn about a global object from what happens at a few marked places? Rotate a woven model of a proposed *absolute shtuka*, then follow a single thread through examples where the comparison can be calculated exactly.
+
+**[Open the 3D viewer](https://cole-dexter.github.io/absolute-shtuka/)** · [Try the Legendre experiment](https://cole-dexter.github.io/absolute-shtuka/#comparison) · [Read the research notes](RESEARCH.md)
+
+[![A woven sculpture with three marked sites beside a period torus with a gold cycle.](docs/media/viewer-preview.jpg)](https://cole-dexter.github.io/absolute-shtuka/)
+
+## Follow the gold thread
+
+1. Open the [Legendre comparison](https://cole-dexter.github.io/absolute-shtuka/#comparison). The default example, `3 + 125 = 128`, gives an elliptic curve with parameter λ = 3/128. Its complex points form the torus on screen.
+2. Under **Cyclic isogeny**, select **Quotient by ⟨τ/3⟩**. This map sends the curve to one with parameter λ′ = 27/32. The gold loop winds three times around its image. The viewer draws its path once and labels it **×3**.
+3. Select **Around 0**. Following a loop around a puncture in the parameter space changes the gold winding from (0, 3) to (2, 3). **Clear** takes you back.
+4. Scroll to **One complex torus, two arithmetic forms**. At prime 7, switch **Quadratic twist** from +1 to −1. The source curve’s point count changes from 12 to 4 while its complex torus looks the same.
+
+## What each model shows
+
+A classical shtuka carries a bundle and a rule comparing it with its Frobenius pullback. The marked places where that rule can have zeros, poles, or other modifications are called its *legs*.
+
+| Model | What to look for |
+| --- | --- |
+| **Absolute candidate** | The woven surface represents a collection of local lattices. The three marked sites and the gold comparison thread illustrate one possible arrangement. |
+| **Legendre comparison** | A computed period ratio shapes the torus. Transport cycles around three punctures, explore degree-three quotients, and compare a point count with a period calculation of Frobenius. |
+| **Classical shtuka** | Two different comparison maps over the field of five elements have the same two zeros and one pole. Switch between them to see what the shared silhouette leaves out. |
+| **Arithmetic contacts** | For a coprime triple, inspect which primes meet 0, 1, or ∞. Switch to the pole order of the elliptic j-invariant to see how the same prime can register differently. |
+
+The absolute view is an independent visual interpretation. Levent Alpöge’s December 7, 2026 release announced a candidate notion of absolute shtuki. Its 41 public Lean files omit the definition. The research notes date the evidence, cite the announcement, and work through the mathematics behind the other views. [Sources and scope](RESEARCH.md#what-is-public)
+
+## Using the viewer
+
+Drag to orbit and pinch or scroll to zoom. Tap a marked site to inspect it. With the canvas focused, use the arrow keys to orbit and **+** or **−** to zoom. **Save image** exports the current view as a PNG.
 
 ## Run locally
 
-Serve the static site directory using a local HTTP server. In the GitHub Pages layout the site directory is `docs`.
+The viewer is a static site. All geometry and arithmetic run in the browser. From the repository root, start a local server with Python 3.
 
 ```sh
 python3 -m http.server 8000 --directory docs
 ```
 
-Open http://localhost:8000/. The viewer uses ES modules and requires HTTP for local use. All rendering and arithmetic run on the device. The site has no package installation, build step, cloud API or runtime CDN dependency.
+Open [localhost:8000](http://localhost:8000/). GitHub Pages serves the same `docs/` directory from `main`. The renderer uses WebGL with a canvas fallback.
 
-## Models
+To check the arithmetic and geometry, run the test suite with Node.js 22 or newer.
 
-- **Absolute candidate** is an artist’s interpretation of the local-lattice hypothesis. The work of Alpöge and collaborators as of December 10, 2026 does not give this sculpture a canonical three-dimensional topology.
-- **[Legendre comparison](https://cole-dexter.github.io/absolute-shtuka/#comparison)** computes a marked period torus and its integral cycle transport. Walk a cycle around 0, 1 and infinity. Explore two degree-three quotient tori, see how loops permute all four possible kernels, and follow the marked cycle through each displayed isogeny. On the source fiber, switch arithmetic forms and compare a finite-field point count with an independent period computation of the ordinary Frobenius unit root modulo the square of the selected prime. Four simulated trace measurements distinguish 16 twists under an explicit ramification assumption.
-- **Classical shtuka** realizes exact local orders on the projective line over the field of five elements. Switch between two inequivalent comparison maps with identical orders.
-- **Arithmetic contacts** shows where a coprime triple meets the boundary. Switch between contact depth and the pole order of the elliptic j-invariant to see how the two measurements differ at 2. A separate ledger checks the product formula for the determinant of a rational two-dimensional comparison.
+```sh
+node --test tests/*.mjs
+```
 
-Read [the reconstruction and its limits](RESEARCH.md) for the definitions, original calculations, evidence and alternatives. Rendering uses WebGL 2 or WebGL 1, with a projected vector fallback when hardware acceleration is unavailable. Use arrow keys on the focused viewport to orbit, +/− to zoom and Escape to leave expanded view.
-
-## GitHub Pages
-
-The self-contained site can be published from the `main` branch, `/docs` folder. An empty `.nojekyll` file preserves the static site as written. Relative asset paths also work under a project subdirectory.
-
-## Verification
-
-With Node.js 22 or newer, run `node --test tests/*.mjs` to check the exact examples and generated geometry.
+For a mathematical correction or a rendering bug, include the model, selected inputs, and what you expected to see. [Open an issue](https://github.com/cole-dexter/absolute-shtuka/issues)
