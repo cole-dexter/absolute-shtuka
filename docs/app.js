@@ -1,7 +1,7 @@
 import {buildGeometry} from './geometry.js';
-import {createComparison} from './comparison.js';
+import {createComparison} from './comparison.js?v=legendre-1';
 import {createRenderer} from './renderer.js';
-import {modes,arithmeticModel,triples,sources} from './models.js';
+import {modes,arithmeticModel,triples,sources} from './models.js?v=legendre-1';
 const $=id=>document.getElementById(id);
 const stage=$('viewport'), buttons=$('sites'), markers=$('markers');
 let mode='absolute', model=modes.absolute, selected=-1, variant=0, auto=false, frame=0, cameraState=null;
@@ -100,6 +100,6 @@ $('scene').addEventListener('keydown',e=>{const moves={ArrowLeft:[-.12,0],ArrowR
 function expanded(v){stage.classList.toggle('expanded',v);$('full').setAttribute('aria-label',v?'Exit expanded viewer':'Expand viewer');document.body.style.overflow=v?'hidden':''}
 $('full').onclick=()=>expanded(!stage.classList.contains('expanded'));document.addEventListener('keydown',e=>{if(e.key==='Escape')expanded(false)});
 $('capture').onclick=()=>{const a=el('a');a.href=renderer.snapshot();a.download='shtuka-'+mode+'.png';a.click()};
-for(const b of document.querySelectorAll('.jump'))b.onclick=()=>{location.hash='observatory';changeMode(b.dataset.mode);window.scrollTo(0,0)};
+for(const b of document.querySelectorAll('.jump[data-mode]'))b.onclick=()=>{location.hash='observatory';changeMode(b.dataset.mode);window.scrollTo(0,0)};
 for(const [name,desc,url] of sources){const a=el('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.append(el('strong','',name),el('small','',desc));$('sources').append(a)}
 window.addEventListener('hashchange',nav);changeMode('absolute');nav();

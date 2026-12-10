@@ -4,7 +4,7 @@ import {periodRatio, transport} from './legendre.js';
 import {buildPeriodGeometry} from './period-geometry.js';
 import {frobeniusProbe, unitRootComparison} from './frobenius.js';
 import {candidatesAfterPrimes} from './descent.js';
-import {triples} from './models.js';
+import {triples} from './models.js?v=legendre-1';
 
 const $ = id => document.getElementById(id);
 const symbols = {zero:'0', one:'1', infinity:'∞'};
