@@ -61,3 +61,51 @@ Two pieces would particularly change the picture:
 2. **A quantitative global theorem.** In the Diophantine interpretation, derive a bound of the shape $h(x)\le(1+\varepsilon)\log\operatorname{rad}(abc)+C_\varepsilon$ over $\mathbb Q$, with $C_\varepsilon$ independent of the triple. The product formula gives an equality for each scalar determinant. The height uses positive parts of local logarithms. Cancellation of their signed sum alone gives no bound of this form. Over general number fields the normalizations and discriminant terms require their own comparison. [Announced statements and normalization](https://www.math.uwaterloo.ca/~mrubinst/alpoge_41_statements/)
 
 A productive next test is to fix two comparisons with identical local orders, as above, and ask whether a proposed global invariant distinguishes them. On the arithmetic side, one can test whether finite and archimedean metrics arise from the same independently defined construction. A successful new comparison would change what the viewer can faithfully encode. More winding, more strands or a better geometric embedding would only change the sculpture.
+
+## A global comparison we can recover on the Legendre family
+
+**December 10, 2026.** Let $U=\mathbf P^1_{\mathbf Q}\setminus\{0,1,\infty\}$ and $E_x:y^2=z(z-1)(z-x)$. There is an actual rank-two integral local system on $U(\mathbf C)$ whose fiber is $H_1(E_x(\mathbf C),\mathbf Z)$. Transport identifies the cycles along any specified path. Frobenius descent over a number field is a further question. Brox’s dated reconstruction singles out this family and identifies a missing global operation even after constructing local comparisons. The Waterloo reconstruction describes constraints on norms and leaves the arithmetic comparison unspecified. [Brox, checkpoint CP-045, pinned December 10 snapshot](https://github.com/JoseBrox/Absolute-shtukas-reverse-engineering/blob/dadffaafa8543a4715dec9fd496d13d68b6ee19d/checkpoints/CP-045-collision-relative-comparison.md) · [Waterloo, December 9, §§9 and 14](https://www.math.uwaterloo.ca/~mrubinst/alpoge_41_statements/forty-one-statements-detective.pdf)
+
+**Why two local shears determine the third.** Use positively oriented based loops and column vectors. In a symplectic basis the Legendre monodromies at 0 and 1 are squared transvections $T_v(u)=u+2\det(v,u)v$ on primitive vanishing cycles $v,w$. The local monodromy at infinity has trace $-2$. Write $N_v(u)=\det(v,u)v$. Its trace is zero, and $N_vN_w(u)=\det(v,w)\det(w,u)v$, with trace $-\det(v,w)^2$. Consequently
+$$
+\operatorname{tr}(T_vT_w)=2-4\det(v,w)^2.
+$$
+The product and its inverse have the same trace in $\mathrm{SL}_2$. The trace at infinity therefore forces $|\det(v,w)|=1$. Reversing the sign of a vanishing cycle leaves its transvection unchanged, so an oriented pair is an integral basis. Within these hypotheses the ordered tuple is determined up to simultaneous change of integral symplectic basis. In the viewer’s loop convention the chronological word $0,1,\infty$ acts by
+$$
+M_\infty M_1 M_0=I,\qquad
+M_0=\begin{pmatrix}1&2\\0&1\end{pmatrix},\quad
+M_1=\begin{pmatrix}1&0\\-2&1\end{pmatrix},\quad
+M_\infty=(M_1M_0)^{-1}=\begin{pmatrix}-3&-2\\2&1\end{pmatrix}.
+$$
+These are exact homology actions. A different choice of based loops can change the formulas. [Stix, §5.1, Lemma 16 and Remark 17](https://www.math.uni-frankfurt.de/~stix/research/preprints/STIX-birSCoverQthmAB20140227.pdf) · [Katz, Chapter 15, local classes](https://web.math.princeton.edu/~nmk/mellin398.pdf)
+
+**One complex torus, two arithmetic forms.** For $0<x<1$, normalize the first period to 1. The other is $\tau=iK(\sqrt{1-x})/K(\sqrt{x})$, where $K$ uses the elliptic modulus. Gauss’s arithmetic-geometric mean gives $\operatorname{Im}\tau=\operatorname{AGM}(1,\sqrt{1-x})/\operatorname{AGM}(1,\sqrt{x})$. Opposite edges of the period rectangle are identified. Its torus embedding in three dimensions illustrates that identification. [NIST DLMF 19.8.5](https://dlmf.nist.gov/19.8.E5) · [NIST DLMF 23.15](https://dlmf.nist.gov/23.15)
+
+Put $g(z)=z(z-1)(z-x)$. The families $y^2=g(z)$ and $y^2=-g(z)$ become isomorphic over $\mathbf Q(i)$ by $y\mapsto i y$. Their complex cycle transports and period ratios agree. At $x=3/128$, reduction gives $x=5$ at both primes in the table. Count solutions by testing every $y,z\in\mathbf F_p$ and adding the point at infinity. The Frobenius trace is $a_p=p+1-\#E(\mathbf F_p)$.
+
+| Good prime | Points, original | Points, twisted | Frobenius traces |
+| --- | ---: | ---: | --- |
+| 7 | 12 | 4 | $-4,+4$ |
+| 13 | 16 | 16 | $-2,-2$ |
+
+Here $-1$ is a square modulo 13 and a nonsquare modulo 7. At good odd primes, the quadratic character sum for $a_p$ is multiplied by the character of $-1$ under this twist. Thus complete complex monodromy still leaves a detectable arithmetic ambiguity.
+
+**An obstruction on the base.** Every nonconstant algebraic self-map of $U$ has degree one. Extend it to a rational map of degree $d$ on the projective line and base-change to $\mathbf C$. All preimages of the three punctures lie among those same three points. The ramification contribution over the punctures is at least $3d-3$, whereas Riemann–Hurwitz gives total ramification $2d-2$. Hence $d=1$. A characteristic-zero global self-map of this base cannot supply a degree-$p$ Frobenius lift. For example, $t^p=1$ gives $p$ distinct roots in characteristic zero which coalesce in characteristic $p$. Formal local lifts, correspondences and operations on another factor remain possible. [Stacks Project, 0C1B](https://stacks.math.columbia.edu/tag/0C1B)
+
+**A test for a proposed comparison.** If a candidate specifies two pullbacks of a bundle with connection to a correspondence, require its comparison to intertwine their connections and identify the local monodromies there. A candidate for arithmetic descent must also predict which good-prime Frobenius data belong to each twist. An intrinsic rule selecting the correspondence and an independently established global height estimate remain missing. These calculations provide tests for a future definition, without identifying the Legendre system with Alpöge’s announced object.
+
+**Conditional arithmetic descent.** Fix the geometric Legendre representation, its chosen identification, its determinant, and one existing rank-two $\ell$-adic extension to $\pi_1(U_{\mathbf Q})$. For any second extension, $\rho_2(g)\rho_1(g)^{-1}$ centralizes the geometric image because both induce the same conjugation there. Commuting with the two displayed shears forces a matrix to be scalar. Equal determinants force that scalar to be $\pm1$. The resulting scalars form a character trivial on geometric monodromy, hence a quadratic character of $G_{\mathbf Q}$ (including the trivial character). Conversely every such twist preserves these data. [Geometric fundamental-group exact sequence](https://stacks.math.columbia.edu/tag/0BTX)
+
+Impose the additional hypothesis that this character is unramified outside $2,3,5$ at finite places. Its 16 possibilities have squareclasses generated by $-1,2,3,5$. For $x=3/128$ the computed traces at $7,13,17,31$ are $(-4,-2,6,8)$. The quadratic-character signs of those four generators, in that order, are $(-,+,-,-),(+,-,+,-),(+,+,-,-),(-,+,-,+)$ respectively at the four primes. Encoding minus by 1 gives a matrix of rank four over $\mathbf F_2$. These four simulated probes distinguish all 16 twists within the model. If ramification is restricted further to 2, only $1,-1,2,-2$ remain, and $7,13$ suffice. No such ramification restriction or trace measurements for an absolute shtuka have been supplied.
+
+**Local transport test.** On a regular simply connected complex chart, write horizontal solutions as $Y'=A(t)Y$. For a specified holomorphic pullback $t\mapsto\sigma(t)$, an invertible comparison taking pulled-back solutions to solutions satisfies $F'=A(t)F-\sigma'(t)F A(\sigma(t))$. A prescribed invertible $F(t_0)$ fixes a unique local solution wherever the two connections are regular. Descent across loops requires compatible holonomies. This calculation neither selects the pullback nor supplies an integral arithmetic normalization.
+
+### Recovering an ordinary Frobenius eigenvalue from the period series
+
+This gives the candidate a numerical test independent of the complex winding picture. Write $F_N(z)=\sum_{k=0}^{N-1}\binom{2k}{k}^2(z/16)^k$. At a good ordinary odd prime let $s$ be the Teichmüller lift of the reduced parameter through precision $p^2$. The signed quotient $(-1)^{(p-1)/2}F_{p^2}(s)/F_p(s^p)$ computes the untwisted Frobenius unit eigenvalue modulo $p^2$; multiply by the quadratic character of $d$ for the constant twist. The denominator is a unit on the ordinary locus. Supersingular fibers have no unit root. [Beukers and Vlasenko, equation (1) and Remark 3.3](https://arxiv.org/pdf/1907.10390) · [Kedlaya, Theorems 0.3.5 and 0.3.8](https://assets.cambridge.org/97810091/23341/excerpt/9781009123341_excerpt.pdf)
+
+At $x=3/128$ and $p=7$, the residue is 5 and $s=19\pmod{49}$. Direct sums give numerator 2 and denominator 39, hence the signed quotient is $-2/39=10\pmod{49}$. Independently, counting points gives $T^2+4T+7$, whose unique unit root modulo 49 is 10. The opposite quadratic twist gives 39 by both methods. This calculation recovers one local eigenvalue to stated precision, with the Legendre family and its normalization as inputs. It supplies neither a global arithmetic comparison matrix nor a bound on heights.
+
+### Which local defect should deform the fabric?
+
+For $x=a/c$ with coprime $a+b=c$, the classical Legendre formula reduces to $j=2^8(a^2+ab+b^2)^3/(abc)^2$. At a prime dividing $abc$, the factor $a^2+ab+b^2$ is a unit by coprimality. Writing $d=v_p(abc)$, the valuation of $j$ is therefore $-2d$ at odd contact primes and $8-2d$ at 2. The arithmetic view can switch between the contact depth and the pole order $\max(0,-v_p(j))$ of the global invariant. For $1+8=9$, the contact at 2 has depth 3, while $v_2(j)=2$ and its pole order is zero. This does not certify good reduction of the displayed Weierstrass model at 2. [Silverman, The Arithmetic of Elliptic Curves, Chapter III, Proposition 1.7](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/silverman.pdf)

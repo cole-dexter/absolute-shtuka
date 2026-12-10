@@ -15,8 +15,9 @@ Open http://localhost:8000/. The viewer uses ES modules and requires HTTP for lo
 ## Models
 
 - **Absolute candidate** is an artist’s interpretation of the local-lattice hypothesis. The work of Alpöge and collaborators as of December 10, 2026 does not give this sculpture a canonical three-dimensional topology.
+- **[Legendre comparison](https://cole-dexter.github.io/absolute-shtuka/#comparison)** computes a marked period torus and its integral cycle transport. Walk around 0, 1 and infinity; switch arithmetic forms; compare a finite-field point count with an independent period computation of the ordinary Frobenius unit root modulo the square of the selected prime. Four simulated trace measurements distinguish 16 twists under an explicit ramification assumption.
 - **Classical shtuka** realizes exact local orders on the projective line over the field of five elements. Switch between two inequivalent comparison maps with identical orders.
-- **Arithmetic contacts** computes distinct boundary primes and contact orders for a chosen coprime triple, and checks the product formula for the determinant of a rational two-dimensional comparison.
+- **Arithmetic contacts** shows where a coprime triple meets the boundary. Switch between contact depth and the pole order of the elliptic j-invariant to see how the two measurements differ at 2. A separate ledger checks the product formula for the determinant of a rational two-dimensional comparison.
 
 Read [the reconstruction and its limits](RESEARCH.md) for the definitions, original calculations, evidence and alternatives. Rendering uses WebGL 2 or WebGL 1, with a projected vector fallback when hardware acceleration is unavailable. Use arrow keys on the focused viewport to orbit, +/− to zoom and Escape to leave expanded view.
 

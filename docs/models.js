@@ -1,4 +1,9 @@
 export const sources = [
+  ['Monodromy of the Legendre family', 'Chao Li · notes from Stefan Patrikis’s course · Example 23', 'https://www.math.columbia.edu/~chaoli/docs/PureMotives.html'],
+  ['Periods and the arithmetic–geometric mean', 'NIST Digital Library of Mathematical Functions · §19.8', 'https://dlmf.nist.gov/19.8'],
+  ['The arithmetic fundamental group', 'The Stacks Project · §58.14', 'https://stacks.math.columbia.edu/tag/0BTU'],
+  ['Dwork Crystals II', 'Frits Beukers and Masha Vlasenko · equation (1)', 'https://arxiv.org/pdf/1907.10390'],
+  ['The Legendre unit root', 'Kiran S. Kedlaya · p-adic Differential Equations, Theorems 0.3.5 and 0.3.8', 'https://assets.cambridge.org/97810091/23341/excerpt/9781009123341_excerpt.pdf'],
   ['The released statements', 'Levent Alpöge · original Lean archive', 'https://alpo.ge/statements_only.tar.gz'],
   ['Forty-one statements and a missing definition', 'Waterloo-hosted reconstruction · §14 · December 9, 2026', 'https://www.math.uwaterloo.ca/~mrubinst/alpoge_41_statements/forty-one-statements-detective.pdf'],
   ['Absolute shtukas reverse engineering', 'José Brox · alternative research program', 'https://github.com/JoseBrox/Absolute-shtukas-reverse-engineering'],
@@ -14,6 +19,13 @@ export const modes = {
     details:['A marked site stands for a possible local defect. Its position on the ribbon is a drawing choice.','A comparison could change a local lattice here. The public statements leave its action unspecified.','Three sites illustrate one configuration. The proposed theory has no publicly specified number of legs.'],
     formula:'Local lattices · global comparison?',
     foot:'The loop, its twist, and the three branches are a spatial metaphor. The absolute comparison is unknown.'
+  },
+  comparison: {
+    title:'Legendre comparison', status:'Exact complex fiber · projected to 3D',
+    text:'This smooth elliptic fiber has two independent cycles. The marked points 0, 1 and ∞ belong to its parameter space. Traveling around them changes a cycle on the fiber.',
+    labels:[], names:[], orders:[], details:[],
+    formula:'Eλ(ℂ) ≅ ℂ / (ℤ + τℤ)',
+    foot:'The marked flat torus has the computed period ratio. Its mesh is a stereographic image of a product of circles in four dimensions. The gold winding shows the transported homology class.'
   },
   classical: {
     title:'Function-field shtuka',status:'Defined example',
@@ -48,6 +60,9 @@ export function arithmeticModel(id){
  });
  logs.push({name:'Real place',value:Math.log(a*b/(c*c)),exp:null});
  return {...modes.arithmetic, logs, labels:values.map(v=>String(v.p)), names:values.map(v=>'Prime '+v.p+' · boundary '+v.boundary), orders:values.map(v=>v.depth),
+   // At each contact prime, a²+ab+b² is a unit. Thus v_p(j) follows
+   // from j = 2^8 (a²+ab+b²)^3 / (abc)^2 even at the prime 2.
+   jOrders:values.map(({p,depth})=>(p===2?8:0)-2*depth),
    details:values.map(v=>'At '+v.p+', the coordinate '+v.local+' has valuation '+v.depth+'. The section x = '+a+'/'+c+' meets '+v.boundary+' with this multiplicity.'),
    formula:a+' + '+b+' = '+c+'   ·   rad(abc) = '+primes.reduce((x,y)=>x*y,1),foot:modes.arithmetic.foot
  };

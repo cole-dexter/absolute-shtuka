@@ -25,3 +25,9 @@ test('woven mesh is finite and indexed on edge-case controls',()=>{
   assert.ok(mesh.indices.every(i=>i<mesh.positions.length/3));
  }
 });
+
+test('boundary contact and elliptic j-pole separate in residue characteristic two',()=>{
+ assert.deepEqual(arithmeticModel(0).jOrders,[-6,-2,-6]);
+ assert.deepEqual(arithmeticModel(1).jOrders,[2,-4]);
+ assert.deepEqual(arithmeticModel(2).jOrders,[0,-8,-2]);
+});
