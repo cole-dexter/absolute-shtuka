@@ -1,0 +1,471 @@
+// A perspective camera shared by the lit mesh, the canvas fallback and annotation hit tests.
+const DOT = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const SUB = (a, b) => a.map((v, i) => v - b[i]);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const fov = Math.tan(33 * Math.PI / 360);
+const defaultView = { yaw: 0.16, pitch: 0.16 };
+
+function axes(yaw, pitch) {
+  const sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch);
+  return { right: [cy, 0, -sy], up: [-sy * sp, cp, -cy * sp], back: [sy * cp, sp, cy * cp] };
+}
+
+function measure(positions) {
+  const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < positions.length; i += 3) {
+    for (let j = 0; j < 3; j++) {
+      low[j] = Math.min(low[j], positions[i + j]);
+      high[j] = Math.max(high[j], positions[i + j]);
+    }
+  }
+  if (!positions.length) return { center: [0, 0, 0], radius: 2 };
+  return { center: low.map((v, i) => (v + high[i]) / 2), radius: Math.max(0.3, Math.hypot(...SUB(high, low)) / 2) };
+}
+
+function project(point, camera) {
+  const delta = SUB(point, camera.target);
+  const depth = camera.distance - DOT(delta, camera.back);
+  const scale = camera.height / (2 * fov * Math.max(0.0001, depth));
+  return [camera.width / 2 + scale * DOT(delta, camera.right), camera.height / 2 - scale * DOT(delta, camera.up), depth, scale];
+}
+
+function createGlPainter(canvas) {
+  const options = { antialias: true, alpha: false, powerPreference: 'low-power', preserveDrawingBuffer: false };
+  let gl = canvas.getContext('webgl2', options);
+  const modern = !!gl;
+  if (!gl) gl = canvas.getContext('webgl', options);
+  if (!gl || (!modern && !gl.getExtension('OES_element_index_uint'))) return null;
+  const header = modern ? '#version 300 es\n' : '';
+  const vertexIn = modern ? 'in' : 'attribute';
+  const vertexOut = modern ? 'out' : 'varying';
+  const fragmentIn = modern ? 'in' : 'varying';
+  const fragHeader = header + 'precision highp float;\n' + (modern ? 'out vec4 finalColor;\n' : '');
+  const output = modern ? 'finalColor' : 'gl_FragColor';
+  const buffers = [];
+  const programs = [];
+
+  function compile(type, source) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+      const reason = gl.getShaderInfoLog(shader);
+      gl.deleteShader(shader);
+      throw new Error(reason || 'Shader compilation failed');
+    }
+    return shader;
+  }
+  function program(vertex, fragment) {
+    const vs = compile(gl.VERTEX_SHADER, vertex);
+    const fs = compile(gl.FRAGMENT_SHADER, fragment);
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) || 'Program link failed');
+    programs.push(prog);
+    return prog;
+  }
+  function buffer() {
+    const out = gl.createBuffer();
+    buffers.push(out);
+    return out;
+  }
+
+  const backdrop = program(
+    header + vertexIn + ' vec2 aClip;' + vertexOut + ' vec2 vUV; void main(){vUV=aClip;gl_Position=vec4(aClip,0.,1.);}',
+    fragHeader + fragmentIn + ' vec2 vUV; void main(){' +
+      'float light=exp(-1.55*dot(vUV-vec2(-.10,.20),vUV-vec2(-.10,.20)));' +
+      'float grain=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5;' +
+      output + '=vec4(mix(vec3(.035,.049,.064),vec3(.091,.133,.153),light)+grain*.006,1.);}'
+  );
+  const meshProgram = program(header + `
+    precision highp float;
+    ${vertexIn} vec3 aPosition;
+    ${vertexIn} vec3 aNormal;
+    ${vertexIn} vec3 aColor;
+    uniform mat4 uClip;
+    ${vertexOut} vec3 vPosition;
+    ${vertexOut} vec3 vNormal;
+    ${vertexOut} vec3 vColor;
+    void main(){
+      vPosition=aPosition; vNormal=aNormal; vColor=aColor;
+      gl_Position=uClip*vec4(aPosition,1.);
+    }
+  `, fragHeader + `
+    ${fragmentIn} vec3 vPosition;
+    ${fragmentIn} vec3 vNormal;
+    ${fragmentIn} vec3 vColor;
+    uniform vec3 uEye;
+    void main(){
+      vec3 n=normalize(vNormal);
+      vec3 view=normalize(uEye-vPosition);
+      if (dot(n,view)<0.) n=-n;
+      vec3 light=normalize(vec3(-.48,.87,.85));
+      vec3 fill=normalize(vec3(.64,.12,-.76));
+      vec3 ref=reflect(-view,n);
+      float env=.29+.22*(n.y*.5+.5)+.54*max(0.,dot(n,light))+.22*max(0.,dot(n,fill));
+      float sheen=pow(max(0.,dot(n,normalize(light+view))),52.);
+      float softbox=smoothstep(.38,.96,ref.y)*(.32+.68*smoothstep(-.62,.16,-ref.x));
+      float strip=pow(max(0.,1.-abs(dot(ref,normalize(vec3(.74,.22,.61)))-.08)),22.);
+      float rim=pow(1.-max(0.,dot(n,view)),3.);
+      vec3 pigment=vColor*env;
+      vec3 steel=mix(vec3(.68,.83,.90),vColor,.42);
+      vec3 lit=pigment+steel*(.38*softbox+.21*strip+.50*sheen+.15*rim);
+      ${output}=vec4(min(lit,vec3(.99)),1.);
+    }
+  `);
+  const tri = buffer(), pos = buffer(), normal = buffer(), color = buffer(), indices = buffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, tri);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+  const clipPoint = gl.getAttribLocation(backdrop, 'aClip');
+  const attribs = ['aPosition','aNormal','aColor'].map(n => gl.getAttribLocation(meshProgram,n));
+  const clipUniform = gl.getUniformLocation(meshProgram,'uClip');
+  const eyeUniform = gl.getUniformLocation(meshProgram,'uEye');
+  let count = 0;
+
+  return {
+    load(g) {
+      [pos, normal, color].forEach((b, i) => {
+        gl.bindBuffer(gl.ARRAY_BUFFER,b);
+        gl.bufferData(gl.ARRAY_BUFFER,[g.positions,g.normals,g.colors][i],gl.STATIC_DRAW);
+      });
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, g.indices, gl.STATIC_DRAW);
+      count = g.indices.length;
+    },
+    draw(c) {
+      gl.viewport(0,0,canvas.width,canvas.height);
+      gl.disable(gl.DEPTH_TEST);
+      gl.useProgram(backdrop);
+      // The fullscreen triangle and the sculpture share the default vertex array.
+      for (const a of attribs) gl.disableVertexAttribArray(a);
+      gl.enableVertexAttribArray(clipPoint);
+      gl.bindBuffer(gl.ARRAY_BUFFER,tri);
+      gl.vertexAttribPointer(clipPoint,2,gl.FLOAT,false,0,0);
+      gl.drawArrays(gl.TRIANGLES,0,3);
+      gl.disableVertexAttribArray(clipPoint);
+      if (!count) return;
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      gl.useProgram(meshProgram);
+      const eye = c.target.map((v,i) => v + c.back[i] * c.distance);
+      const near = Math.max(.001,c.radius*.003);
+      const far = c.distance + c.radius * 20;
+      const zScale = -(far + near)/(far - near);
+      const zOffset = -2 * far * near/(far-near);
+      const sx = c.height/(fov*c.width), sy = 1/fov;
+      const rows = [
+        [...c.right.map(v=>v*sx),-DOT(c.right,eye)*sx],
+        [...c.up.map(v=>v*sy),-DOT(c.up,eye)*sy],
+        [...c.back.map(v=>v*zScale),-DOT(c.back,eye)*zScale + zOffset],
+        [...c.back.map(v=>-v),DOT(c.back,eye)]
+      ];
+      const clip = new Float32Array(16);
+      for(let i=0;i<4;i++) for(let j=0;j<4;j++) clip[j*4+i]=rows[i][j];
+      gl.uniformMatrix4fv(clipUniform,false,clip);
+      gl.uniform3fv(eyeUniform,eye);
+      [pos,normal,color].forEach((b,i) => {
+        gl.bindBuffer(gl.ARRAY_BUFFER,b);
+        gl.enableVertexAttribArray(attribs[i]);
+        gl.vertexAttribPointer(attribs[i],3,gl.FLOAT,false,0,0);
+      });
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indices);
+      gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0);
+    },
+    dispose() { buffers.forEach(b=>gl.deleteBuffer(b)); programs.forEach(p=>gl.deleteProgram(p)); }
+  };
+}
+
+// Depth-sort strand segments in the fallback, so intersections still turn correctly as the user orbits.
+function createCanvasPainter(surface) {
+  const ctx = surface.getContext('2d',{alpha:false});
+  if (!ctx) throw new Error('A canvas drawing context is required.');
+  let segments = [];
+  return {
+    load(g) {
+      segments = [];
+      const paths = g.paths || [];
+      for (const path of paths) {
+        const {points,color,radius} = path;
+        const stride = Math.max(1,Math.ceil(points.length/160));
+        for(let i=0;i<points.length-1;i+=stride) {
+          const a = points[i], b = points[Math.min(i+stride,points.length-1)];
+          const dir = SUB(b,a), len = Math.hypot(...dir) || 1;
+          const light = .77 + .25*(1-Math.abs((dir[1]*.85-dir[0]*.35+dir[2]*.4)/len));
+          const rgb = color.map(v => Math.round(255*Math.min(1,v*light+.05)));
+          segments.push({a,b,radius,color:`rgb(${rgb.join(',')})`});
+        }
+      }
+      // Imported indexed geometry can still render even without the optional strand centrelines.
+      if (!paths.length) {
+        const stride = 3*Math.max(1,Math.ceil(g.indices.length/18000));
+        for(let i=0;i<g.indices.length-2;i+=stride) {
+          const p=g.indices[i]*3, q=g.indices[i+1]*3;
+          const a=g.positions.slice(p,p+3), b=g.positions.slice(q,q+3);
+          const rgb=Array.from(g.colors.slice(p,p+3),v=>Math.round(255*v));
+          segments.push({a,b,radius:.005,color:`rgb(${rgb.join(',')})`});
+        }
+      }
+    },
+    draw(c) {
+      const sx=surface.width/c.width, sy=surface.height/c.height;
+      ctx.setTransform(sx,0,0,sy,0,0);
+      const gradient=ctx.createRadialGradient(c.width*.46,c.height*.38,0,c.width*.46,c.height*.38,Math.max(c.width,c.height)*.76);
+      gradient.addColorStop(0,'#18232a'); gradient.addColorStop(1,'#0a1015');
+      ctx.fillStyle=gradient; ctx.fillRect(0,0,c.width,c.height);
+      const ordered=[];
+      for(const s of segments) {
+        const a=project(s.a,c), b=project(s.b,c);
+        if(a[2]<=.01 || b[2]<=.01) continue;
+        ordered.push({a,b,z:a[2]+b[2],s});
+      }
+      ordered.sort((a,b)=>b.z-a.z);
+      ctx.lineCap='round';
+      for(const {a,b,s} of ordered) {
+        ctx.strokeStyle=s.color;
+        ctx.lineWidth=Math.max(.55,s.radius*(a[3]+b[3]));
+        ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+      }
+    },
+    dispose() {}
+  };
+}
+
+export function createRenderer(canvas, {onPick, onView} = {}) {
+  let surface=canvas, painter, geometry=null, mode='webgl';
+  let frame=0, lastTime=0, disposed=false, auto=false, focused=-1;
+  let fit=1, distance=1, yaw=defaultView.yaw, pitch=defaultView.pitch, target=[0,0,0];
+  let bounds={center:[0,0,0],radius:2}, width=1, height=1, shown=true;
+  let transition=null, projected=[];
+  const pointers=new Map();
+  let gesture=null;
+  const listeners = new AbortController();
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const opts={signal:listeners.signal};
+
+  function fallback() {
+    mode='canvas';
+    // Web browsers lock a canvas to its first context type. A sibling surface takes
+    // over if an existing GL context actually fails; gestures remain on the original.
+    try { if(surface===canvas && canvas.getContext('2d')) return createCanvasPainter(canvas); } catch {}
+    if(surface===canvas) {
+      surface=document.createElement('canvas');
+      surface.setAttribute('aria-hidden','true');
+      surface.style.cssText='position:absolute;pointer-events:none;display:block;max-width:none;z-index:0';
+      canvas.insertAdjacentElement('afterend',surface);
+    }
+    return createCanvasPainter(surface);
+  }
+  try { painter=createGlPainter(canvas); } catch { painter=null; }
+  if (!painter) painter=fallback();
+  canvas.style.touchAction='none';
+  canvas.dataset.renderer=mode;
+  function camera() { return {...axes(yaw,pitch),distance,target,width,height,radius:bounds.radius}; }
+  function request() {
+    if(!frame && !disposed && shown && !document.hidden) frame=requestAnimationFrame(draw);
+  }
+  function fitDistance(angleY,angleP) {
+    if(!geometry || !geometry.positions.length) return bounds.radius*3;
+    const {right,up,back}=axes(angleY,angleP);
+    const aspect=width/height, p=geometry.positions, center=bounds.center;
+    const stride=3*Math.max(1,Math.floor(p.length/3/12000));
+    let needed=bounds.radius*.25;
+    for(let i=0;i<p.length;i+=stride) {
+      const x=p[i]-center[0],y=p[i+1]-center[1],z=p[i+2]-center[2];
+      const dx=Math.abs(x*right[0]+y*right[1]+z*right[2])/(fov*aspect);
+      const dy=Math.abs(x*up[0]+y*up[1]+z*up[2])/fov;
+      const dz=x*back[0]+y*back[1]+z*back[2];
+      needed=Math.max(needed,Math.max(dx,dy)*1.27+dz);
+    }
+    return needed;
+  }
+  function resize() {
+    const rect=canvas.getBoundingClientRect();
+    if (rect.width<1 || rect.height<1) return;
+    const old=fit;
+    width=rect.width; height=rect.height;
+    const ratio=Math.min(mode==='canvas'?1.6:2,window.devicePixelRatio||1,2800/Math.max(width,height));
+    const w=Math.max(1,Math.round(width*ratio)), h=Math.max(1,Math.round(height*ratio));
+    if(surface.width!==w || surface.height!==h) {surface.width=w;surface.height=h;}
+    if(surface!==canvas) {
+      surface.style.left=canvas.offsetLeft+'px';surface.style.top=canvas.offsetTop+'px';
+      surface.style.width=width+'px';surface.style.height=height+'px';
+    }
+    fit=fitDistance(defaultView.yaw,defaultView.pitch);
+    if(old && geometry) {distance*=fit/old; if(transition) transition.distance*=fit/old;}
+    request();
+  }
+  function render() {
+    const c=camera();
+    painter.draw(c);
+    projected=(geometry?.anchors || []).map(p=>{
+      const [x,y,z]=project(p,c);
+      return [x,y,z>c.radius*.006 && x>=0 && x<=width && y>=0 && y<=height];
+    });
+    onView?.({anchors:projected,renderer:mode,yaw,pitch,zoom:fit/distance,focused,auto,width,height});
+  }
+  function draw(time) {
+    frame=0;
+    if(disposed || document.hidden || !shown) {lastTime=0;return;}
+    const dt=lastTime ? clamp((time-lastTime)/1000,0,.06) : 1/60;
+    lastTime=time;
+    if(transition) {
+      const t=transition, amount=reduced.matches?1:1-Math.exp(-dt*11);
+      const delta=((t.yaw-yaw+Math.PI*3)%(Math.PI*2))-Math.PI;
+      yaw+=delta*amount; pitch+=(t.pitch-pitch)*amount; distance+=(t.distance-distance)*amount;
+      target=target.map((v,i)=>v+(t.target[i]-v)*amount);
+      if(Math.abs(delta)+Math.abs(t.pitch-pitch)+Math.abs(t.distance-distance)/fit+
+        Math.hypot(...SUB(t.target,target))/bounds.radius<.001 || amount===1) {
+        yaw=t.yaw; pitch=t.pitch; distance=t.distance;target=[...t.target];transition=null;
+      }
+    } else if(auto && !pointers.size) {
+      yaw=(yaw+dt*.15)%(Math.PI*2);
+    }
+    render();
+    if(transition || (auto && !pointers.size)) request(); else lastTime=0;
+  }
+  function go(next) {
+    transition=next;
+    request();
+  }
+  function reset() {
+    focused=-1;
+    go({...defaultView,target:[...bounds.center],distance:fit});
+  }
+  function setView(name) {
+    const views={perspective:defaultView,front:{yaw:0,pitch:0},top:{yaw:0,pitch:Math.PI/2-.005}};
+    const v=views[name];
+    if(!v) return;
+    focused=-1;
+    go({...v,target:[...bounds.center],distance:fitDistance(v.yaw,v.pitch)});
+  }
+  function zoomBy(factor) {
+    if(!Number.isFinite(factor) || factor<=0) return;
+    transition=null;
+    distance=clamp(distance/factor,bounds.radius*.13,fit*5);
+    request();
+  }
+  function focus(index) {
+    const p=geometry?.anchors[index];
+    if(!p) return;
+    focused=index;
+    const outward=SUB(p,bounds.center), len=Math.hypot(...outward);
+    const v = len>bounds.radius*.10
+      ? {yaw:Math.atan2(outward[0],outward[2]),pitch:Math.asin(clamp(outward[1]/len,-.94,.94))}
+      : {yaw,pitch};
+    go({...v,target:[...p],distance:clamp(fit*.40,bounds.radius*.65,bounds.radius*2.4)});
+  }
+  function setGeometry(g) {
+    const initial=!geometry, oldFit=fit, oldCenter=bounds.center;
+    geometry=g;
+    painter.load(g);
+    bounds=measure(g.positions);
+    fit=fitDistance(defaultView.yaw,defaultView.pitch);
+    if(initial) {
+      target=[...bounds.center]; distance=fit;
+    } else if(focused>=0 && g.anchors[focused]) {
+      focus(focused);
+    } else {
+      target=target.map((n,i)=>n+bounds.center[i]-oldCenter[i]);
+      distance=oldFit ? distance*fit/oldFit : fit; transition=null;
+    }
+    request();
+  }
+  function setAuto(value) {auto=Boolean(value);request();}
+  function pan(dx,dy) {
+    const a=axes(yaw,pitch), sensitivity=2*distance*fov/height;
+    target=target.map((v,i)=>v+(-dx*a.right[i]+dy*a.up[i])*sensitivity);
+  }
+  function rememberGesture() {
+    if (pointers.size<2) {gesture=null;return;}
+    const [a,b]=Array.from(pointers.values());
+    gesture={cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,span:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
+  }
+  function pointerDown(e) {
+    if(e.button>2) return;
+    transition=null;
+    const p={x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY,moved:false,pan:e.button===1||e.button===2||e.shiftKey};
+    pointers.set(e.pointerId,p);
+    if(pointers.size>1) for(const value of pointers.values()) value.moved=true;
+    canvas.setPointerCapture?.(e.pointerId);
+    rememberGesture();
+  }
+  function pointerMove(e) {
+    const p=pointers.get(e.pointerId);
+    if(!p) return;
+    const dx=e.clientX-p.x, dy=e.clientY-p.y;
+    p.x=e.clientX; p.y=e.clientY;
+    if(Math.hypot(p.x-p.ox,p.y-p.oy)>4) p.moved=true;
+    if(pointers.size>1) {
+      const before=gesture;
+      rememberGesture();
+      if(before && gesture) {
+        zoomBy(gesture.span/before.span);
+        pan(gesture.cx-before.cx,gesture.cy-before.cy);
+      }
+    } else if(p.moved) {
+      if(p.pan || e.shiftKey) pan(dx,dy);
+      else { yaw=(yaw-dx*.008)%(Math.PI*2);pitch=clamp(pitch+dy*.007,-1.55,1.55); }
+    }
+    request();
+  }
+  function pointerUp(e) {
+    const p=pointers.get(e.pointerId);
+    if(!p) return;
+    pointers.delete(e.pointerId);
+    if (canvas.hasPointerCapture?.(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+    rememberGesture();
+    if(!p.moved && !p.pan && e.type==='pointerup') {
+      const box=canvas.getBoundingClientRect(), x=e.clientX-box.left,y=e.clientY-box.top;
+      let index=-1, closest=e.pointerType==='touch'?36:22;
+      projected.forEach(([ax,ay,vis],i)=>{
+        const dist=Math.hypot(ax-x,ay-y);
+        if(vis && dist<closest) {index=i;closest=dist;}
+      });
+      if(index>=0) onPick?.(index);
+    }
+    request();
+  }
+  canvas.addEventListener('contextmenu',e=>e.preventDefault(),opts);
+  canvas.addEventListener('pointerdown',pointerDown,opts);
+  canvas.addEventListener('pointermove',pointerMove,opts);
+  ['pointerup','pointercancel','lostpointercapture'].forEach(type=>canvas.addEventListener(type,pointerUp,opts));
+  canvas.addEventListener('wheel',e=>{
+    e.preventDefault();
+    const unit=e.deltaMode===1?16:e.deltaMode===2?height:1;
+    zoomBy(Math.exp(clamp(-e.deltaY*unit*.00145,-1,1)));
+  },{...opts,passive:false});
+  canvas.addEventListener('webglcontextlost',e=>{
+    e.preventDefault(); painter=fallback(); canvas.dataset.renderer=mode;
+    if(geometry) painter.load(geometry);
+    resize();
+  },opts);
+  canvas.addEventListener('webglcontextrestored',()=>{
+    try {
+      const restored=createGlPainter(canvas);
+      if(!restored) return;
+      painter.dispose();painter=restored;
+      if(surface!==canvas) surface.remove();
+      surface=canvas; mode='webgl';canvas.dataset.renderer=mode;
+      if(geometry) painter.load(geometry);
+      resize();
+    } catch { /* Keep drawing the 2D projection after an unsuccessful recovery. */ }
+  },opts);
+  document.addEventListener('visibilitychange',()=>{lastTime=0;request();},opts);
+  const observer=new ResizeObserver(resize);
+  observer.observe(canvas);
+  const intersection=typeof IntersectionObserver==='function' ? new IntersectionObserver(entries=>{
+    shown=entries.some(entry=>entry.isIntersecting);lastTime=0;request();
+  }) : null;
+  intersection?.observe(canvas);
+  resize();
+  return {setGeometry,reset,zoomBy,focus,setAuto,setView,
+    orbit(dx,dy){transition=null;yaw=(yaw+dx)%(Math.PI*2);pitch=clamp(pitch+dy,-1.55,1.55);request();},
+    snapshot(){render();return surface.toDataURL('image/png');},
+    dispose(){disposed=true;listeners.abort();observer.disconnect();intersection?.disconnect();
+      cancelAnimationFrame(frame);painter.dispose();if(surface!==canvas) surface.remove();}
+  };
+}

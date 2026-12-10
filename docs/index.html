@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f4f3ed"><title>Absolute Shtuka Observatory</title><link rel="stylesheet" href="./style.css"></head>
+<body>
+<header class="mast"><a href="#observatory" class="wordmark" aria-label="Shtuka Observatory home"><span class="brandmark" aria-hidden="true">∮</span><span>Shtuka Observatory</span></a>
+<nav aria-label="Main navigation"><a href="#observatory" id="nav-observatory">Observatory</a><a href="#research" id="nav-research">Research notes</a></nav></header>
+<main id="observatory">
+<div class="headrow"><div><div class="kicker">ARITHMETIC GEOMETRY</div><h1>The absolute shtuka</h1></div><p>Explore a conjectural form through its fabric,<br class="long"> comparison rule, and local modifications.</p></div>
+<div class="workbench">
+<section class="viewport" aria-label="Interactive three-dimensional sculpture" id="viewport">
+<canvas id="scene" tabindex="0" aria-label="3D sculpture. Drag to orbit, pinch or scroll to zoom. Use the view buttons and marked sites for keyboard navigation."></canvas>
+<div id="markers" aria-label="Marked sites"></div>
+<div class="stagehead"><span class="stagelabel" id="stagelabel">Conjectural interpretation</span><button class="stagebtn" id="full" aria-label="Expand viewer" title="Expand viewer">⛶</button></div>
+<div class="scenefoot"><span class="gesture">Drag to orbit <i>·</i> Pinch or scroll to zoom</span><div class="stagebuttons"><button id="rotate" class="stagebtn" aria-pressed="false" title="Turntable">↻ <span>Rotate</span></button><button class="stagebtn" id="out" aria-label="Zoom out">−</button><button class="stagebtn" id="in" aria-label="Zoom in">+</button><button class="stagebtn" id="reset" aria-label="Reset camera" title="Reset camera">⌂</button></div></div>
+<p id="engine-error" hidden></p>
+</section>
+<aside><label class="kicker" for="mode">MODEL</label><div class="select"><select id="mode"><option value="absolute">Absolute candidate</option><option value="classical">Classical shtuka</option><option value="arithmetic">Arithmetic contacts</option></select></div>
+<p id="intro"></p><div class="variant" id="variants" hidden><label for="variant" id="variant-title"></label><div class="select small"><select id="variant"></select></div></div>
+<section class="section"><h2>Marked sites</h2><div id="sites"></div><div id="detail" hidden aria-live="polite"></div></section>
+<section class="section"><h2>Appearance</h2><label class="rangehead" for="twist">Visual twist <output for="twist" id="twistval">100%</output></label><input type="range" id="twist" min="0" max="100" step="2" value="100">
+<div class="toggles"><label><input type="checkbox" id="trace" checked>Gold trace</label><label><input type="checkbox" id="labels" checked>Site labels</label></div></section>
+</aside></div>
+<div class="under"><div><span class="kicker">MODEL READING</span><p id="formula"></p><p class="note" id="foot"></p></div><div class="views"><label for="view">Camera</label><div class="select small"><select id="view"><option value="perspective">Perspective</option><option value="front">Front</option><option value="top">Top</option></select></div><button type="button" id="capture" class="textbtn">Save image</button></div></div>
+<section id="ledger" class="ledger" hidden><div><span class="kicker">EXACT ARITHMETIC</span><h2>Local balance</h2><p>For the comparison diag(x, 1 − x), these are the log absolute values of its determinant x(1 − x). Positive and negative terms balance across all places.</p></div><div id="balance"></div></section>
+</main>
+<main id="research" hidden><div class="headrow"><div><div class="kicker">RECONSTRUCTION NOTES</div><h1>What the evidence fixes</h1></div><p>Research snapshot<br><time datetime="2026-12-10">10 December 2026</time></p></div>
+<div class="researchgrid"><article><h2>Where the definition is missing</h2><p>Alpöge’s announcement names a candidate notion of absolute shtuki. The 41 released Lean statements omit its definition. A candidate needs to say what carries the global data, what transforms it, and how to compare the two away from finitely many marked places.</p>
+<h2>A candidate worth testing</h2><p>A reconstruction hosted by Michael Rubinstein studies lattices of differentials with norms at finite and infinite places. A determinant degree combines these local measurements. To turn that outline into a shtuka one would have to construct the actual comparison operator and show how its local defects are constrained. The product formula alone gives no height bound.</p>
+<p>José Brox explores a different route through cyclotomic geometry and additive periods. Neither route selects a unique surface, a number of legs, or a three-dimensional embedding. The gold trace in the viewer marks the missing comparison as a hypothesis.</p>
+<h2>Two different objects, one silhouette</h2><p>Take the trivial line on ℙ¹ over 𝔽₅. Multiplication by t(t − 1) and multiplication by 2t(t − 1) have the same two simple zeros and the same double pole. An automorphism of the trivial line is a constant g ∈ 𝔽₅×. Frobenius fixes g, so changing frame cannot absorb the factor of 2. These are different shtukas over the specified base, with exactly the same local orders.</p>
+<button class="jump" data-mode="classical">Explore the classical example</button>
+<h2>What a prime can tell us</h2><p>For x = 3/128, the point reduces to 0 at 3, to 1 at 5, and to infinity at 2. The contact depths are 1, 3, and 7. That information determines the marked primes and their multiplicities. The viewer computes these from the integers. Their identification as absolute legs remains open.</p>
+<button class="jump" data-mode="arithmetic">Inspect the prime contacts</button></article><section class="sources"><h2>Sources</h2><div id="sources"></div></section></div></main>
+<footer><span>Shtuka Observatory</span><a href="#research">Evidence &amp; sources</a></footer>
+<script type="module" src="./app.js"></script></body></html>

@@ -1,0 +1,78 @@
+import {buildGeometry} from './geometry.js';
+import {createRenderer} from './renderer.js';
+import {modes,arithmeticModel,triples,sources} from './models.js';
+const $=id=>document.getElementById(id);
+const stage=$('viewport'), buttons=$('sites'), markers=$('markers');
+let mode='absolute', model=modes.absolute, selected=-1, variant=0, auto=false, frame=0, cameraState=null;
+const renderer=createRenderer($('scene'),{onPick:i=>selectSite(i),onView:view=>{cameraState=view;placePins()}});
+function el(tag,cls,body){const n=document.createElement(tag);if(cls)n.className=cls;if(body)n.textContent=body;return n}
+function placePins(){
+ if(!cameraState)return;
+ Array.from(markers.children).forEach((pin,i)=>{const a=cameraState.anchors[i];pin.hidden=!a||!a[2];if(!pin.hidden){pin.style.left=a[0]+'px';pin.style.top=a[1]+'px'}});
+}
+function redraw(resetCamera=false){
+ cancelAnimationFrame(frame);
+ frame=requestAnimationFrame(()=>{const orders=[...model.orders];while(orders.length<3)orders.push(0);
+ renderer.setGeometry(buildGeometry({orders,twist:Number($('twist').value)/100,strands:true,trace:$('trace').checked,sites:true}));if(resetCamera===true)renderer.reset();});
+}
+function selectSite(i){
+ if(i<0||i>=model.labels.length)return;
+ selected=i;renderer.focus(i);setAuto(false);
+ $('detail').hidden=false;$('detail').textContent=model.details[i];
+ [...buttons.children].forEach((b,j)=>{b.classList.toggle('active',j===i);b.setAttribute('aria-pressed',String(i===j))});
+ [...markers.children].forEach((b,j)=>b.classList.toggle('selected',j===i));
+}
+function clearSelection(){
+ selected=-1;$('detail').hidden=true;
+ [...buttons.children].forEach(b=>{b.classList.remove('active');b.setAttribute('aria-pressed','false')});
+ [...markers.children].forEach(b=>b.classList.remove('selected'));
+}
+function setAuto(v){auto=v;renderer.setAuto(v);$('rotate').setAttribute('aria-pressed',v)}
+function loadModel(resetCamera=true){
+ model=mode==='arithmetic'?arithmeticModel(variant):modes[mode];
+ $('intro').textContent=model.text;$('foot').textContent=model.foot;$('stagelabel').textContent=model.status;
+ $('formula').textContent=mode==='classical'?(variant?'f = 2t(t − 1)':'f = t(t − 1)')+'   ·   '+model.formula:model.formula;
+ if(mode==='classical'&&variant)$('intro').textContent='Multiplying the comparison by 2 changes the shtuka over 𝔽₅. Its zeros, pole, and their orders stay the same, so both objects have the same silhouette.';
+ clearSelection();buttons.replaceChildren();markers.replaceChildren();
+ model.labels.forEach((s,i)=>{
+ const b=el('button','site-row');b.type='button';b.setAttribute('aria-pressed','false');b.append(el('span','sigil',s),el('span','',model.names[i]),el('span','order',mode==='absolute'?'inspect':(mode==='classical'&&model.orders[i]>0?'+':'')+model.orders[i]));b.onclick=()=>selectSite(i);buttons.append(b);
+ const p=el('button','sitepin',s);p.setAttribute('aria-label','Inspect '+model.names[i]);p.hidden=true;p.onclick=()=>selectSite(i);markers.append(p);
+ });
+ if(resetCamera){setAuto(false);$('view').value='perspective'}
+ $('ledger').hidden=mode!=='arithmetic';
+ if(model.logs){const list=$('balance');list.replaceChildren();const peak=Math.max(...model.logs.map(v=>Math.abs(v.value)));
+  for(const v of model.logs){const row=el('div','balance-row'),track=el('span','balance-track'),bar=el('i');
+   bar.style.width=(Math.abs(v.value)/peak*49)+'%';bar.className=v.value<0?'negative':'positive';track.append(bar);
+   row.append(el('span','',v.name),track,el('span','amount',(v.value>0?'+':'')+v.value.toFixed(3)));list.append(row)}
+  list.append(el('small','','Sum over all places = 0 exactly. Displayed terms are rounded.'))}
+ if(mode==='classical')$('foot').textContent='At the ordinary point t = 2, the comparison acts by '+(variant?'4':'2')+' in 𝔽₅. '+model.foot;
+ redraw(resetCamera);
+}
+function changeMode(v){
+ if(!Object.hasOwn(modes,v))return;mode=v;variant=0;$('mode').value=mode;
+ $('variants').hidden=mode==='absolute';$('variant-title').textContent=mode==='classical'?'Comparison map':'Coprime triple';
+ $('variant').replaceChildren();
+ const choices=mode==='classical'?['f = t(t − 1)','f = 2t(t − 1)']:triples.map(([a,b,c])=>a+' + '+b+' = '+c);
+ choices.forEach((name,i)=>$('variant').add(new Option(name,i)));
+ loadModel();
+}
+function nav(){const research=location.hash==='#research';$('observatory').hidden=research;$('research').hidden=!research;
+ for(const id of ['observatory','research']){const a=$('nav-'+id);if((id==='research')===research)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+ if(research)setAuto(false);
+}
+$('mode').onchange=e=>changeMode(e.target.value);
+$('variant').onchange=e=>{variant=Number(e.target.value);loadModel(mode==='arithmetic')};
+$('twist').oninput=e=>{$('twistval').textContent=e.target.value+'%';redraw()};
+$('trace').onchange=redraw;$('labels').onchange=e=>markers.hidden=!e.target.checked;
+$('reset').onclick=()=>{clearSelection();setAuto(false);$('view').value='perspective';renderer.reset()};
+$('view').onchange=e=>{clearSelection();setAuto(false);renderer.setView(e.target.value)};
+$('in').onclick=()=>renderer.zoomBy(1.2);$('out').onclick=()=>renderer.zoomBy(1/1.2);
+$('rotate').onclick=()=>setAuto(!auto);
+$('scene').addEventListener('pointerdown',()=>{if(auto)setAuto(false)});
+$('scene').addEventListener('keydown',e=>{const moves={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]};if(moves[e.key]){e.preventDefault();setAuto(false);renderer.orbit(...moves[e.key])}else if(e.key==='+'||e.key==='=')renderer.zoomBy(1.15);else if(e.key==='-')renderer.zoomBy(1/1.15)});
+function expanded(v){stage.classList.toggle('expanded',v);$('full').setAttribute('aria-label',v?'Exit expanded viewer':'Expand viewer');document.body.style.overflow=v?'hidden':''}
+$('full').onclick=()=>expanded(!stage.classList.contains('expanded'));document.addEventListener('keydown',e=>{if(e.key==='Escape')expanded(false)});
+$('capture').onclick=()=>{const a=el('a');a.href=renderer.snapshot();a.download='shtuka-'+mode+'.png';a.click()};
+for(const b of document.querySelectorAll('.jump'))b.onclick=()=>{location.hash='observatory';changeMode(b.dataset.mode);window.scrollTo(0,0)};
+for(const [name,desc,url] of sources){const a=el('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.append(el('strong','',name),el('small','',desc));$('sources').append(a)}
+window.addEventListener('hashchange',nav);changeMode('absolute');nav();
