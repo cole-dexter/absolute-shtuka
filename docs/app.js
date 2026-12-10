@@ -1,5 +1,5 @@
 import {buildGeometry} from './geometry.js';
-import {createComparison} from './comparison.js?v=legendre-1';
+import {createComparison} from './comparison.js?v=isogeny-1';
 import {createRenderer} from './renderer.js';
 import {modes,arithmeticModel,triples,sources} from './models.js?v=legendre-1';
 const $=id=>document.getElementById(id);

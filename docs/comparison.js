@@ -2,6 +2,7 @@
 // rebuilds the 3D mesh. A constant quadratic twist is invisible over C.
 import {periodRatio, transport} from './legendre.js';
 import {buildPeriodGeometry} from './period-geometry.js';
+import {degreeThreeParameters, quotientFiber, transportKernel} from './isogeny.js';
 import {frobeniusProbe, unitRootComparison} from './frobenius.js';
 import {candidatesAfterPrimes} from './descent.js';
 import {triples} from './models.js?v=legendre-1';
@@ -9,11 +10,23 @@ import {triples} from './models.js?v=legendre-1';
 const $ = id => document.getElementById(id);
 const symbols = {zero:'0', one:'1', infinity:'∞'};
 const initialCycle = [0,1];
+const kernels = [[1,0], [0,1], [1,1], [1,2]];
+function kernelName([u,v]) {
+  if (u === 0) return 'B';
+  return ['A','A+B','A−B'][v];
+}
+const rationalExample = degreeThreeParameters(-5n);
 const maxWinding = 24;
 
 export function createComparison(repaint) {
   let word = [];
   let tripleIndex = 0;
+  let sourceRatio = 1;
+  const quotientDegree = 3;
+
+  function displayedFiber(v = cycle()) {
+    return quotientFiber(sourceRatio, quotientDegree, $('quotient-kernel').value, v);
+  }
 
   function cycle(path = word) { return transport(initialCycle, path); }
   function refreshPath() {
@@ -21,8 +34,33 @@ export function createComparison(repaint) {
     const a = transport([1,0], word);
     const b = transport([0,1], word);
     $('loop-path').textContent = word.length ? word.map(key=>symbols[key]).join(' → ') : 'Starting fiber';
-    $('class-value').textContent = '(' + v.join(', ') + ')';
+    const target = displayedFiber(v);
+    const quotient = target.kernel !== 'original';
+    const [numerator,,denominator] = triples[tripleIndex];
+    const periodText = 'λ = '+numerator+'/'+denominator+' · source τ ≈ '+sourceRatio.toFixed(5)+'i';
+    $('period-value').textContent = periodText+(quotient?' · target τ′ ≈ '+target.ratio.toFixed(5)+'i':'');
+    $('basis-a').textContent = quotient?'A′':'A';
+    $('basis-b').textContent = quotient?'B′':'B';
+    $('cycle-legend').textContent = quotient?'Image cycle ×'+target.multiplicity:'Transported cycle';
+    $('class-label').textContent = quotient?'Image class (A′, B′)':'Gold cycle (A, B)';
+    $('class-value').textContent = '(' + target.cycle.join(', ') + ')';
+    const kernelMap = target.kernel==='real'?'A maps to 3A′ and B maps to B′.':'A maps to A′ and B maps to 3B′.';
+    $('isogeny-detail').textContent = quotient
+      ? 'Degree 3. '+kernelMap+' Source ('+v.join(', ')+') maps to '+target.multiplicity+' × ('+target.primitive.join(', ')+'). Gold traces the primitive image once.'
+      : 'The two displayed degree-3 quotients use the axes of the marked lattice. The other two cyclic kernels are oblique.';
+    if (target.kernel==='imaginary' && BigInt(numerator)*rationalExample.source[1] === BigInt(denominator)*rationalExample.source[0]) {
+      $('isogeny-detail').textContent += ' On this branch the algebraic quotient gives λ′ = '+rationalExample.target.join('/')+' exactly, with kernel x-coordinate '+rationalExample.kernelX.join('/')+'.';
+    }
     $('matrix-value').textContent = '[ '+a[0]+'   '+b[0]+' ]\n[ '+a[1]+'   '+b[1]+' ]';
+    const matrix = [[a[0],b[0]],[a[1],b[1]]];
+    const kernelList = $('kernel-permutation');
+    kernelList.replaceChildren();
+    for (const kernel of kernels) {
+      const image = transportKernel(kernel, matrix, quotientDegree);
+      const entry = document.createElement('span');
+      entry.textContent = kernelName(kernel)+' → '+kernelName(image);
+      kernelList.append(entry);
+    }
     $('loop-back').disabled = !word.length;
     $('loop-clear').disabled = !word.length;
     let limited = false;
@@ -70,6 +108,7 @@ export function createComparison(repaint) {
   }
   $('loop-back').onclick = ()=>{word.pop();refreshPath();repaint();};
   $('loop-clear').onclick = ()=>{word=[];refreshPath();repaint();};
+  $('quotient-kernel').onchange = ()=>{refreshPath();repaint();};
   $('probe-prime').onchange = refreshProbe;
   $('curve-twist').onchange = refreshProbe;
   $('descent').addEventListener('change',refreshDescent);
@@ -77,13 +116,13 @@ export function createComparison(repaint) {
     setTriple(i) {
       tripleIndex = i;
       const [a,,c] = triples[i];
-      $('period-value').textContent = 'λ = '+a+'/'+c+'   ·   τ ≈ '+periodRatio(a/c).toFixed(5)+'i';
+      sourceRatio = periodRatio(a/c);
       refreshPath();
       refreshProbe();
     },
     geometry() {
-      const [a,,c] = triples[tripleIndex];
-      return buildPeriodGeometry({tau:periodRatio(a/c),cycle:cycle(),showTrace:true});
+      const target = displayedFiber();
+      return buildPeriodGeometry({tau:target.ratio,cycle:target.primitive,showTrace:true});
     }
   };
 }
