@@ -1,4 +1,5 @@
 import {buildGeometry} from './geometry.js';
+import {createBaseView} from './base-view.js';
 import {createComparison} from './comparison.js?v=isogeny-1';
 import {createRenderer} from './renderer.js';
 import {modes,arithmeticModel,triples,sources} from './models.js?v=legendre-1';
@@ -7,6 +8,8 @@ const stage=$('viewport'), buttons=$('sites'), markers=$('markers');
 let mode='absolute', model=modes.absolute, selected=-1, variant=0, auto=false, frame=0, cameraState=null;
 const renderer=createRenderer($('scene'),{onPick:i=>selectSite(i),onView:view=>{cameraState=view;placePins()}});
 const comparison = createComparison(()=>redraw(false));
+const baseView = createBaseView({repaint:()=>redraw(false),sceneChanged:()=>loadModel(true)});
+const defaultSummary = $('viewer-summary').textContent;
 function el(tag,cls,body){const n=document.createElement(tag);if(cls)n.className=cls;if(body)n.textContent=body;return n}
 function placePins(){
  if(!cameraState)return;
@@ -15,8 +18,10 @@ function placePins(){
 function redraw(resetCamera=false){
  cancelAnimationFrame(frame);
  frame=requestAnimationFrame(()=>{
- if(mode==='comparison'){
-   renderer.setGeometry(comparison.geometry());if(resetCamera===true)renderer.reset();return;
+ if(mode==='comparison' || mode==='base'){
+   renderer.setGeometry(mode==='base' ? baseView.geometry() : comparison.geometry());
+   if(resetCamera===true)renderer.reset();
+   return;
  }
  const orders=drawnOrders();while(orders.length<3)orders.push(0);
  renderer.setGeometry(buildGeometry({orders,twist:Number($('twist').value)/100,strands:true,trace:$('trace').checked,sites:true}));if(resetCamera===true)renderer.reset();});
@@ -39,11 +44,21 @@ function clearSelection(){
 }
 function setAuto(v){auto=v;renderer.setAuto(v);$('rotate').setAttribute('aria-pressed',v)}
 function loadModel(resetCamera=true){
- model=mode==='arithmetic'?arithmeticModel(variant):modes[mode];
+ const inBase=mode==='base';
+ model=inBase ? baseView.model() : mode==='arithmetic' ? arithmeticModel(variant) : modes[mode];
+ $('viewer-title').textContent=inBase?'Base, fibers & legs':'The absolute shtuka';
+ $('viewer-summary').textContent=inBase?'Compare a shell, a mathematical family, and a physical system you can measure.':defaultSummary;
+ $('base-scenes').hidden=!inBase;
+ if(inBase)baseView.updateReadings();
+ else {$('base-controls').hidden=true;baseView.stop();}
+ $('sites-title').textContent=inBase?'Inspect the scene':'Marked sites';
+ $('base-link').hidden=inBase;
+ markers.hidden=!inBase && !$('labels').checked;
  $('defect-picker').hidden=mode!=='arithmetic';
  const inComparison=mode==='comparison';
  for(const id of ['transport','period-legend','fiber-experiment','period-value'])$(id).hidden=!inComparison;
- for(const id of ['appearance','site-section','comparison-link'])$(id).hidden=inComparison;
+ $('appearance').hidden=inComparison||inBase;
+ for(const id of ['site-section','comparison-link'])$(id).hidden=inComparison;
  if(inComparison)comparison.setTriple(variant);
  $('intro').textContent=model.text;$('foot').textContent=model.foot;$('stagelabel').textContent=model.status;
  if(mode==='arithmetic'&&$('defect').value==='j'){
@@ -53,7 +68,7 @@ function loadModel(resetCamera=true){
  if(mode==='classical'&&variant)$('intro').textContent='Multiplying the comparison by 2 changes the shtuka over 𝔽₅. Its zeros, pole, and their orders stay the same, so both objects have the same silhouette.';
  clearSelection();buttons.replaceChildren();markers.replaceChildren();
  model.labels.forEach((s,i)=>{
- const b=el('button','site-row');b.type='button';b.setAttribute('aria-pressed','false');b.append(el('span','sigil',s),el('span','',model.names[i]),el('span','order',mode==='absolute'?'inspect':(mode==='classical'&&model.orders[i]>0?'+':'')+drawnOrders()[i]));b.onclick=()=>selectSite(i);buttons.append(b);
+ const b=el('button','site-row');b.type='button';b.setAttribute('aria-pressed','false');b.append(el('span','sigil',s),el('span','',model.names[i]),el('span','order',inBase||mode==='absolute'?'inspect':(mode==='classical'&&model.orders[i]>0?'+':'')+drawnOrders()[i]));b.onclick=()=>selectSite(i);buttons.append(b);
  const p=el('button','sitepin',s);p.setAttribute('aria-label','Inspect '+model.names[i]);p.hidden=true;p.onclick=()=>selectSite(i);markers.append(p);
  });
  if(resetCamera){setAuto(false);$('view').value='perspective'}
@@ -67,8 +82,8 @@ function loadModel(resetCamera=true){
  redraw(resetCamera);
 }
 function changeMode(v){
- if(!Object.hasOwn(modes,v))return;mode=v;variant=0;$('mode').value=mode;
- $('variants').hidden=mode==='absolute';$('variant-title').textContent=mode==='classical'?'Comparison map':'Coprime triple';
+ if(v!=='base'&&!Object.hasOwn(modes,v))return;mode=v;variant=0;$('mode').value=mode;
+ $('variants').hidden=mode==='absolute'||mode==='base';$('variant-title').textContent=mode==='classical'?'Comparison map':'Coprime triple';
  $('variant').replaceChildren();
  const choices=mode==='classical'?['f = t(t − 1)','f = 2t(t − 1)']:triples.map(([a,b,c])=>a+' + '+b+' = '+c);
  choices.forEach((name,i)=>$('variant').add(new Option(name,i)));
@@ -76,12 +91,16 @@ function changeMode(v){
 }
 function nav(){const research=location.hash==='#research';$('observatory').hidden=research;$('research').hidden=!research;
  for(const id of ['observatory','research']){const a=$('nav-'+id);if((id==='research')===research)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
- if(research)setAuto(false);
- if(!research&&location.hash==='#comparison'&&mode!=='comparison')changeMode('comparison');
+ if(research){setAuto(false);baseView.stop();}
+ const [destination,perspective]=location.hash.slice(1).split('/');
+ if(destination==='base'){
+   if(mode!=='base')changeMode('base');
+   baseView.selectScene(perspective||'analogy');
+ }else if(destination==='comparison'&&mode!=='comparison')changeMode('comparison');
 }
 $('mode').onchange=e=>{
  changeMode(e.target.value);
- history.replaceState(null,'',mode==='comparison'?'#comparison':'#observatory');
+ history.replaceState(null,'',mode==='base'?baseView.hash():mode==='comparison'?'#comparison':'#observatory');
 };
 $('variant').onchange=e=>{variant=Number(e.target.value);loadModel(mode==='arithmetic'||mode==='comparison')};
 $('twist').oninput=e=>{$('twistval').textContent=e.target.value+'%';redraw()};

@@ -11,12 +11,19 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A woven model of a proposed absolute shtuka beside a marked elliptic curve drawn as a torus.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="./style.css?v=isogeny-1"></head>
+<link rel="stylesheet" href="./style.css?v=base-1"></head>
 <body>
 <header class="mast"><a href="#observatory" class="wordmark" aria-label="Shtuka Observatory home"><span class="brandmark" aria-hidden="true">∮</span><span>Shtuka Observatory</span></a>
 <nav aria-label="Main navigation"><a href="#observatory" id="nav-observatory">Observatory</a><a href="#research" id="nav-research">Research notes</a></nav></header>
 <main id="observatory">
-<div class="headrow"><div><div class="kicker">ARITHMETIC GEOMETRY</div><h1>The absolute shtuka</h1></div><p>Explore a conjectural form through its fabric,<br class="long"> comparison rule, and local modifications.</p></div>
+<div class="headrow"><div><div class="kicker">ARITHMETIC GEOMETRY</div><h1 id="viewer-title">The absolute shtuka</h1></div><p id="viewer-summary">Explore a conjectural form through its fabric,<br class="long"> comparison rule, and local modifications.</p></div>
+<fieldset id="base-scenes" hidden>
+<legend class="sr-only">Choose a perspective</legend>
+<label><input type="radio" name="base-scene" value="analogy" checked><span>Shell analogy</span></label>
+<label><input type="radio" name="base-scene" value="family"><span>Base &amp; fiber</span></label>
+<label><input type="radio" name="base-scene" value="legs"><span>Shtuka legs</span></label>
+<label><input type="radio" name="base-scene" value="pendulum"><span>Physical pendulum</span></label>
+</fieldset>
 <div class="workbench">
 <section class="viewport" aria-label="Interactive three-dimensional sculpture" id="viewport">
 <canvas id="scene" tabindex="0" aria-label="3D sculpture. Drag to orbit, pinch or scroll to zoom. Use the view buttons and marked sites for keyboard navigation."></canvas>
@@ -26,10 +33,19 @@
 <div class="scenefoot"><span class="gesture">Drag to orbit <i>·</i> Pinch or scroll to zoom</span><div class="stagebuttons"><button id="rotate" class="stagebtn" aria-pressed="false" title="Turntable">↻ <span>Rotate</span></button><button class="stagebtn" id="out" aria-label="Zoom out">−</button><button class="stagebtn" id="in" aria-label="Zoom in">+</button><button class="stagebtn" id="reset" aria-label="Reset camera" title="Reset camera">⌂</button></div></div>
 <p id="engine-error" hidden></p>
 </section>
-<aside><label class="kicker" for="mode">MODEL</label><div class="select"><select id="mode"><option value="absolute">Absolute candidate</option><option value="comparison">Legendre comparison</option><option value="classical">Classical shtuka</option><option value="arithmetic">Arithmetic contacts</option></select></div>
+<aside><label class="kicker" for="mode">MODEL</label><div class="select"><select id="mode"><option value="absolute">Absolute candidate</option><option value="base">Base, fibers &amp; legs</option><option value="comparison">Legendre comparison</option><option value="classical">Classical shtuka</option><option value="arithmetic">Arithmetic contacts</option></select></div>
 <p id="intro"></p><div class="variant" id="variants" hidden><label for="variant" id="variant-title"></label><div class="select small"><select id="variant"></select></div></div>
 <div class="variant" id="defect-picker" hidden><label for="defect">What the fabric encodes</label><div class="select small"><select id="defect"><option value="contact">Boundary contact depth</option><option value="j">Pole order of the elliptic j-invariant</option></select></div></div>
-<section class="section" id="site-section"><h2>Marked sites</h2><div id="sites"></div><div id="detail" hidden aria-live="polite"></div></section>
+<section id="base-controls" class="section" hidden>
+<div id="base-chart-picker"><label for="base-chart">Base coordinates</label><div class="select small"><select id="base-chart"><option value="sphere">Riemann sphere</option><option value="plane">Complex plane</option></select></div></div>
+<div id="base-parameters"><label class="rangehead" id="base-lambda-label" for="base-lambda">Legendre parameter λ</label>
+<div class="select small"><select id="base-lambda"><option value="0.125">1/8</option><option value="0.5" selected>1/2</option><option value="0.875">7/8</option></select></div></div>
+<div id="base-swing"><div class="swing-head"><label for="swing-phase">Swing phase</label><button type="button" id="swing-play" aria-pressed="false">Play swing</button></div>
+<input type="range" id="swing-phase" min="0" max="360" value="0" step="1">
+<p class="control-note">Drag through one complete swing, or play it in real time for a 1 m pendulum.</p></div>
+<dl id="base-values"></dl>
+</section>
+<section class="section" id="site-section"><h2 id="sites-title">Marked sites</h2><div id="sites"></div><div id="detail" hidden aria-live="polite"></div></section>
 <section id="transport" class="section" hidden><h2>Transport a cycle</h2>
 <div class="variant"><label for="quotient-kernel">Cyclic isogeny</label><div class="select small"><select id="quotient-kernel"><option value="original">Source torus</option><option value="real">Quotient by ⟨1/3⟩</option><option value="imaginary">Quotient by ⟨τ/3⟩</option></select></div></div>
 <p class="control-note isogeny-note" id="isogeny-detail" aria-live="polite"></p>
@@ -43,7 +59,7 @@
 <section class="section" id="appearance"><h2>Appearance</h2><label class="rangehead" for="twist">Visual twist <output for="twist" id="twistval">100%</output></label><input type="range" id="twist" min="0" max="100" step="2" value="100">
 <div class="toggles"><label><input type="checkbox" id="trace" checked>Gold trace</label><label><input type="checkbox" id="labels" checked>Site labels</label></div></section>
 </aside></div>
-<div class="under"><div><span class="kicker">MODEL READING</span><p id="formula"></p><p class="note" id="foot"></p><p id="period-value" hidden></p><a id="comparison-link" href="#comparison">Explore the Legendre comparison</a></div><div class="views"><label for="view">Camera</label><div class="select small"><select id="view"><option value="perspective">Perspective</option><option value="front">Front</option><option value="top">Top</option></select></div><button type="button" id="capture" class="textbtn">Save image</button></div></div>
+<div class="under"><div><span class="kicker">MODEL READING</span><p id="formula"></p><p class="note" id="foot"></p><p id="period-value" hidden></p><div class="model-links"><a id="base-link" href="#base">Explore the base, fibers &amp; legs</a><a id="comparison-link" href="#comparison">Explore the Legendre comparison</a></div></div><div class="views"><label for="view">Camera</label><div class="select small"><select id="view"><option value="perspective">Perspective</option><option value="front">Front</option><option value="top">Top</option></select></div><button type="button" id="capture" class="textbtn">Save image</button></div></div>
 <section class="experiment" id="fiber-experiment" hidden>
 <div class="probe-head"><div><span class="kicker">ARITHMETIC DESCENT</span><h2>One complex torus, two arithmetic forms</h2><p>The curves y² = d·z(z − 1)(z − λ) become isomorphic over ℂ. These counts and descent tests always use the original Legendre fiber. Change d to see whether a finite prime distinguishes the two forms.</p></div>
 <div class="probe-fields"><label>Prime<div class="select small"><select id="probe-prime"><option>7</option><option>11</option><option>13</option><option>17</option><option>31</option></select></div></label><label>Quadratic twist<div class="select small"><select id="curve-twist"><option value="1">d = +1</option><option value="-1">d = −1</option></select></div></label></div></div>
@@ -54,7 +70,7 @@
 <section id="ledger" class="ledger" hidden><div><span class="kicker">EXACT ARITHMETIC</span><h2>Local balance</h2><p>For the comparison diag(x, 1 − x), these are the log absolute values of its determinant x(1 − x). Positive and negative terms balance across all places.</p></div><div id="balance"></div></section>
 </main>
 <main id="research" hidden><div class="headrow"><div><div class="kicker">RECONSTRUCTION NOTES</div><h1>What the evidence fixes</h1></div><p>Research snapshot<br><time datetime="2026-12-10">10 December 2026</time></p></div>
-<div class="researchgrid"><article><h2>Where the definition is missing</h2><p>Alpöge’s announcement names a candidate notion of absolute shtuki. The 41 released Lean statements omit its definition. A candidate needs to say what carries the global data, what transforms it, and how to compare the two away from finitely many marked places.</p>
+<div class="researchgrid"><article><h2>Where a physical measurement enters</h2><p>On an ideal pendulum, the release angle selects a Legendre curve. The bob’s angle and velocity trace an oval on that curve, and its period predicts a time you can measure. The nested shell has a different role. It pictures a possible arrangement of marked sites. The public proposal supplies no map from these sites to physical space.</p><a class="jump" href="#base/pendulum">Explore the physical pendulum</a><h2>Where the definition is missing</h2><p>Alpöge’s announcement names a candidate notion of absolute shtuki. The 41 released Lean statements omit its definition. A candidate needs to say what carries the global data, what transforms it, and how to compare the two away from finitely many marked places.</p>
 <h2>A candidate worth testing</h2><p>A reconstruction hosted by Michael Rubinstein studies lattices of differentials with norms at finite and infinite places. A determinant degree combines these local measurements. To turn that outline into a shtuka one would have to construct the actual comparison operator and show how its local defects are constrained. The product formula alone gives no height bound.</p>
 <p>José Brox explores a different route through cyclotomic geometry and additive periods. Neither route selects a unique surface, a number of legs, or a three-dimensional embedding. The gold trace in the viewer marks the missing comparison as a hypothesis.</p>
 <h2>How much transport can three punctures determine?</h2><p>The Legendre elliptic curve gives an example where this question has an exact answer over the complex numbers. Its two finite boundary loops act by doubled twists about primitive cycles v and w. Their product has trace 2 − 4 det(v,w)². The trace at infinity is −2, forcing the two cycles to intersect once up to sign. In an integral basis these local actions determine the global monodromy up to a simultaneous change of frame.</p>
@@ -65,4 +81,4 @@
 <h2>What a prime can tell us</h2><p>For x = 3/128, the point reduces to 0 at 3, to 1 at 5, and to infinity at 2. The contact depths are 1, 3, and 7. That information determines the marked primes and their multiplicities. The viewer computes these from the integers. Their identification as absolute legs remains open.</p>
 <button class="jump" data-mode="arithmetic">Inspect the prime contacts</button></article><section class="sources"><h2>Sources</h2><div id="sources"></div></section></div></main>
 <footer><span>Shtuka Observatory</span><a href="#research">Evidence &amp; sources</a></footer>
-<script type="module" src="./app.js?v=isogeny-1"></script></body></html>
+<script type="module" src="./app.js?v=base-1"></script></body></html>

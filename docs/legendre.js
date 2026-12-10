@@ -27,7 +27,10 @@ export function transport(initialVector, word) {
   return result;
 }
 
-function agmWithOne(value) {
+export function agmWithOne(value) {
+  if (!(value > 0) || !Number.isFinite(value)) {
+    throw new RangeError('The arithmetic-geometric mean needs a positive finite input.');
+  }
   let arithmetic = 1;
   let geometric = value;
   while (Math.abs(arithmetic - geometric) > Number.EPSILON * arithmetic) {

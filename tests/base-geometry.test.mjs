@@ -1,0 +1,101 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {buildBaseGeometry} from '../docs/base-geometry.js';
+import {buildPeriodGeometry} from '../docs/period-geometry.js';
+import {periodRatio} from '../docs/legendre.js';
+
+const roundNorm = p => Math.hypot(...p);
+const difference = (a,b) => a.map((v,i)=>v-b[i]);
+const dot = (a,b) => a.reduce((s,v,i)=>s+v*b[i],0);
+
+test('all three diagrams have valid indexed meshes, bounded unit normals and usable fallback paths',()=>{
+  for(const [scene,count] of [['family',4],['legs',3],['analogy',3]]) {
+    const g=buildBaseGeometry({scene});
+    assert.equal(g.positions.length,g.normals.length);
+    assert.equal(g.positions.length,g.colors.length);
+    assert.equal(g.indices.length%3,0);
+    assert.ok(g.positions.every(Number.isFinite));
+    assert.ok(g.indices.every(i=>i<g.positions.length/3));
+    for(let i=0;i<g.normals.length;i+=3) assert.ok(Math.abs(Math.hypot(...g.normals.subarray(i,i+3))-1)<1e-5);
+    assert.equal(g.anchors.length,count);
+    assert.ok(g.paths.length>10);
+    for(const p of g.paths) {
+      assert.ok(p.points.length>=2 && p.radius>0);
+      if(p.closed) assert.ok(roundNorm(difference(p.points[0],p.points.at(-1)))<1e-10);
+    }
+  }
+});
+
+test('changing the base parameter keeps punctures fixed and changes the conformal torus',()=>{
+  const geometry = [1/8,1/2,7/8].map(lambda=>buildBaseGeometry({scene:'family',lambda}));
+  const punctures=geometry[0].anchors.slice(0,3);
+  const center=punctures[0].map((v,i)=>(v+punctures[2][i])/2);
+  const r=roundNorm(difference(punctures[0],center));
+  const zero=difference(punctures[0],center), one=difference(punctures[1],center);
+  // The three real punctures have spherical angles π (0,∞) and π/2 (0,1).
+  assert.ok(Math.abs(r-roundNorm(one))<1e-10);
+  assert.ok(Math.abs(dot(zero,one))<1e-10);
+  for(const [i,lambda] of [1/8,1/2,7/8].entries()){
+    const g=geometry[i];
+    assert.deepEqual(g.anchors.slice(0,3),punctures);
+    const marker=g.paths.find(path=>path.closed && Math.abs(path.radius-.055*.27)<1e-10);
+    const first=marker.points[0], opposite=marker.points[(marker.points.length-1)/2];
+    const direction=first.map((x,k)=>(x+opposite[k])/2-center[k]);
+    // On the marked real quadrant, the spherical angle from zero is 2 atan(λ).
+    const angle=Math.atan2(dot(direction,one),dot(direction,zero));
+    assert.ok(Math.abs(angle-2*Math.atan(lambda))<1e-10);
+    const fiber=buildPeriodGeometry({tau:periodRatio(lambda),cycle:[0,1]});
+    const start=g.positions.length-fiber.positions.length;
+    const p=g.positions.subarray(start,start+3), q=fiber.positions.subarray(0,3);
+    for(let j=0;j<fiber.positions.length;j+=2703){
+      for(let k=0;k<3;k++) assert.ok(Math.abs((g.positions[start+j+k]-p[k])-.51*(fiber.positions[j+k]-q[k]))<1e-6);
+    }
+  }
+  assert.throws(()=>buildBaseGeometry({scene:'family',lambda:1}),RangeError);
+  assert.throws(()=>buildBaseGeometry({scene:'other'}),RangeError);
+});
+
+test('local order glyphs distinguish two simple zeros and one double pole',()=>{
+  const g=buildBaseGeometry({scene:'legs'});
+  const hoops=g.paths.filter(p=>p.closed && p.radius===.026);
+  for(const [i,ys] of [[0,[.65]],[1,[.65]],[2,[-.65,-1.30]]]){
+    const center=g.anchors[i];
+    const local=hoops.filter(p=>Math.abs(p.points[0][0]-center[0])<.3);
+    assert.deepEqual(local.map(p=>p.points[0][1]),ys);
+  }
+});
+
+test('the cutaway has three connectors from the sculpture to distinct points on the shell',()=>{
+  const g=buildBaseGeometry({scene:'analogy'});
+  const leads=g.paths.filter(p=>p.points.length===2 && p.radius===.022);
+  assert.equal(leads.length,3);
+  const radius=roundNorm(g.anchors[0]);
+  for(const [i,lead] of leads.entries()){
+    assert.deepEqual(lead.points[1],g.anchors[i]);
+    assert.ok(Math.abs(roundNorm(lead.points[1])-radius)<1e-10);
+    assert.ok(roundNorm(lead.points[0])<radius-.3);
+    // Each lead begins on an actual woven path, not a floating annotation.
+    assert.ok(g.paths.some(p=>p.points.length>4 && p.points.some(v=>roundNorm(difference(v,lead.points[0]))<1e-10)));
+  }
+});
+
+test('the affine chart places λ proportionally between 0 and 1, omits infinity, and keeps the torus fixed',()=>{
+  for(const lambda of [1/8,1/2,7/8]){
+    const planar=buildBaseGeometry({scene:'family',chart:'plane',lambda});
+    const sphere=buildBaseGeometry({scene:'family',chart:'sphere',lambda});
+    const [zero,one,infinityGuide]=planar.anchors;
+    const real=difference(one,zero);
+    const marker=planar.paths.find(path=>path.closed && Math.abs(path.radius-.055*.27)<1e-10);
+    const middle=(marker.points.length-1)/2;
+    const selected=marker.points[0].map((x,i)=>(x+marker.points[middle][i])/2);
+    assert.ok(Math.abs(dot(difference(selected,zero),real)/dot(real,real)-lambda)<1e-10);
+    const finitePunctures=planar.paths.filter(path=>path.closed && path.radius===.023);
+    assert.equal(finitePunctures.length,2);
+    assert.ok(planar.paths.some(path=>path.points.length===3 && path.points[1]===infinityGuide));
+    const fiber=buildPeriodGeometry({tau:periodRatio(lambda),cycle:[0,1]});
+    assert.deepEqual(planar.positions.subarray(-fiber.positions.length),sphere.positions.subarray(-fiber.positions.length));
+    assert.deepEqual(planar.anchors[3],sphere.anchors[3]);
+    assert.ok(planar.indices.every(i=>i<planar.positions.length/3));
+  }
+  assert.throws(()=>buildBaseGeometry({scene:'family',chart:'other'}),RangeError);
+});

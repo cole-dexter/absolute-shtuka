@@ -2,9 +2,11 @@
 
 An interactive 3D guide to shtukas and elliptic curves. How much can you learn about a global object from what happens at a few marked places? Rotate a woven model of a proposed *absolute shtuka*, then follow a single thread through examples where the comparison can be calculated exactly.
 
-**[Open the 3D viewer](https://cole-dexter.github.io/absolute-shtuka/)** · [Try the Legendre experiment](https://cole-dexter.github.io/absolute-shtuka/#comparison) · [Read the research notes](RESEARCH.md)
+**[Open the 3D viewer](https://cole-dexter.github.io/absolute-shtuka/)** · [Base, fibers & legs](https://cole-dexter.github.io/absolute-shtuka/#base) · [Try the Legendre experiment](https://cole-dexter.github.io/absolute-shtuka/#comparison) · [Read the research notes](RESEARCH.md)
 
 [![A woven sculpture with three marked sites beside a period torus with a gold cycle.](docs/media/viewer-preview.jpg)](https://cole-dexter.github.io/absolute-shtuka/)
+
+For a physical example, open the [pendulum](https://cole-dexter.github.io/absolute-shtuka/#base/pendulum), press **Play swing**, and increase the release angle to see how much longer each swing takes. [View all four scenes together](docs/media/base-fibers-legs.jpg).
 
 ## Follow the gold thread
 
@@ -20,6 +22,7 @@ A classical shtuka carries a bundle and a rule comparing it with its Frobenius p
 | Model | What to look for |
 | --- | --- |
 | **Absolute candidate** | The woven surface represents a collection of local lattices. The three marked sites and the gold comparison thread illustrate one possible arrangement. |
+| **Base, fibers & legs** | Compare the nested-shell thought experiment with a torus fiber over the punctured Riemann sphere. Track an ideal pendulum’s motion as a point on a Legendre curve. In the classical shtuka over the field of five elements, inspect the marked zeros and pole. |
 | **Legendre comparison** | A computed period ratio shapes the torus. Transport cycles around three punctures, explore degree-three quotients, and compare a point count with a period calculation of Frobenius. |
 | **Classical shtuka** | Two different comparison maps over the field of five elements have the same two zeros and one pole. Switch between them to see what the shared silhouette leaves out. |
 | **Arithmetic contacts** | For a coprime triple, inspect which primes meet 0, 1, or ∞. Switch to the pole order of the elliptic j-invariant to see how the same prime can register differently. |
