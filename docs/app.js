@@ -5,13 +5,14 @@ import {createComparison} from './comparison.js?v=cover-1';
 import {createCoverView} from './cover-view.js';
 import {createNodeSieve} from './node-sieve.js';
 import {createPrimeCheck} from './prime-check.js';
+import {createFieldTests} from './field-tests.js';
 import {createRenderer} from './renderer.js?v=cover-1';
 import {createAssemblyControls,createAssemblyTrace} from './assembly-controls.js?v=cover-1';
 import {createTour, compactTourQuery} from './tour.js?v=cover-1';
 import {createTourAnnotations} from './tour-annotations.js?v=cover-1';
 import {annotationFor} from './tour-callouts.js?v=cover-1';
 import {createTourActions} from './tour-actions.js?v=cover-1';
-import {createNavigationMotion} from './navigation-motion.js?v=local-1';
+import {createNavigationMotion} from './navigation-motion.js?v=fields-1';
 import {createScenePreparation} from './scene-preparation.js?v=cover-1';
 import {createScenePresenter} from './scene-presenter.js?v=scrub-1';
 import {createUnifiedView} from './unified-view.js?v=cover-1';
@@ -398,6 +399,10 @@ function showRoute(hash){
    workbench.classList.remove('unified-handoff');
    setAuto(false);baseView.stop();presenter.suspend();
    if(perspective==='nodes')$('node-heading').scrollIntoView({block:'start'});
+   if(perspective==='fields'){
+     showFieldTests(query);
+     $('field-heading').scrollIntoView({block:'start'});
+   }
    if(perspective==='isogenies'){
      showPrimeCheck(query);
      $('prime-check-heading').scrollIntoView({block:'start'});
@@ -528,6 +533,7 @@ const isogenyComparison=createIsogenyComparison(normHost);
 createHeightWindow($('height-window'));
 createNodeSieve($('node-sieve'));
 const showPrimeCheck=createPrimeCheck($('prime-check'));
+const showFieldTests=createFieldTests($('field-tests'));
 function readLocalLeg(){
  const m=Number($('local-leg-order').value);
  const terms=$('local-leg').querySelectorAll('.local-chain li');

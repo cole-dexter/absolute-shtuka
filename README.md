@@ -46,6 +46,12 @@ The woven portrait’s A, B and C pin three questions to the drawing. They carry
 
 The absolute-shtuka sculpture is an independent interpretation inspired by Levent Alpöge’s December 2026 announcement of a candidate definition. The December 7 statement archive leaves the proposed comparison unspecified. The worked examples use established mathematics and state the assumptions behind each calculation. [Research notes and sources](RESEARCH.md#what-is-public)
 
+## What changes over a larger field?
+
+[Try the three new experiments](https://cole-dexter.github.io/absolute-shtuka/#research/fields). In **Closest lift**, the original and extended fields give the same normalized product of discriminant and contact primes. Yet a new shift can land more than a thousand times closer to the ideal value. Turn on the average requirement and the original winner returns. **One count** follows powers that vanish under repeated squaring. **Degree two** compares the lengths of finite flat subgroups with the pullback of a differential.
+
+[Derivations and limits](RAMIFICATION.md) · [What one tame test can certify](CONTACTS.md) · [All quadratic fields for three curves](QUADRATIC.md)
+
 ## Choose an experiment
 
 | Start here | Something you can try |
@@ -93,18 +99,26 @@ This is a static site with no install or build step. From the repository root, s
 python3 -m http.server 8000 --directory docs
 ```
 
-Open [localhost:8000](http://localhost:8000/). GitHub Pages serves the same directory from `main`. The renderer uses WebGL with a canvas fallback. To check the arithmetic, geometry, and tour controls, run the tests with Node.js 22.7 or newer.
+Open [localhost:8000](http://localhost:8000/). GitHub Pages serves the same directory from `main`. The renderer uses WebGL with a canvas fallback.
+
+## Reproduce the calculations
+
+From a fresh checkout with Python 3.9+ and Node.js 22.7+, run all the independent arithmetic checks and viewer tests with one command. No package installation or network access is required.
 
 ```sh
-node --test tests/*.mjs
+python3 scripts/check_all.py
 ```
 
-The independent isogeny checks use exact arithmetic with the Python 3 standard library.
+The checks cover explicit curves, valuation identities, residue counts, size bounds and viewer behavior. The general arguments are in the linked notes. For a narrower check, run one of the following.
 
 ```sh
 python3 scripts/check_five.py
 python3 scripts/check_seven.py
 python3 scripts/check_two.py
+python3 scripts/check_flat.py
+python3 scripts/check_lifts.py
+python3 scripts/check_quadratic.py
+node --test tests/*.mjs
 ```
 
 To report a mathematical correction, include the scene, inputs, and calculation. For a display or control problem, include the scene link, browser, and steps to reproduce it. [Open an issue](https://github.com/cole-dexter/absolute-shtuka/issues)

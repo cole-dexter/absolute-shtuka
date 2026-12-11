@@ -275,6 +275,6 @@ On $E_1$ the new squared distance is between 76 and 84, beating the old value ab
 
 This phenomenon requires ramification at a bad place in this example. If every bad prime stays unramified, the ideal is $30\mathcal O_K$. Any nonzero shift in it has root mean square at least 30 by the norm and the arithmetic–geometric mean inequality. A rational optimum of distance strictly below 15 stays uniquely closest by the triangle inequality. More generally the same argument uses $(\mathrm N J)^{1/[K:\mathbf Q]}$ in place of 30.
 
-## What to test next
+## Follow-up calculations
 
-A candidate arithmetic differential theory should explain which integral lattice to use at 2 and why its trace quotient has the specified length. It must also control sizes across varying fields and supports. An identity for the determinant or a transport law for a line cannot select the nearest integral representative, as the three curves demonstrate. A useful next test is to construct the comparison on an integral moduli problem at 2 that remembers the finite flat subgroup, then compute its correction without choosing an unrelated ordering on the quotient.
+On good models, [finite flat subgroup lengths](RAMIFICATION.md#two-different-lattices-at-2) recover the differential reading at 2. The [reduced residue calculation](CONTACTS.md) instead explains the logarithmic trace length. The two extension laws conflict if imposed on the same contact lattice in the degree-two example. For nearest shifts, [the complete quadratic classification](QUADRATIC.md) and [a family with unbounded improvement factors](RAMIFICATION.md#same-product-arbitrarily-different-minima) separate an upper bound on distances from preservation of the minimizing shifts.

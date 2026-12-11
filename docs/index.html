@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="./cover.css">
 <link rel="stylesheet" href="./node-sieve.css">
 <link rel="stylesheet" href="./prime-check.css">
+<link rel="stylesheet" href="./field-tests.css">
 <link rel="stylesheet" href="./navigation-motion.css?v=motion-1">
 <link rel="stylesheet" href="./tour-motion.css?v=desktop-1">
 <link rel="stylesheet" href="./assembly-controls.css?v=identity-1">
@@ -233,6 +234,7 @@
     <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/RESEARCH.md#when-two-tests-force-one-count-per-prime">Read the assumptions and proof</a>
   </details>
   <a href="#research/isogenies">Does it work for other degrees?</a>
+  <a href="#research/fields">What changes over a larger field?</a>
   <a href="#research/nodes">Why can one prime count just once?</a>
 </section>
 <div id="unified-side" hidden></div>
@@ -295,6 +297,64 @@
 </main>
 <main id="research" hidden><div class="headrow"><div><div class="kicker">RESEARCH NOTES</div><h1>What the models show</h1></div><p>Research snapshot<br><time datetime="2026-12-11">11 December 2026</time></p></div>
 <div class="researchgrid"><article>
+<h2 id="field-heading" tabindex="-1">What changes over a larger field?</h2>
+<p>Allowing new numbers can give a curve more solutions. It can also change how we measure the same solution. These three experiments separate the size of a representative, what survives at a prime, and what a map does to a differential.</p>
+<section id="field-tests" aria-labelledby="field-heading">
+  <div class="ft-tabs" role="group" aria-label="Field experiment">
+    <button type="button" data-view="lifts" aria-controls="ft-lifts">Closest lift</button>
+    <button type="button" data-view="residue" aria-controls="ft-residue">One count</button>
+    <button type="button" data-view="flat" aria-controls="ft-flat">Degree two</button>
+  </div>
+  <div id="ft-lifts">
+    <h3>Same total, different nearest solution</h3>
+    <p>A lift is a choice of shift that satisfies a curve’s remainder conditions. Start with rational numbers, then allow √P. The product of contact primes and the field discriminant, normalized by degree, stays the same. How close can the shift get to the ideal value?</p>
+    <label class="ft-choice">Choose a curve<select id="ft-r"></select></label>
+    <div class="ft-switches"><label><input id="ft-average" type="checkbox"> Require the average to qualify over ℚ</label></div>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="ft-metadata">P = <span id="ft-P"></span> · Common normalized product = <span id="ft-budget"></span></div>
+      <div class="ft-row">Rationals <strong id="ft-rational"></strong></div>
+      <div class="ft-track" aria-hidden="true"><i></i></div>
+      <div class="ft-row">With √P <strong id="ft-quadratic"></strong></div>
+      <div class="ft-track" aria-hidden="true"><i id="ft-bar"></i></div>
+      <strong class="ft-reading" id="ft-gain"></strong>
+      <p id="ft-shifts"></p>
+    </div>
+    <details><summary>How to read the bars</summary><p>Without the average requirement, the first bar gives a lower bound on distance. The second gives an upper bound on the same linear scale. It can shrink to less than one pixel. In the larger field we measure root mean square distance across both signs of √P. If their average must meet the original remainder conditions, the distances are identical and both bars show the same lower bound. The normalized product refers to the original contact and discriminant data.</p></details>
+    <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/RAMIFICATION.md#same-product-arbitrarily-different-minima">See the family and proof</a>
+  </div>
+  <div id="ft-residue" hidden>
+    <h3>How many layers survive squaring?</h3>
+    <p>Adjoin a seventeenth root t of 2. When we set 2 equal to zero, t¹⁷ vanishes. Each square doubles the exponent. Green marks the original powers that still survive. The tile numbered 0 stands for the constant 1.</p>
+    <div class="ft-row"><label for="ft-step">Repeated squarings</label><output id="ft-iteration" for="ft-step"></output></div>
+    <input id="ft-step" type="range" min="0" max="5" step="1" value="0">
+    <div id="ft-powers" aria-hidden="true"></div>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="ft-row">Surviving layers <strong id="ft-count"></strong></div>
+      <div class="ft-row">Trace remainder <strong id="ft-remainder"></strong></div>
+      <p id="ft-residue-note"></p>
+    </div>
+    <details><summary>Why try this at 2?</summary><p>For the original pair 3/128 and 27/32, the contact depths become 119 and 85. Both exceed 17, so the same 17 layers appear on each side. Every step gives matching counts. Only the last step removes everything that eventually vanishes. The trace remainder measures the gap from the full lattice permitted by tracing back.</p></details>
+    <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/CONTACTS.md">Read the one-count test and its assumptions</a>
+  </div>
+  <div id="ft-flat" hidden>
+    <h3>Which comparison survives at 2?</h3>
+    <p>A degree-two map sends one marked point to the identity. After extending to a field where both curves have good reduction, we can measure the three order-two subgroups on each curve. Longer bars mean closer contact with the identity.</p>
+    <div class="ft-switches">
+      <label><input id="ft-reverse" type="checkbox"> Use the dual map</label>
+      <label><input id="ft-tame" type="checkbox"> Triple the ramification</label>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="ft-metadata">Ramification index <span id="ft-index"></span> · Map and dual kernels in the first column</div>
+      <div class="ft-lengths">Source<div id="ft-source"></div></div>
+      <div class="ft-lengths">Target<div id="ft-target"></div></div>
+      <div class="ft-row">Count each contact once <strong id="ft-raw"></strong></div>
+      <div class="ft-row">Use subgroup lengths <strong id="ft-flat-value"></strong></div>
+      <div class="ft-row">Pull back the differential <strong id="ft-differential"></strong></div>
+      <p id="ft-flat-note"></p>
+    </div>
+    <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/RAMIFICATION.md#two-different-lattices-at-2">Check the integral models and correction</a>
+  </div>
+</section>
 <h2>What could force a prime to count just once?</h2>
 <p>Try following three points on one torus to a single point on another. Across this family of degree-three maps, two measurements agree. One measures how a small step along the parameter line changes. The other measures a ratio of areas computed with integral differentials.</p>
 <p>Both curves in each pair have the same set of contact primes. Counting each prime twice also gives agreement. A second test asks whether differentials stay integral when pulled up to a larger number field and traced back. If a positive integer weight depends only on the rational prime and contact depth and uses the same rule in every field, the two tests force one count. Letting the rule depend on the field changes the answer.</p>
@@ -360,4 +420,4 @@
 <a class="jump" href="#arithmetic">Inspect the prime contacts</a></article><section class="sources"><h2>Sources</h2><div id="sources"></div></section></div></main>
 <footer><span>Shtuka Observatory</span><a href="#research">Evidence &amp; sources</a><a href="https://github.com/cole-dexter/absolute-shtuka">Project on GitHub</a></footer>
 <noscript><p>This interactive guide uses JavaScript to draw and move its models. <a href="https://github.com/cole-dexter/absolute-shtuka#readme">Read the illustrated introduction on GitHub.</a></p></noscript>
-<script type="module" src="./app.js?v=local-1"></script></body></html>
+<script type="module" src="./app.js?v=fields-1"></script></body></html>

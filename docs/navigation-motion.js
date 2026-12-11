@@ -37,10 +37,11 @@ export function createNavigationMotion() {
       '#research/height': '#height-window > details > summary',
       '#research/nodes': '#node-heading',
       '#research/isogenies': '#prime-check-heading',
+      '#research/fields': '#field-heading',
       '#observatory/local': '#local-leg > summary',
       '#comparison/hodge': '.hodge-tilt > summary',
       '#comparison/norms': '.isogeny-comparison > summary'
-    }[intent.hash];
+    }[intent.hash.split('?')[0]];
     if (experiment) {
       const summary = main.querySelector(experiment);
       if (summary) {
