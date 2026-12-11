@@ -1,6 +1,36 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {goodModel, liftBounds, parameters, residueStep} from '../docs/field-tests.js';
+import {cubicRoundTrip, goodModel, liftBounds, parameters, residueStep, towerAverage} from '../docs/field-tests.js';
+
+test('conjugate cubic traces halve the coefficient on each leg and produce a nonintegral cube', () => {
+  let denominator = 1;
+  for (let n = 0; n <= 6; n++) {
+    const trip = cubicRoundTrip(n);
+    assert.equal(trip.returnDenominator, denominator);
+    assert.equal(trip.outwardDenominator, 2 * denominator);
+    assert.equal(135 * trip.outwardDenominator ** 3, 270 * trip.cubeDenominator);
+    assert.notEqual(135 % trip.cubeDenominator, 0);
+    denominator = 2 * trip.outwardDenominator;
+  }
+  for (const invalid of [-1, 7, 1.5]) assert.throws(() => cubicRoundTrip(invalid), RangeError);
+});
+
+test('averaging the same contact increment over each lower field', () => {
+  const cases = [
+    {field: 1, degree: 4, coeff5: 0, coeff65: 0, square: 0},
+    {field: 5, degree: 2, coeff5: 15, coeff65: 0, square: 1125},
+    {field: 13, degree: 2, coeff5: 0, coeff65: 0, square: 0},
+    {field: 65, degree: 2, coeff5: 0, coeff65: 15, square: 14625},
+  ];
+  for (const expected of cases) {
+    const result = towerAverage(expected.field);
+    assert.equal(result.conjugates.length, expected.degree);
+    assert.equal(result.coeff5, expected.coeff5);
+    assert.equal(result.coeff65, expected.coeff65);
+    assert.equal(result.square, expected.square);
+  }
+  assert.throws(() => towerAverage(7), RangeError);
+});
 
 test('the dual reverses the exponent and good-reduction lengths scale under extension', () => {
   const q = goodModel(), dual = goodModel(true);

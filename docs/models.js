@@ -1,4 +1,6 @@
 export const sources = [
+  ['The marked cubic cover', 'Shtuka Observatory · field extension, differential lines and integral defects', 'https://github.com/cole-dexter/absolute-shtuka/blob/main/POINTED.md'],
+  ['New primes along a CM orbit', 'Shtuka Observatory · depth estimates and the remaining height question', 'https://github.com/cole-dexter/absolute-shtuka/blob/main/ITERATES.md'],
   ['Our two comparison tests', 'Shtuka Observatory · worked derivation and assumptions · December 11', 'https://github.com/cole-dexter/absolute-shtuka/blob/main/RESEARCH.md#when-two-tests-force-one-count-per-prime'],
   ['Semistable Hodge extension', 'José Brox’s independent reconstruction · December 11 snapshot', 'https://github.com/JoseBrox/Absolute-shtukas-reverse-engineering/blob/a8adec04d058dcc97df31891845b288eeced5bef/checkpoints/CP-HM1-reviewed-semistable-hodge-extension.md'],
   ['What is meant by a shtuka over Spec ℤ?', 'Peter Scholze · first-hand clarification · December 10, 2026', 'https://mathoverflow.net/a/519575'],
@@ -18,10 +20,10 @@ export const sources = [
 
 export const modes = {
   absolute: {
-    title:'Absolute shtuka', status:'Illustration of a proposed object',
-    text:'The weave pictures data that a global comparison might relate. The dashed gold thread marks the missing rule. Following any one strand gives you a question to ask about the construction.',
+    title:'Absolute shtuka', status:'Visual analogy',
+    text:'The weave represents local data. The dashed gold thread stands for the missing rule that would connect them globally.',
     labels:['A','B','C'], names:['Where is the base?','What changes at a place?','How do the places fit together?'],
-    details:['A base gives the data an address. Scholze suggests a richer arithmetic base over which one could measure how a family changes. The punctured parameter sphere in the Legendre experiment is a base where we can already do this calculation.', 'A marked point is where a comparison may change a lattice. In the p-adic leg experiment, one more power of a local parameter adds one order of vanishing. The proposed absolute construction has no published list of such points.', 'A global rule must say how the local data fit together. For the specific degree-three map in the Legendre model, we can compare measurements at finite primes with the complex area. Extending that calculation to the proposed object is open.'],
+    details:['A base gives the data an address. Scholze suggests a richer arithmetic base over which one could measure how a family changes. The punctured parameter sphere in the Legendre experiment is a base where we can already do this calculation.', 'A marked point is where a comparison may change a lattice. In the p-adic leg experiment, one more power of a local parameter adds one order of vanishing. The proposed absolute construction has no published list of such points.', 'The same rule on a base can lift to different rules on a curve above it. In our cubic model a marked point picks one lift. Which comparison the proposed absolute object uses remains open.'],
     formula:'Base → local data → global comparison?',
     foot:'A, B and C are three questions pinned to the drawing. Their positions, the twist and the number of branches are design choices. The public announcement assigns them no numerical orders.'
   },

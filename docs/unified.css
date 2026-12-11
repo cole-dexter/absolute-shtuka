@@ -1,16 +1,3 @@
-.head-intro {
-  max-width: 410px;
-  margin-bottom: 4px;
-  color: var(--muted);
-}
-#unified-link {
-  display: inline-block;
-  margin-top: 6px;
-  color: var(--teal);
-  font-size: 15px;
-  font-weight: 600;
-  text-underline-offset: 3px;
-}
 #unified-panel {
   flex: none;
   background: var(--paper);
@@ -160,7 +147,6 @@
   }
 }
 
-@media (max-width: 1000px) { .head-intro { font-size: 14px; } }
 @media (min-width: 721px) {
   #viewport:has(#unified-panel.is-bare):has(#tour-panel[hidden]):not(.expanded) {
     min-height: 0;
@@ -168,7 +154,6 @@
   }
 }
 @media (max-width: 720px) {
-  .head-intro { margin-top: 6px; max-width: none; }
   #observatory:has(#unified-panel:not([hidden])) .headrow { margin-block: 13px 10px; }
   #observatory:has(#unified-panel:not([hidden])) .headrow .kicker { display: none; }
   #viewport:has(#unified-panel:not([hidden])):not(.expanded) { height: auto; }

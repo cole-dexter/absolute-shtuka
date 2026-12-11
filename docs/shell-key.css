@@ -1,6 +1,6 @@
 #shell-key {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(min(185px, 45%), 1fr) minmax(0, max-content);
   align-items: center;
   gap: 7px 14px;
   flex: none;
@@ -47,7 +47,8 @@
 .shell-choices button[data-shell-part="shell"]::before { background: #8aa6c4; border-color: #577390; }
 .shell-choices button[data-shell-part="contact"]::before { background: #e7aa78; border-color: #966b47; }
 #shell-reading { grid-area: 3 / 1 / 4 / -1; max-width: 82ch; font-size: 15px; line-height: 1.42; }
-#shell-key a { grid-area: 1 / 2; color: var(--teal); font-size: 14px; text-underline-offset: 3px; }
+#shell-key .shell-links { grid-area: 1 / 2; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+#shell-key a { color: var(--teal); font-size: 14px; text-underline-offset: 3px; }
 .viewport:has(#tour-panel:not([hidden])) #shell-key { display: none; }
 
 @media (max-width: 720px) {

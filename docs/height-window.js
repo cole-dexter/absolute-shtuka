@@ -27,6 +27,37 @@ export function heightSnapshot(t) {
   };
 }
 
+// Reduced x = (24 − Y)/48 for Q, 3Q and 5Q on the cubic in SYMMETRY.md.
+const twistMembers = new Map([
+  [1, [1n, 3n]], [3, [4913n, 55566n]], [5, [82055855698n, 18292184877327n]]
+]);
+
+export function twistSnapshot(multiple) {
+  if (!twistMembers.has(multiple)) throw new RangeError('Choose Q, 3Q or 5Q.');
+  const [a, c] = twistMembers.get(multiple);
+  const b = c - a;
+  let residual = a * b * c;
+  let cubeRoot = 1n, cubeFree = 1n;
+  const primes = [];
+  // The largest trial divisor for the displayed triples is 26,309.
+  for (let prime = 2n; prime * prime <= residual; prime += prime === 2n ? 1n : 2n) {
+    if (residual % prime !== 0n) continue;
+    let exponent = 0n;
+    while (residual % prime === 0n) {
+      residual /= prime;
+      exponent++;
+    }
+    primes.push(prime);
+    cubeRoot *= prime ** (exponent / 3n);
+    cubeFree *= prime ** (exponent % 3n);
+  }
+  if (residual > 1n) {
+    primes.push(residual);
+    cubeFree *= residual;
+  }
+  return {a, b, c, cubeRoot, cubeFree, primes, height: Math.log(Number(c))};
+}
+
 export function createHeightWindow(host) {
   host.innerHTML = `
     <details class="height-window">
@@ -56,6 +87,25 @@ export function createHeightWindow(host) {
         <p>The cusp height measures how close the real parameter comes to 0 or 1. For the usual projective height of [λ:1], the real summand is log max(1, |λ|) = 0 throughout this family. Its finite summands add to log c.</p>
         <p>The abc conjecture uses every prime dividing the triple. At t = 1, for instance, 11 divides b and 13 divides c. Those primes change the radical even while the four displayed readings stay fixed.</p>
       </details>
+    </details>
+    <details class="height-window" data-twist-window>
+      <summary>Keep the cubic twist fixed and change the height</summary>
+      <p>Start at Q = (−8, 8) on Y² = X³ + 576. At each selected multiple of Q, write (24 − Y)/48 as a reduced fraction a/c and set b = c − a. Remove every cube factor from abc. Which primes can disappear?</p>
+      <label>Point on the cubic <select data-twist-multiple>
+        <option value="1">Q</option><option value="3">3Q</option><option value="5">5Q</option>
+      </select></label>
+      <div aria-live="polite" aria-atomic="true">
+        <p>Primitive triple <strong data-twist-triple></strong></p>
+        <dl class="height-readings">
+          <dt>Arithmetic height · log c</dt>
+          <dd><span data-twist-height></span> <meter data-twist-meter min="0" max="32" value="0" aria-label="Arithmetic height on a scale from 0 to 32"></meter></dd>
+          <dt>Cube-free part of abc</dt><dd data-twist-free></dd>
+        </dl>
+        <p data-twist-identity></p>
+        <p data-twist-primes></p>
+      </div>
+      <p>The original triple 3 + 125 = 128 gives another point on this cubic, (−15/4, 183/8). Its product is 6 × 20³.</p>
+      <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/SYMMETRY.md">Read the fixed-twist calculation</a>
     </details>`;
 
   const select = host.querySelector('[data-height-setting]');
@@ -76,4 +126,38 @@ export function createHeightWindow(host) {
   }
   select.addEventListener('change', render);
   render();
+
+  const twist = host.querySelector('[data-twist-window]');
+  const control = twist.querySelector('select');
+  function renderTwist() {
+    const {a, b, c, cubeRoot, cubeFree, primes, height} = twistSnapshot(Number(control.value));
+    twist.querySelector('[data-twist-triple]').textContent = `${a} + ${b} = ${c}`;
+    twist.querySelector('[data-twist-height]').textContent = height.toFixed(5);
+    twist.querySelector('meter').value = height;
+    twist.querySelector('[data-twist-free]').textContent = String(cubeFree);
+    twist.querySelector('[data-twist-identity]').textContent = `The product factors as abc = ${cubeFree} × ${cubeRoot}³.`;
+    const missing = primes.filter(p => cubeFree % p !== 0n);
+    twist.querySelector('[data-twist-primes]').textContent = missing.length ?
+      'The radical also counts the primes ' + missing.join(', ') + ' from the cube factor.' :
+      'Both primes in the radical, 2 and 3, appear in the cube-free part.';
+  }
+  control.addEventListener('change', () => {
+    renderTwist();
+    if (location.hash.startsWith('#research')) {
+      history.replaceState(history.state, '', '#research/height?view=twist&multiple=' + control.value);
+    }
+  });
+  renderTwist();
+  return query => {
+    const params = new URLSearchParams(query);
+    const showTwist = params.get('view') === 'twist';
+    if (showTwist) {
+      const n = Number(params.get('multiple'));
+      control.value = String(twistMembers.has(n) ? n : 1);
+      renderTwist();
+    }
+    const selected = showTwist ? twist : host.querySelector('details');
+    selected.open = true;
+    selected.scrollIntoView({block: 'start'});
+  };
 }

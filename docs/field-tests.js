@@ -18,6 +18,36 @@ export function residueStep(j) {
   return {powers, count, loss: 17 - count, remainder: count - 1};
 }
 
+// The two signs specify an automorphism of Q(√5, √13). In x, the
+// coefficients of √5 and √65 are both 15 before applying the automorphism.
+export function towerAverage(field) {
+  if (![1, 5, 13, 65].includes(field)) throw new RangeError('Choose a listed lower field');
+  const conjugates = [];
+  for (const sign5 of [1, -1]) {
+    for (const sign13 of [1, -1]) {
+      const sign65 = sign5 * sign13;
+      const imageSign = {1: 1, 5: sign5, 13: sign13, 65: sign65};
+      if (imageSign[field] === 1) conjugates.push({sign5, sign13, sign65});
+    }
+  }
+  const meanCoefficient = key =>
+    conjugates.reduce((sum, image) => sum + 15 * image[key], 0) / conjugates.length;
+  const coeff5 = meanCoefficient('sign5');
+  const coeff65 = meanCoefficient('sign65');
+  // At most one coefficient survives in a proper subfield.
+  const square = 5 * coeff5 ** 2 + 65 * coeff65 ** 2;
+  return {conjugates, coeff5, coeff65, square};
+}
+
+export function cubicRoundTrip(trips) {
+  if (!Number.isInteger(trips) || trips < 0 || trips > 6) throw new RangeError('Choose 0–6 trips');
+  const returnDenominator = 4 ** trips;
+  const outwardDenominator = 2 * returnDenominator;
+  // (-3θ′ / (2d))³ = -270 / (8d³) = -135 / (4d³), since (θ′)³ = 10.
+  const cubeDenominator = 4 * returnDenominator ** 3;
+  return {returnDenominator, outwardDenominator, cubeDenominator};
+}
+
 export const parameters = [5, 53, 149, 1013, 10005];
 
 export function liftBounds(r) {
@@ -42,10 +72,39 @@ export function createFieldTests(root) {
   const el = name => root.querySelector('#ft-' + name);
   const write = (name, value) => { el(name).textContent = value; };
   const tabs = Array.from(root.querySelectorAll('[data-view]'));
-  const controls = ['reverse', 'tame', 'step', 'r', 'average'].map(el);
-  const [reverse, tame, step, parameter, average] = controls;
+  const controls = ['reverse', 'tame', 'step', 'r', 'average', 'field', 'trips'].map(el);
+  const [reverse, tame, step, parameter, average, field, trips] = controls;
   for (const r of parameters) parameter.add(new Option('r = ' + fmt(r), String(r)));
   let view = 'lifts';
+
+  function paintTower() {
+    const {conjugates, coeff5, coeff65, square} = towerAverage(Number(field.value));
+    el('conjugates').replaceChildren(...conjugates.map(({sign5, sign13, sign65}) => {
+      const row = document.createElement('tr');
+      const prefix = sign5 > 0 ? '' : '−';
+      row.insertCell().textContent = prefix + '√5';
+      row.insertCell().textContent = (sign13 > 0 ? '' : '−') + '√13';
+      row.insertCell().textContent = prefix + '15√5' + (sign65 > 0 ? ' + ' : ' − ') + '15√65';
+      return row;
+    }));
+    const terms = [];
+    if (coeff5) terms.push(coeff5 + '√5');
+    if (coeff65) terms.push(coeff65 + '√65');
+    write('trace', terms.join(' + ') || '0');
+    write('verdict', square === 0 ? 'All three contacts pass' : 'Contact at 2 fails');
+    write('contact-note', square === 0 ?
+      'Both terms cancel. Zero belongs to every contact prime in the selected field.' :
+      'The average is a multiple of 15, so it vanishes at every prime above 3 and 5. Its square is ' +
+      fmt(square) + ', an odd integer, so it is a unit at every prime above 2.');
+
+    const {returnDenominator, outwardDenominator, cubeDenominator} = cubicRoundTrip(Number(trips.value));
+    write('trip-count', trips.value);
+    write('return-value', returnDenominator === 1 ? '3θ' : '3θ/' + fmt(returnDenominator));
+    el('return-bar').style.width = 100 / returnDenominator + '%';
+    write('outward-value', '−3θ′/' + fmt(outwardDenominator));
+    write('outward-note', 'The outward average has cube −135/' + fmt(cubeDenominator) +
+      '. This rational fraction has a power of 2 in its reduced denominator, so the average fails integrality.');
+  }
 
   function paintFlat() {
     const x = goodModel(reverse.checked, tame.checked);
@@ -112,6 +171,7 @@ export function createFieldTests(root) {
     if (view === 'flat') paintFlat();
     if (view === 'residue') paintResidue();
     if (view === 'lifts') paintLifts();
+    if (view === 'tower') paintTower();
     if (!save || !location.hash.startsWith('#research')) return;
     const params = new URLSearchParams({view});
     if (view === 'lifts') {
@@ -119,6 +179,10 @@ export function createFieldTests(root) {
       if (average.checked) params.set('average', '1');
     }
     if (view === 'residue') params.set('step', step.value);
+    if (view === 'tower') {
+      params.set('field', field.value);
+      if (trips.value !== '0') params.set('trips', trips.value);
+    }
     if (view === 'flat') {
       if (reverse.checked) params.set('reverse', '1');
       if (tame.checked) params.set('tame', '1');
@@ -138,6 +202,8 @@ export function createFieldTests(root) {
     step.value = /^[0-5]$/.test(p.get('step')) ? p.get('step') : '0';
     reverse.checked = p.get('reverse') === '1';
     average.checked = p.get('average') === '1';
+    field.value = Array.from(field.options).some(option => option.value === p.get('field')) ? p.get('field') : '5';
+    trips.value = /^[0-6]$/.test(p.get('trips')) ? p.get('trips') : '0';
     tame.checked = p.get('tame') === '1';
     render(false);
   }

@@ -209,4 +209,4 @@ The normalized log index is at most $\log(d)/d$. This is an additive restriction
 
 For the quadratic family the trace of $Pj+\sqrt P\,b$ is $2Pj$. Requiring it to be in $4P\mathbf Z$ means precisely that $j$ is even, which also makes $b$ even. This single parity condition has index two and excludes both new minimizers. The original shift wins again. The discarded coset is exactly where the arbitrarily large improvements occur.
 
-The open question is whether a construction independent of a preferred lower field supplies a comparable descent condition. Simply imposing the average by hand gives no such construction and yields no new height inequality.
+**Follow-up.** Requiring inclusion and averaging through every field gives a [largest compatible additive group](DESCENT.md). In two conjugate cubics this condition loses all irrational directions. The [nearest lifts in their common splitting field](TOWERS.md#the-nearest-lifts-in-the-normal-closure) form three-element orbits. Finding a descent condition that preserves full rank in general and yields a new height estimate remains open.

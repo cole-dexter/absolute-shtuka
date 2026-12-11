@@ -84,3 +84,5 @@ At each fixed $k$ the unique minimum has $c=0$ and $b\in\{-1,0,1\}$ congruent to
 | $E_2$ | $8$ | $-2+\theta$ |
 
 Pulling the last optimum back along $m_1=-4+2m_2$ gives $-8+2\theta$, missing the middle optimum by $3\theta$. Degree three is the smallest field degree that can change the first optimum. These examples separate control of the total arithmetic degree from selection of a closest integral lift.
+
+Passing to the splitting field adds exactly the other two conjugates of each optimum. Averaging across cubic subfields introduces a denominator of two. [Orbit calculation and proof](TOWERS.md#the-nearest-lifts-in-the-normal-closure)

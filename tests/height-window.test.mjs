@@ -1,6 +1,29 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {heightSnapshot} from '../docs/height-window.js';
+import {heightSnapshot, twistSnapshot} from '../docs/height-window.js';
+
+test('the cube-free twist stays six while the primitive height and radical change', () => {
+  const expected = [
+    [1, 1n, 3n, [2n, 3n]],
+    [3, 4913n, 55566n, [2n, 3n, 7n, 17n, 37n]],
+    [5, 82055855698n, 18292184877327n, [2n, 3n, 3449n, 18269n, 26309n]]
+  ];
+  let previousHeight = 0;
+  for (const [n, numerator, denominator, expectedPrimes] of expected) {
+    const {a, b, c, cubeFree, cubeRoot, primes, height} = twistSnapshot(n);
+    assert.equal(a, numerator);
+    assert.equal(c, denominator);
+    assert.equal(a + b, c);
+    assert.equal(cubeFree, 6n);
+    assert.equal(cubeFree * cubeRoot ** 3n, a * b * c);
+    assert.deepEqual(primes, expectedPrimes);
+    // X = -24t/c, Y = (24c - 48a)/c on Y² = X³ + 576.
+    assert.equal((24n*c - 48n*a) ** 2n * c, (-24n*cubeRoot) ** 3n + 576n*c ** 3n);
+    assert.ok(height > previousHeight);
+    previousHeight = height;
+  }
+  assert.throws(() => twistSnapshot(2), RangeError);
+});
 
 test('each family member preserves the specified contacts and the good fiber at 7', () => {
   for (const t of [0, 1, 10, 100]) {

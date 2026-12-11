@@ -1,3 +1,4 @@
+import {createCatalogue} from './catalogue.js';
 import {buildGeometry,buildWovenPortrait} from './geometry.js?v=cover-1';
 import {createBaseView} from './base-view.js?v=cover-1';
 import {createPrimeView, withPrimeLabels} from './prime-view.js?v=cover-1';
@@ -5,7 +6,8 @@ import {createComparison} from './comparison.js?v=cover-1';
 import {createCoverView} from './cover-view.js';
 import {createNodeSieve} from './node-sieve.js';
 import {createPrimeCheck} from './prime-check.js';
-import {createFieldTests} from './field-tests.js';
+import {createCubicProbe} from './cubic-probe.js';
+import {createFieldTests} from './field-tests.js?v=towers-2';
 import {createRenderer} from './renderer.js?v=cover-1';
 import {createAssemblyControls,createAssemblyTrace} from './assembly-controls.js?v=cover-1';
 import {createTour, compactTourQuery} from './tour.js?v=cover-1';
@@ -21,9 +23,9 @@ import {buildUnifiedGeometry} from './unified-geometry.js?v=cover-1';
 import {unifiedOverview, unifiedStations} from './unified-model.js?v=cover-1';
 import {readUnifiedRoute, unifiedHash} from './unified-route.js?v=cover-1';
 import {createTangentRulers} from './tangent-rulers.js?v=accuracy-1';
-import {createHeightWindow} from './height-window.js?v=accuracy-1';
+import {createHeightWindow} from './height-window.js?v=fixed-twist-1';
 import {createIsogenyComparison} from './isogeny-comparison.js?v=accuracy-1';
-import {modes,arithmeticModel,triples,sources} from './models.js?v=cover-1';
+import {modes,arithmeticModel,triples,sources} from './models.js?v=atlas-1';
 const $=id=>document.getElementById(id);
 const stage=$('viewport'), workbench=stage.parentElement, buttons=$('sites'), markers=$('markers');
 let mode='absolute', model=modes.absolute, selected=-1, variant=0, auto=false, cameraState=null;
@@ -85,9 +87,10 @@ function clearTourCallout(){
 }
 
 const renderer=createRenderer($('scene'),{
- onPick:i=>{if(presenter.key===markers.dataset.scene)selectSite(i)},
+ onPick:i=>{if(presenter.key===markers.dataset.scene)inspectPin(i)},
  onView:view=>{
    cameraState=view;
+   if($('capture').disabled && view.sceneKey===markers.dataset.scene)$('capture').disabled=false;
    projectTourCallout(view);
    if(mode==='unified')assemblyTrace.update(view);
    if(mode==='unified' && view.sceneKey===markers.dataset.scene && Number.isFinite(view.assemblyProgress)){
@@ -195,6 +198,7 @@ function placePins(){
    if(pin.hidden)return;
    pin.style.left=a[0]+'px';
    pin.style.top=a[1]+'px';
+   if(mode!=='unified')pin.classList.toggle('pin-below',a[1]<41);
    if(mode==='unified')pin.classList.toggle('point-left',a[0]>cameraState.width/2);
  });
 }
@@ -230,7 +234,24 @@ function drawnOrders(){
  return mode==='arithmetic' && $('defect').value==='j'
    ? model.jOrders.map(v=>Math.max(0,-v)) : [...model.orders];
 }
-function selectSite(i,focus=true,saveRoute=true){
+const narrowInspector=matchMedia('(max-width: 820px)');
+let fromCanvas=false;
+function dockReading(){
+ const detail=$('detail');
+ if(!detail.hidden && !tour?.active && mode!=='unified' && stage.classList.contains('expanded')){
+   stage.querySelector('.stage-scene').after(detail);
+ }else if(!detail.hidden && !tour?.active && mode!=='unified' && narrowInspector.matches && fromCanvas){
+   stage.after(detail);
+ }else if(detail.parentElement!==$('site-section')){
+   $('site-section').append(detail);
+ }
+}
+narrowInspector.addEventListener('change',dockReading);
+
+function inspectPin(i){
+ selectSite(i,true,true,true);
+}
+function selectSite(i,focus=true,saveRoute=true,pin=false){
  if(i<0||i>=model.labels.length)return;
  if(mode==='base' && baseView.hash()==='#base'){
    if(i!==0 && tourTarget)clearTourCallout();
@@ -253,16 +274,33 @@ function selectSite(i,focus=true,saveRoute=true){
    $('principles-link').href=primeHash('abc',usingPrimeLabels?0:variant,Number(model.labels[i]),false);
    $('principles-link').textContent='Compare prime '+model.labels[i]+' in the three readings';
  }
- $('detail').hidden=false;$('detail').textContent=model.details[i]+(mode==='arithmetic'?' The elliptic j-invariant has valuation '+model.jOrders[i]+' here.':'');
+ const detail=$('detail');
+ detail.hidden=false;
+ detail.replaceChildren(el('strong','',model.names[i]),model.details[i]+(mode==='arithmetic'?' The elliptic j-invariant has valuation '+model.jOrders[i]+' here.':''));
+ if(mode==='absolute' && !usingPrimeLabels){
+   const [route,name]=[['#base/family','Explore a family of curves'],['#observatory/local','Try a p-adic lattice'],['#research/frobenius?t=2','Test a marked lift']][i];
+   const link=el('a','',name+' →');link.href=route;detail.append(link);
+ }
+ fromCanvas=pin;
+ dockReading();
+ if(focus && !tour?.active && mode!=='unified' && !stage.classList.contains('expanded')){
+   const rail=workbench.querySelector('aside');
+   if(narrowInspector.matches){
+     detail.scrollIntoView({block:'nearest'});
+   }else{
+     const height=detail.getBoundingClientRect().bottom-rail.getBoundingClientRect().bottom;
+     if(height>0)rail.scrollTop+=height+16;
+   }
+ }
  [...buttons.children].forEach((b,j)=>{b.classList.toggle('active',j===i);b.setAttribute('aria-pressed',String(i===j))});
  [...markers.children].forEach((b,j)=>{
    b.classList.toggle('selected',j===i);
-   if(mode==='unified')b.setAttribute('aria-pressed',String(j===i));
+   b.setAttribute('aria-pressed',String(j===i));
  });
  navigation.update();
 }
 function clearSelection(){
- selected=-1;$('detail').hidden=true;
+ selected=-1;$('detail').hidden=true;dockReading();
  if(mode==='unified' && !bareForm){
    unified.setStation('whole');
    $('stagelabel').textContent=model.status;
@@ -273,7 +311,7 @@ function clearSelection(){
  [...buttons.children].forEach(b=>{b.classList.remove('active');b.setAttribute('aria-pressed','false')});
  [...markers.children].forEach(b=>{
    b.classList.remove('selected');
-   if(mode==='unified')b.setAttribute('aria-pressed','false');
+   b.setAttribute('aria-pressed','false');
  });
  navigation.update();
 }
@@ -282,7 +320,7 @@ function updateHeading(){
  const inShell=mode==='base' && baseView.hash()==='#base';
  const headings = {
    unified:bareForm ? ['The bare form','One sculpted surface, one handle and three open rims. Scrub the assembly to see how this illustration fits together. The topology of the proposed arithmetic object is open.'] : ['The unified model','Follow the same rational parameter through an elliptic curve, a finite-prime count and a physical swing. Dashed paths show how these examples inform the portrait.'],
-   absolute:['The absolute shtuka',defaultSummary],
+   absolute:['The absolute shtuka',usingPrimeLabels?'At 3/128, three primes meet the boundary. Select a prime to inspect its contact depth.':defaultSummary],
    base:inShell?['The shell analogy','The shell gives places an address. Follow a copper thread to inspect one place, or move a point on a known base to see how its fiber changes.']:['Base, fibers & legs','Compare a family of elliptic curves, a classical shtuka and a pendulum you can measure.'],
    principles:['Primes & global questions','Keep one prime in view as you change the question.'],
    classical:['Classical shtuka','See where a comparison over a finite field has a zero or a pole.'],
@@ -294,6 +332,7 @@ function updateHeading(){
  [$('viewer-title').textContent,$('viewer-summary').textContent]=compactGuide
    ? ['Guided tour','Choose Next to explore one stop at a time, or Play tour to follow the demonstrations.']
    : headings[mode];
+ $('evidence-link').hidden=compactGuide||mode!=='absolute';
  $('unified-link').hidden=compactGuide||mode==='unified';
  navigation.update();
 }
@@ -314,12 +353,13 @@ function loadModel(resetCamera=true,keepCamera=false){
  if(usingPrimeLabels)model=withPrimeLabels(model);
  updateHeading();
  markers.dataset.scene=describeScene().key;
+ $('capture').disabled=cameraState?.sceneKey!==markers.dataset.scene;
  for(const id of ['prime-lenses','prime-extra','prime-results'])$(id).hidden=!inPrime;
  $('principles-link').hidden=inPrime||inUnified;
  $('base-scenes').hidden=!inBase;
  if(inBase)baseView.updateReadings();
  else {$('base-controls').hidden=true;baseView.stop();}
- $('sites-title').textContent=inPrime||usingPrimeLabels?'Inspect a prime':inBase?'Inspect the scene':mode==='absolute'?'Questions on the portrait':'Marked sites';
+ $('sites-title').textContent=inPrime||usingPrimeLabels?'Inspect a prime':inBase?'Inspect the scene':mode==='absolute'?'Open questions':'Marked sites';
  $('base-link').hidden=inBase||bareForm;
  markers.hidden=bareForm||(!inBase && !inPrime && !inUnified && !$('labels').checked);
  $('defect-picker').hidden=mode!=='arithmetic';
@@ -344,17 +384,17 @@ function loadModel(resetCamera=true,keepCamera=false){
  clearSelection();buttons.replaceChildren();markers.replaceChildren();
  model.labels.forEach((s,i)=>{
  if(!inUnified){
- const b=el('button','site-row');b.type='button';b.setAttribute('aria-pressed','false');b.append(el('span','sigil',s),el('span','',model.names[i]),el('span','order',inPrime?model.tags[i]:inBase||mode==='absolute'?'inspect':(mode==='classical'&&model.orders[i]>0?'+':'')+drawnOrders()[i]));b.onclick=()=>selectSite(i);buttons.append(b);
+ const b=el('button','site-row');b.type='button';b.setAttribute('aria-pressed','false');b.append(el('span','sigil',s),el('span','',model.names[i]),el('span','order',inPrime?model.tags[i]:inBase||mode==='absolute'?'›':(mode==='classical'&&model.orders[i]>0?'+':'')+drawnOrders()[i]));b.onclick=()=>selectSite(i);buttons.append(b);
  }
  const p=el('button',inUnified?'sitepin station-pin':'sitepin',inUnified?'':s);
+ p.setAttribute('aria-pressed','false');
  p.setAttribute('aria-label',inPrime||usingPrimeLabels?'Inspect prime '+s:'Inspect '+model.names[i]);
  if(inUnified){
-   p.setAttribute('aria-pressed','false');
    const label=el('span','station-name',model.names[i]);
    label.setAttribute('aria-hidden','true');
    p.append(label);
  }
- p.hidden=true;p.onclick=()=>selectSite(i);markers.append(p);
+ p.hidden=true;p.onclick=()=>inspectPin(i);markers.append(p);
  });
  if(inPrime){
    const index=model.labels.indexOf(String(rememberedPrime));
@@ -377,7 +417,9 @@ function changeMode(v,tripleIndex=0,bare=false){
  // Move the inspector rail with the sculpture only when crossing between its two views.
  workbench.classList.toggle('unified-handoff',mode==='unified' && v==='unified' && bareForm!==bare);
  if(v==='unified' && mode!=='unified')assemblyControls.update({assemblyProgress:bare?1:0,assemblyPlaying:false,assemblyHeld:false});
- mode=v;bareForm=v==='unified'&&bare;variant=tripleIndex;$('mode').value=mode;
+ if(mode!==v)workbench.querySelector('aside').scrollTop=0;
+ mode=v;bareForm=v==='unified'&&bare;variant=tripleIndex;$('mode').value=mode;updateCatalogue();
+ workbench.dataset.model=mode;
  $('variants').hidden=mode==='absolute'||mode==='base'||mode==='unified'||mode==='correspondence';$('variant-title').textContent=mode==='classical'?'Comparison map':'Coprime triple';
  $('variant').replaceChildren();
  const choices=mode==='classical'?['f = t(t − 1)','f = 2t(t − 1)']:triples.map(([a,b,c])=>a+' + '+b+' = '+c);
@@ -407,11 +449,8 @@ function showRoute(hash){
      showPrimeCheck(query);
      $('prime-check-heading').scrollIntoView({block:'start'});
    }
-   if(perspective==='height'){
-     const experiment=$('height-window').querySelector('details');
-     experiment.open=true;
-     experiment.scrollIntoView({block:'start'});
-   }
+   if(perspective==='height') showHeightWindow(query);
+   if(perspective==='frobenius') showCubicProbe(query);
    return;
  }
  if(wasResearch)redraw(false,true);
@@ -465,17 +504,22 @@ function showRoute(hash){
  }else if(destination===''||destination==='observatory'){
    if(mode!=='absolute')changeMode('absolute');
    $('local-leg').open=perspective==='local';
-   if(perspective==='local')$('local-leg').scrollIntoView({block:'nearest'});
+   if(perspective==='local'){
+     $('local-leg').scrollIntoView({block:'nearest'});
+     $('local-leg').querySelector('summary').focus({preventScroll:true});
+   }
  }
  if(showingRulers)setRulers(false);
 }
-$('mode').onchange=e=>{
- const next=e.target.value;
+function chooseModel(next){
+ if(tour.active)tour.takeOver();
  const carryTriple=mode==='arithmetic'&&next==='principles';
  if(carryTriple&&selected>=0)rememberedPrime=Number(model.labels[selected]);
  changeMode(next,carryTriple?variant:0);
  history.replaceState(null,'',currentModelHash());
-};
+}
+const updateCatalogue=createCatalogue($('mode'), chooseModel);
+$('mode').onchange=e=>chooseModel(e.target.value);
 $('variant').onchange=e=>{
  variant=Number(e.target.value);loadModel(mode==='arithmetic'||mode==='comparison'||mode==='principles');
  if(mode==='principles')saveModelHash();
@@ -507,8 +551,25 @@ $('in').onclick=()=>renderer.zoomBy(1.2);$('out').onclick=()=>renderer.zoomBy(1/
 $('rotate').onclick=()=>setAuto(!auto);
 $('scene').addEventListener('pointerdown',()=>{if(auto)setAuto(false)});
 $('scene').addEventListener('keydown',e=>{const moves={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]};if(moves[e.key]){e.preventDefault();setAuto(false);renderer.orbit(...moves[e.key])}else if(e.key==='+'||e.key==='=')renderer.zoomBy(1.15);else if(e.key==='-')renderer.zoomBy(1/1.15)});
-function expanded(v){stage.classList.toggle('expanded',v);$('full').setAttribute('aria-label',v?'Exit expanded viewer':'Expand viewer');document.body.style.overflow=v?'hidden':''}
-$('full').onclick=()=>expanded(!stage.classList.contains('expanded'));document.addEventListener('keydown',e=>{if(e.key==='Escape')expanded(false)});
+function expanded(v){
+ stage.classList.toggle('expanded',v);
+ dockReading();
+ // Keep keyboard navigation inside the expanded camera and its active tools.
+ for(const node of document.querySelectorAll('.mast, footer, #observatory > :not(.workbench), .workbench > aside')){
+   node.inert=v;
+ }
+ $('full').title=v?'Exit expanded viewer':'Expand viewer';
+ $('full').setAttribute('aria-label',$('full').title);
+ document.body.style.overflow=v?'hidden':'';
+}
+$('full').onclick=()=>expanded(!stage.classList.contains('expanded'));
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape' && stage.classList.contains('expanded')){
+   e.preventDefault();
+   expanded(false);
+   $('full').focus({preventScroll:true});
+ }
+},true);
 $('capture').onclick=()=>{const a=el('a');a.href=renderer.snapshot();a.download='shtuka-'+(bareForm?'bare-form':mode)+'.png';a.click()};
 for(const [name,desc,url] of sources){const a=el('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.append(el('strong','',name),el('small','',desc));$('sources').append(a)}
 // Frame the whole model on arrival. Each demonstration can then move closer to a marked site.
@@ -530,9 +591,10 @@ const normHost = document.createElement('div');
 normHost.id='norm-comparison';
 $('tangent-rulers').append(normHost);
 const isogenyComparison=createIsogenyComparison(normHost);
-createHeightWindow($('height-window'));
+const showHeightWindow=createHeightWindow($('height-window'));
 createNodeSieve($('node-sieve'));
 const showPrimeCheck=createPrimeCheck($('prime-check'));
+const showCubicProbe=createCubicProbe($('cubic-probe'));
 const showFieldTests=createFieldTests($('field-tests'));
 function readLocalLeg(){
  const m=Number($('local-leg-order').value);
@@ -629,6 +691,7 @@ document.addEventListener('change',event=>{
  }
 },true);
 function nav() {
+ if(stage.classList.contains('expanded'))expanded(false);
  if (!tour.handleRoute(location.hash)) showRoute(location.hash);
 }
 compactLayout.addEventListener('change',()=>{if(tour.active)updateHeading()});

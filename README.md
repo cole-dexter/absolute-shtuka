@@ -4,6 +4,8 @@ What can a few marked places tell you about a whole mathematical object? Shtuka 
 
 **[Explore the unified model](https://cole-dexter.github.io/absolute-shtuka/#unified)** · [See the bare form](https://cole-dexter.github.io/absolute-shtuka/#unified/bare) · [Take the animated tour](https://cole-dexter.github.io/absolute-shtuka/#tour)
 
+**Can we verify a replication?** We can recover the same degree-seven map from the elliptic group law and from explicit equations. Within our cubic family, adding a marked point determines a unique lift compatible with composition and field extension. The public sources still leave Alpöge’s definition unspecified. [Evidence and limits](RESEARCH.md#can-we-verify-a-replication) · [Pointed comparison](POINTED.md) · [New contact primes and the height gap](ITERATES.md)
+
 ## See how the models connect
 
 [![Gold A, copper B and silver C mark the woven center. The surrounding stations include prime contacts, a complex torus and a pendulum. Dashed strands represent proposed links. Solid strands trace worked examples.](docs/media/unified-model.jpg)](https://cole-dexter.github.io/absolute-shtuka/#unified)
@@ -46,9 +48,13 @@ The woven portrait’s A, B and C pin three questions to the drawing. They carry
 
 The absolute-shtuka sculpture is an independent interpretation inspired by Levent Alpöge’s December 2026 announcement of a candidate definition. The December 7 statement archive leaves the proposed comparison unspecified. The worked examples use established mathematics and state the assumptions behind each calculation. [Research notes and sources](RESEARCH.md#what-is-public)
 
+**A comparison we can write down.** On a cubic cover of the parameter sphere, a family of maps reduces to Frobenius at specified primes. A degree-seven example sends 5 to 5 modulo 7, yet sends the original parameter 3/128 to a point with nine extra contact primes. The calculation shows why controlling a differential at one prime still leaves a global height question. [Explicit map and its scope](FROBENIUS.md)
+
 ## What changes over a larger field?
 
-[Try the three new experiments](https://cole-dexter.github.io/absolute-shtuka/#research/fields). In **Closest lift**, the original and extended fields give the same normalized product of discriminant and contact primes. Yet a new shift can land more than a thousand times closer to the ideal value. Turn on the average requirement and the original winner returns. **One count** follows powers that vanish under repeated squaring. **Degree two** compares the lengths of finite flat subgroups with the pullback of a differential.
+[Try the field experiments](https://cole-dexter.github.io/absolute-shtuka/#research/fields). In **Closest lift**, the original and extended fields give the same normalized product of discriminant and contact primes. Yet a new shift can land more than a thousand times closer to the ideal value. Turn on the average requirement and the original winner returns. **One count** follows powers that vanish under repeated squaring. **Degree two** compares the lengths of finite flat subgroups with the pullback of a differential.
+
+In **Trace down**, one shift passes the test over the rationals but fails at 2 in two intermediate fields. Then move between two cubic fields. Each round trip leaves a quarter of the previous displacement. We derive a finite test for which shifts can survive every intermediate average. [Try the averages](https://cole-dexter.github.io/absolute-shtuka/#research/fields?view=tower&field=5) · [Worked examples](TOWERS.md) · [General criterion](DESCENT.md)
 
 [Derivations and limits](RAMIFICATION.md) · [What one tame test can certify](CONTACTS.md) · [All quadratic fields for three curves](QUADRATIC.md)
 
@@ -66,6 +72,8 @@ The absolute-shtuka sculpture is an independent interpretation inspired by Leven
 | [Isogenies over number fields](https://cole-dexter.github.io/absolute-shtuka/#research/isogenies) | Try degrees 5 and 7 at ramified primes. Then [try degree 2](https://cole-dexter.github.io/absolute-shtuka/#research/isogenies?map=two) and adjoin √2 to reverse the discrepancy. [Proof, assumptions and counterexamples](ISOGENIES.md) |
 | [One condition per prime](https://cole-dexter.github.io/absolute-shtuka/#research/nodes) | Switch 2, 3 and 5 on and off. Watch 30 possible remainders narrow to one, then check whether the closest choices on the two curves correspond. |
 | [Fixed primes, growing height](https://cole-dexter.github.io/absolute-shtuka/#research/height) | Change the triple while keeping the same four prime readings. Track how close the real point is to the boundary and how large its numerator and denominator become. |
+| [Cubic twists at 7](https://cole-dexter.github.io/absolute-shtuka/#research/frobenius?t=2) | Change the twist to see three possible Frobenius traces. Then mark a point to determine the correction on the cover. |
+| [Fixed cubic twist](https://cole-dexter.github.io/absolute-shtuka/#research/height?view=twist&multiple=3) | Follow three points on the same curve. Remove the cube factors from each product abc and see which contact primes disappear. [Symmetric differential and height calculation](SYMMETRY.md) · [Arithmetic Kodaira–Spencer test](KS-HEIGHT.md) |
 
 ### One prime through three questions
 
@@ -81,6 +89,8 @@ Add 7 in the last scene. It divides none of the three integers, yet it supplies 
 
 ## Tour and controls
 
+**All models** opens an illustrated index of the eight scenes. Use the model selector or its arrows to switch without reopening the index. Choosing A, B or C on a phone displays its explanation below the sculpture. **Research notes** has a contents list with direct links to each experiment and a bibliography grouped by source.
+
 The 21-stop tour includes the Hodge line, differential units and three-to-one map, then finishes with the exploded view and the bare form. On desktop the guide sits below the sculpture, the model inspector sits to its right, and the final bare form opens across the full workbench. On a phone, **Back** and **Next** stay directly below it. Use **Chapters** to jump to any experiment, including during a demonstration. **Pause** stops the demonstration in place. **Exit tour** or **Escape** returns to manual viewing. With reduced motion enabled, the tour starts paused and scene changes appear immediately.
 
 In manual view, scrubbing or pausing the assembly updates the link to the displayed percentage. You can share the exact step you are inspecting.
@@ -93,7 +103,7 @@ Drag to orbit and pinch or scroll to zoom. Tap a mark or choose it from the list
 
 ## Run locally
 
-This is a static site with no install or build step. From the repository root, serve the `docs/` directory with Python 3.
+This is a static site with no install or build step. The viewer serves its own model thumbnails and local variable fonts, [DM Sans](docs/fonts/dm-sans-LICENSE.txt) and [Newsreader](docs/fonts/newsreader-LICENSE.txt), under the SIL Open Font License. From the repository root, serve the `docs/` directory with Python 3.
 
 ```sh
 python3 -m http.server 8000 --directory docs
@@ -118,7 +128,26 @@ python3 scripts/check_two.py
 python3 scripts/check_flat.py
 python3 scripts/check_lifts.py
 python3 scripts/check_quadratic.py
+python3 scripts/check_towers.py
 node --test tests/*.mjs
 ```
+
+For an optional browser regression check, run `python3 scripts/verify_viewer.py` with the Python Playwright package and Chromium installed. It starts a temporary loopback server, checks keyboard navigation, pin explanations and marked-point links, then steps through all 21 stops at phone and desktop widths.
+
+### Independent research checks
+
+The optional SageMath and PARI/GP scripts check the sextic nearest lifts, cubic covers and ramification calculations. In the prepared cloud environment run them from the repository root in a subshell.
+
+```bash
+(
+  export PATH="/workspace/.shtuka-tools/cas/bin:$PATH"
+  export DOT_SAGE=/workspace/.shtuka-tools/sage-dot XDG_CACHE_HOME=/workspace/.shtuka-tools/cache
+  sage -python scripts/verify_tower.py
+  sage -python scripts/verify_frobenius.py
+  gp -fq scripts/verify_symmetry.gp
+)
+```
+
+With SageMath 10.7 and PARI/GP 2.17.4 already on your path, the three script commands suffice. Lean 4.24.0 and Mathlib check the trace and colength arithmetic, cubic averaging, the sixth differential identities and the pointed lift algebra. [Proof scope and commands](formal/README.md)
 
 To report a mathematical correction, include the scene, inputs, and calculation. For a display or control problem, include the scene link, browser, and steps to reproduce it. [Open an issue](https://github.com/cole-dexter/absolute-shtuka/issues)

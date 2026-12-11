@@ -14,22 +14,7 @@
 #tangent-rulers { flex: none; min-width: 0; }
 #show-rulers { margin: 0 0 10px; font-size: 14px; }
 #show-rulers[aria-pressed="true"] { color: #fff; background: #285449; }
-.tour-welcome {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px 28px;
-  margin: 0 0 16px;
-  padding: 15px clamp(14px, 2vw, 28px);
-  border: 1px solid #bacabe;
-  border-left: 4px solid var(--teal);
-  border-radius: 5px;
-  background: #eaf0e8;
-}
-.tour-invitation h2 { font-size: clamp(21px, 2vw, 27px); }
-.tour-invitation p { margin-top: 3px; color: var(--muted); font-size: 14px; }
-.tour-entry-actions, .tour-directions { display: flex; align-items: center; gap: 8px; }
-.tour-entry-actions { flex-shrink: 0; }
+.tour-directions { display: flex; align-items: center; gap: 8px; }
 .tour-primary, .tour-quiet, .tour-play, .tour-back, .tour-cue, .tour-exit {
   min-height: 40px;
   border-radius: 4px;
@@ -57,15 +42,12 @@
 .tour-quiet:hover, .tour-exit:hover, .tour-play:hover, .tour-back:hover,
 .tour-jump:hover { background: #e0e8dd; }
 .tour-quiet { text-decoration: underline; text-underline-offset: 4px; }
-#tour-open { font-size: 13px; font-weight: 570; gap: 7px; white-space: nowrap; }
-#tour-open::before, .tour-play::before {
+.tour-play::before {
   content: '';
   display: inline-block;
   border-block: 4px solid transparent;
   border-left: 6px solid currentColor;
 }
-#observatory:has(#tour-welcome:not([hidden])) .viewport:not(.expanded) #tour-open,
-.viewport:has(#tour-panel:not([hidden])) #tour-open { display: none; }
 #tour-panel {
   position: relative;
   flex: none;
@@ -175,15 +157,8 @@
   }
   .viewport:has(#tangent-rulers:not([hidden])):not(.expanded) .stage-scene { min-height: 220px; }
 }
-@media (max-width: 850px) {
-  .tour-welcome { flex-wrap: wrap; gap: 8px 18px; }
-}
 @media (max-width: 720px) {
-  .tour-welcome { padding: 11px 13px; }
-  .tour-invitation h2 { font-size: 22px; }
-  .tour-invitation p { font-size: 13px; }
-  .tour-entry-actions { flex-wrap: wrap; }
-  .tour-entry-actions > button, .tour-controls button { min-height: 44px; }
+  .tour-controls button { min-height: 44px; }
   #tour-panel { padding: 3px 12px 10px; }
   .tour-topline { gap: 6px; margin-bottom: 2px; }
   .tour-jump { min-height: 44px; display: grid; align-items: center; }
