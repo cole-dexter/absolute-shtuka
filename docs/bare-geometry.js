@@ -1,3 +1,5 @@
+import {portraitSites} from './portrait-sites.js?v=identity-1';
+
 // One possible three-dimensional portrait: a turning annular skin with three
 // tubular openings. All visible relief belongs to the same indexed surface.
 const turn = 2*Math.PI;
@@ -44,9 +46,9 @@ function skin(f,t,v) {
 }
 
 const ports = [
-  {i:99, u:13, v:16, direction:[-.30,.81,.53], length:1.08, radius:.235, bend:.24},
-  {i:183,u:14, v:16, direction:[-.78,-.28,.55],length:.98, radius:.255, bend:-.26},
-  {i:9,  u:13, v:17, probe:true, direction:[.88,.03,.48],  length:1.06,radius:.21,  bend:.20}
+  {id:'A',i:99, u:13, v:16, direction:[-.30,.81,.53], length:1.08, radius:.235, bend:.24},
+  {id:'B',i:183,u:14, v:16, direction:[-.78,-.28,.55],length:.98, radius:.255, bend:-.26},
+  {id:'C',i:9,  u:13, v:17, direction:[.88,.03,.48],  length:1.06,radius:.21,  bend:.20}
 ];
 
 function locatePort(port) {
@@ -111,9 +113,12 @@ export function buildBareGeometry() {
   for(let j=0;j<around;j+=4)gridLine(along,i=>grid(i,j),j%12===0?light:[.22,.47,.43],.0085);
   for(let i=0;i<along;i+=6)gridLine(around,j=>grid(i,j),[.18,.40,.36],.0065);
 
-  let rim, sleeveGrid;
+  let rim, placeA;
+  const marks=[];
   for(const h of holes) {
     throatOffsets.push(indices.length);
+    const firstPath=paths.length;
+    const color=portraitSites.find(mark=>mark.id===h.id).color;
     // Walk the rim counterclockwise in parameter space. These existing
     // vertices weld the throat to the sheet with no overlapping caps.
     const border=[];
@@ -173,20 +178,23 @@ export function buildBareGeometry() {
         const r=radius+.01*flute+flare;
         const radial=plus(times(side,cos(theta+twist)),times(span,sin(theta+twist)));
         const bell=plus(center,times(radial,r));
-        const portsColor=mix(mix(deep,light,.33+.47*flute),copper,.76*lip);
+        const portsColor=mix(mix(deep,light,.33+.47*flute),color,.82*lip);
         row.push(vertex(mix(material.point,bell,blend),mix(material.color,portsColor,blend)));
         if(ring===count){endRadials.push(radial);endColors.push(portsColor);}
       }
       join(row);
       if(ring===count)endAxis=tipAxis;
-      if(ring%5===0||ring===count)path([...row,row[0]],ring===count?copper:[.24,.47,.42],ring===count?.011:.0065);
+      if(ring%5===0||ring===count)path([...row,row[0]],ring===count?color:[.24,.47,.42],ring===count?.011:.0065);
     }
     // Turn the very same mesh over the rounded lip, then back down the
     // inner wall. The only free edge is recessed inside the throat.
     const outer=rings.at(-1), lip=rings.length-1;
+    const center=[0,0,0];
     for(const id of outer) {
       const p=point(id);
-      if(!rim || p[2]>rim[2]) rim=p;
+      for(let d=0;d<3;d++)center[d]+=p[d]/outer.length;
+      if(!rim || p[2]>rim[2])rim=p;
+      if(h.id==='A' && (!placeA || p[2]>placeA[2]))placeA=p;
     }
     const thickness=.022;
     for(let k=1;k<=12;k++){
@@ -200,10 +208,11 @@ export function buildBareGeometry() {
         return vertex(p,mix(endColors[j],[.052,.19,.17],depth));
       });
       join(row);
-      if(k===6 || k===12)path([...row,row[0]],k===6?copper:deep,.007);
+      if(k===6 || k===12)path([...row,row[0]],k===6?color:deep,.007);
     }
-    if(h.probe)sleeveGrid={start:throatOffsets.at(-1),columns:root.length,rows:rings.length-1,lip};
     for(let k=0;k<root.length;k+=4)path(rings.map(r=>r[k]),light,.0075);
+    marks.push({id:h.id,start:throatOffsets.at(-1),columns:root.length,rows:rings.length-1,lip,
+      i:h.i,j:h.j,u:h.u,v:h.v,color,center,path:firstPath,pathEnd:paths.length});
   }
   throatOffsets.push(indices.length);
   const normals=new Float32Array(positions.length);
@@ -219,7 +228,11 @@ export function buildBareGeometry() {
   for(let i=0;i<normals.length;i+=3){
     const n=unit(normals.subarray(i,i+3)); normals.set(n,i);
   }
-  cached={bandOffsets,throatOffsets,sleeveGrid,positions:new Float32Array(positions), colors:new Float32Array(colors), normals,
-    indices:new Uint32Array(indices),paths,anchors:[],tourTargets:{rim},defaultView:{yaw:-.08,pitch:.05}};
+  const a=marks[0], track=grid(a.i,a.j+around/2);
+  const portraitGrid={along,around,vertices,track};
+  const portraitTargets=Object.fromEntries(marks.map(mark=>[mark.id,mark.center]));
+  portraitTargets.weave=point(track).map(Math.fround);
+  cached={bandOffsets,throatOffsets,portraitGrid,portraitSites:marks,portraitTargets,positions:new Float32Array(positions), colors:new Float32Array(colors), normals,
+    indices:new Uint32Array(indices),paths,anchors:[],tourTargets:{rim,placeA},defaultView:{yaw:-.08,pitch:.05}};
   return cached;
 }

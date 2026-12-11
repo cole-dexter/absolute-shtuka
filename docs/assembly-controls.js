@@ -97,3 +97,41 @@ export function createAssemblyControls({onSeek, onPause, onPlay, isPending = () 
     }
   };
 }
+
+// Trace is independent of playback and station selection. Screen coordinates
+// come from the visible mesh, using the same camera as the rendered frame.
+export function createAssemblyTrace(select, reading, pin, canvas) {
+  const title = pin.firstElementChild;
+  const overview = reading.textContent;
+  let lastView = null;
+
+  function draw() {
+    const point = lastView?.portraitPoints?.[select.value];
+    const visible = Boolean(point?.[2]);
+    if (pin.hidden === visible) pin.hidden = !visible;
+    if (!visible) return;
+    const [x,y] = point;
+    pin.style.transform = 'translate('+(canvas.offsetLeft+x)+'px,'+(canvas.offsetTop+y)+'px)';
+    pin.classList.toggle('trace-left', x > lastView.width-88);
+  }
+
+  function selectPart() {
+    const id = select.value;
+    title.textContent = id ? select.selectedOptions[0].textContent : '';
+    reading.textContent = !id ? overview : id === 'weave'
+      ? 'Follow this point on the fabric into the ribbed body.'
+      : 'Follow ring '+id+' into opening '+id+'. The marker stays at its center.';
+    draw();
+  }
+  select.addEventListener('change', selectPart);
+  selectPart();
+  return {
+    update(view) { lastView=view; draw(); },
+    clear() {
+      if (!select.value && !lastView) return;
+      lastView=null;
+      select.value='';
+      selectPart();
+    }
+  };
+}

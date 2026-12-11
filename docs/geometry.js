@@ -1,3 +1,5 @@
+import {portraitSites} from './portrait-sites.js?v=identity-1';
+
 // The band is a drawing surface. Its coordinates and Euclidean embedding carry
 // no arithmetic meaning. Every strand uses this same map, including at a leg.
 const tau = Math.PI * 2;
@@ -21,11 +23,10 @@ const clamp = (v, lo, hi) => max(lo, min(v, hi));
 
 const longitudeCount = 16; // 17 long fibers including both selvedges
 const crossCount = 104;
-const sitesAt = [
-  { angle: tau * 20/104, width: 0.25, dir: [0.24, 0.95, -0.11] },
-  { angle: tau * 60/104, width: 0, dir: [-0.72, -0.80, 0.27] },
-  { angle: tau * 99/104, width: -0.125, dir: [0.98, 0.12, 0.15] },
-];
+const directions = [[.24,.95,-.11],[-.72,-.80,.27],[.98,.12,.15]];
+const sitesAt = portraitSites.map(({along,across},i) => ({
+  angle:tau*along, width:2*across-1, dir:directions[i]
+}));
 
 // Placeholder sites on the portrait have neither a signed order nor a measured depth.
 export function buildWovenPortrait({twist=1, trace=true}={}) {
@@ -155,7 +156,7 @@ export function buildGeometry({
           const a=tau*j/72;
           return point(leg.angle + dr*0.34*cos(a),leg.width+dr*0.72*sin(a),0.018);
         });
-        addPath(pts,palette.copper,radius,true);
+        addPath(pts,unassignedSites ? portraitSites[index].color : palette.copper,radius,true);
       }
       // Selected fine filaments expose how the leg is pulled from the base.
       for (let j=0;j<5;j++) {

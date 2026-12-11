@@ -1,5 +1,5 @@
 import {createSceneDissolve} from './scene-dissolve.js?v=callouts-1';
-import {createAssemblyGeometry} from './assembly-geometry.js?v=material-1';
+import {assemblyPhases,createAssemblyGeometry} from './assembly-geometry.js?v=identity-1';
 
 // A perspective camera shared by the lit mesh, the canvas fallback and annotation hit tests.
 const DOT = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -302,13 +302,18 @@ function createCanvasPainter(surface) {
 
 const isAssemblyPair = (from, to) =>
   (from === 'unified' && to === 'unified/bare') || (from === 'unified/bare' && to === 'unified');
+// Workers cached before the portrait carried named material correspondences
+// can still supply a static scene. Only assemble a pair that shares the map.
+function hasPortraitMap(open,closed) {
+  return Boolean(open?.portraitWeave && open.portraitSites && closed?.portraitGrid && closed.portraitSites);
+}
 const assemblySeconds = 2.4;
 const endpointValue = key => key==='unified' ? 0 : key==='unified/bare' ? 1 : null;
 
 export function createRenderer(canvas, {onPick, onView} = {}) {
   let surface=canvas, painter, geometry=null, mode='webgl';
   let tourTarget=null, tourScene;
-  const dissolve=createSceneDissolve(canvas,()=>{if(tourTarget) request();});
+  const dissolve=createSceneDissolve(canvas,()=>{if(tourTarget || geometry?.portraitTargets) request();});
   let activeScene, lastPaintedScene, painted=false, assembly=null, savedPlan=null;
   const oled=()=>document.documentElement?.dataset?.theme==='dark';
   let frame=0, lastTime=0, disposed=false, auto=false, focused=-1;
@@ -360,17 +365,30 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
     return needed;
   }
   function endpoint(mesh) {
-    const bounds=measure(mesh.positions);
-    const view=mesh.defaultView ?? standardView;
-    return {mesh, bounds, view, fit:fitDistance(view.yaw,view.pitch,mesh,bounds)};
+    const bounds=measure(mesh.positions), cloth=mesh.portraitWeave;
+    // At the start the whole workbench is visible. Once its examples have
+    // withdrawn, the cloth patch supplies the natural center of attention.
+    const clothCenter=cloth && measure(mesh.positions.subarray(
+      cloth.first*3,(cloth.first+(cloth.rows+1)*(cloth.columns+1))*3
+    )).center;
+    return {mesh, bounds, clothCenter, fit:0};
   }
   function assemblyFrame(t) {
-    const {open, closed}=assembly;
+    const a=assembly, {open,closed}=a, aspect=width/height;
+    if(a.frameYaw!==yaw || a.framePitch!==pitch || a.frameAspect!==aspect) {
+      // The front and edge-on silhouettes can have very different heights.
+      // Reuse both fits while scrubbing or playing at a fixed viewing angle.
+      for(const end of [open,closed])end.fit=fitDistance(yaw,pitch,end.mesh,end.bounds);
+      a.frameYaw=yaw; a.framePitch=pitch; a.frameAspect=aspect;
+    }
+    const {form}=assemblyPhases(t);
+    const lead=clamp((t-.20)/.26,0,1);
+    const towardCloth=.75*lead*lead*(3-2*lead);
     const u=t*t*(3-2*t);
     return {
-      center:open.bounds.center.map((v,i)=>mix(v,closed.bounds.center[i],u)),
-      radius:mix(open.bounds.radius, closed.bounds.radius,u),
-      fit:Math.exp(mix(Math.log(open.fit),Math.log(closed.fit),u))
+      center:open.bounds.center.map((v,i)=>mix(mix(v,open.clothCenter[i],towardCloth),closed.bounds.center[i],form)),
+      radius:mix(open.bounds.radius,closed.bounds.radius,u),
+      fit:mix(open.fit,closed.fit,u)
     };
   }
   function applyAssemblyFrame(t) {
@@ -400,9 +418,6 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
     }
     dissolve.align();
     if (assembly) {
-      for (const end of [assembly.open,assembly.closed]) {
-        end.fit=fitDistance(end.view.yaw,end.view.pitch,end.mesh,end.bounds);
-      }
       applyAssemblyFrame(assembly.progress);
       request();
       return;
@@ -420,6 +435,8 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
     request();
   }
   function render() {
+    // A paused assembly can orbit or turn without sampling new geometry.
+    if(assembly && (assembly.frameYaw!==yaw || assembly.framePitch!==pitch))applyAssemblyFrame(assembly.progress);
     const c=camera();
     painter.draw(c,oled());
     painted=true;
@@ -438,7 +455,12 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
     const current=atRoute && !dissolve.active && (tourScene===undefined || tourScene===activeScene);
     const tourPoint=current && points && tourTarget && Object.hasOwn(points,tourTarget)
       ? screenPoint(points[tourTarget]) : null;
-    onView?.({anchors:projected,sceneKey:activeScene,tourTarget,tourPoint,renderer:mode,yaw,pitch,zoom:fit/distance,focused,auto,width,height,
+    // Material markers follow the mesh actually painted, including a held
+    // intermediate frame whose URL still names one of the endpoints.
+    const material=(assembly?.visible ?? geometry)?.portraitTargets;
+    const portraitPoints=material && !dissolve.active
+      ? Object.fromEntries(Object.entries(material).map(([name,p])=>[name,screenPoint(p)])) : null;
+    onView?.({anchors:projected,sceneKey:activeScene,tourTarget,tourPoint,portraitPoints,renderer:mode,yaw,pitch,zoom:fit/distance,focused,auto,width,height,
       assemblyProgress:progress, assemblyHeld:assembly?.held ?? false, assemblyPlaying:assembly?.playing ?? false,
       assemblyGoal:assembly?.goal ?? (progress===null ? null : 1-progress)});
   }
@@ -572,17 +594,22 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
     return savedPlan.plan;
   }
   function updateAssemblyPair(open, closed) {
+    if(assembly.open.mesh===open && assembly.closed.mesh===closed)return;
     if(assembly.open.mesh!==open) assembly.open=endpoint(open);
     if(assembly.closed.mesh!==closed) assembly.closed=endpoint(closed);
+    assembly.frameYaw=null;
     assembly.plan=planFor(open,closed);
   }
   function beginAssembly(open=savedPlan?.open, closed=savedPlan?.closed) {
     if(assembly) {
-      if(open && closed) updateAssemblyPair(open,closed);
+      if(open && closed) {
+        if(!hasPortraitMap(open,closed)) return false;
+        updateAssemblyPair(open,closed);
+      }
       return true;
     }
     const progress=endpointValue(activeScene);
-    if(progress===null || !open?.assemblyParts || !closed?.bandOffsets) return false;
+    if(progress===null || !hasPortraitMap(open,closed)) return false;
     assembly={open:endpoint(open), closed:endpoint(closed), plan:planFor(open,closed), progress,
       visible:geometry, held:false, playing:false, goal:1-progress, guide:null, seek:null};
     dissolve.finish();
@@ -655,7 +682,7 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
     const closing=sceneKey==='unified/bare';
     const source=closing ? geometry : g, destination=closing ? g : geometry;
     // An already open tab can briefly have a mesh from an older cached worker.
-    const paired=isAssemblyPair(activeScene,sceneKey) && source?.assemblyParts && destination?.bandOffsets;
+    const paired=isAssemblyPair(activeScene,sceneKey) && hasPortraitMap(source,destination);
     if(paired && ((assembly && motion) || (animate && activeScene===lastPaintedScene))) {
       beginAssembly(source,destination);
       projected=[]; transition=null;
@@ -670,9 +697,12 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
     if(assembly && !changed && geometry!==g) {
       // A visitor can select a different station or turn the fiber while the
       // cutaway opens. Keep the timeline and take the new endpoint literally.
-      updateAssemblyPair(closing ? assembly.open.mesh : g, closing ? g : assembly.closed.mesh);
-      if(!assembly.playing) assembly.seek ??= assembly.progress;
-      geometry=g; defaultView=g.defaultView ?? standardView;
+      const open=closing ? assembly.open.mesh : g, closed=closing ? g : assembly.closed.mesh;
+      if(hasPortraitMap(open,closed)) {
+        updateAssemblyPair(open,closed);
+        if(!assembly.playing) assembly.seek ??= assembly.progress;
+        geometry=g; defaultView=g.defaultView ?? standardView;
+      } else assembly=null;
     }
     if(assembly && !changed) {
       request();return;

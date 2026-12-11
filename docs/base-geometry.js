@@ -1,6 +1,7 @@
+import {portraitSites} from './portrait-sites.js?v=identity-1';
 // The three diagrams use Y up. Only the parameter points on the family sphere
 // have a canonical coordinate here; the spacing of separate objects is for reading.
-import {buildWovenPortrait} from './geometry.js?v=callouts-1';
+import {buildWovenPortrait} from './geometry.js?v=identity-1';
 import {buildPeriodGeometry} from './period-geometry.js?v=callouts-1';
 import {periodRatio} from './legendre.js';
 
@@ -285,7 +286,8 @@ function analogy(part, contact) {
     }
     const emphasized=part==='whole' || (part==='contact' && contact===index);
     const leadColor=emphasized?ink.clay:mute(ink.clay);
-    const ringColor=emphasized?ink.gold:mute(ink.gold);
+    const metal=portraitSites[index].color;
+    const ringColor=emphasized?metal:mute(metal);
     mesh.wire([source,patch],leadColor,.022);
     // Two very fine support strands diverge gently and reconverge at the pad.
     const [across]=tangentFrame(unit(sub(patch,source)));

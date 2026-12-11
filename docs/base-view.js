@@ -1,6 +1,6 @@
 // Three ways to read the geometry, and a physical system with a known map to it.
-import {buildBaseGeometry} from './base-geometry.js?v=callouts-1';
-import {buildPendulumGeometry, pendulumSample} from './pendulum.js?v=callouts-1';
+import {buildBaseGeometry} from './base-geometry.js?v=identity-1';
+import {buildPendulumGeometry, pendulumSample} from './pendulum.js?v=identity-1';
 import {periodRatio} from './legendre.js?v=base-1';
 
 const scenes = {

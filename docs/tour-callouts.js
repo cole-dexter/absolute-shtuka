@@ -84,7 +84,7 @@ const callouts = {
     links: at('weave', 'Back to the woven center', 'The dashed links show where a common arithmetic comparison is still open.')
   },
   bare: {
-    start: at('rim', 'Follow the rim', 'This lip continues into the same sculpted surface. Its shape is an illustration.')
+    start: at('placeA', 'Place A on the finished surface', 'The gold rim carries the same mark A that you saw on the weave. Follow its edge into the body.')
   }
 };
 

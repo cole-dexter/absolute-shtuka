@@ -40,7 +40,7 @@ function viewer(t) {
     work.forEach(fn=>fn(time));
     return views.at(-1);
   }
-  return {renderer,paint,motion,document,backdrops,queued,rect,resize};
+  return {renderer,paint,motion,document,backdrops,queued,rect,resize,canvas};
 }
 
 test('manual assembly moves in both directions from its current material position and accepts camera input', t=>{
@@ -199,4 +199,76 @@ test('a tour arrow uses the active viewport camera, follows orbit and a redraw, 
   assert.equal(paint(48).tourTarget,null);
   renderer.setTourTarget(null);
   assert.equal(queued.size,0,'repeating the same selection does not animate an idle model');
+});
+
+test('Trace projects the visible material through held frames, orbit and reversed endpoint routes', t=>{
+  const {renderer,paint}=viewer(t);
+  const exploded=buildUnifiedGeometry(), closed=buildBareGeometry();
+  // Coincident A and B on this source fixture make it observable if the
+  // renderer keeps projecting the route endpoint instead of the painted mesh.
+  const open={...exploded,portraitTargets:{...exploded.portraitTargets,B:exploded.portraitTargets.A}};
+  renderer.setGeometry(open,{sceneKey:'unified'});
+  const first=paint(10);
+  assert.deepEqual(first.portraitPoints.A,first.portraitPoints.B);
+  renderer.scrubAssembly(.5,open,closed);
+  const half=paint(30);
+  assert.deepEqual(Object.keys(half.portraitPoints).sort(),['A','B','C','weave']);
+  assert.ok(half.portraitPoints.A.slice(0,2).every(Number.isFinite));
+  assert.notDeepEqual(half.portraitPoints.A,half.portraitPoints.B);
+  renderer.orbit(.35,.11);
+  const turned=paint(60);
+  assert.equal(turned.assemblyProgress,.5);
+  assert.notDeepEqual(turned.portraitPoints.A,half.portraitPoints.A);
+  renderer.scrubAssembly(1);
+  const end=paint(90);
+  assert.equal(end.sceneKey,'unified');
+  assert.notDeepEqual(end.portraitPoints.A,end.portraitPoints.B);
+  renderer.scrubAssembly(0);
+  const returned=paint(120);
+  assert.deepEqual(returned.portraitPoints.A,returned.portraitPoints.B);
+  renderer.setGeometry({positions:[],colors:[],indices:[],paths:[]},{sceneKey:'other',motion:false});
+  assert.equal(paint(140).portraitPoints,null);
+});
+
+test('a cached endpoint without portrait markings remains viewable as a static mesh', t=>{
+  const {renderer,paint}=viewer(t);
+  const old={...buildUnifiedGeometry(),portraitSites:undefined};
+  const closed=buildBareGeometry();
+  renderer.setGeometry(old,{sceneKey:'unified'});
+  paint(10);
+  assert.equal(renderer.scrubAssembly(.5,old,closed),false);
+  renderer.setGeometry(closed,{sceneKey:'unified/bare'});
+  assert.equal(renderer.assembling,false);
+  assert.equal(paint(35).assemblyProgress,1);
+});
+
+
+test('orbiting a held fold fits the bare silhouette at the actual angle and preserves deliberate pan and zoom',t=>{
+  const {renderer,paint,canvas}=viewer(t), open=buildUnifiedGeometry(), bare=buildBareGeometry();
+  const corners={};
+  for(let i=0;i<bare.positions.length;i+=3*97)corners['mesh'+i]=bare.positions.subarray(i,i+3);
+  const closed={...bare,portraitTargets:{...bare.portraitTargets,...corners}};
+  renderer.setGeometry(open,{sceneKey:'unified'}); paint(10);
+  renderer.scrubAssembly(.5,open,closed);
+  const half=paint(30);
+  // At this wide-canvas angle the old cached front-view fit clipped the tips.
+  renderer.orbit(-1.28-half.yaw,.75-half.pitch);
+  paint(45);
+  renderer.scrubAssembly(1);
+  const end=paint(60);
+  assert.ok(Object.values(end.portraitPoints).every(p=>p[2]),'entire rotated silhouette fits at natural zoom');
+  assert.ok(Math.abs(end.zoom-1)<1e-8);
+
+  const pointer=(type,values)=>canvas.dispatchEvent(Object.assign(new Event(type),{
+    pointerId:1,button:2,clientX:80,clientY:100,...values
+  }));
+  pointer('pointerdown'); pointer('pointermove',{clientX:112,clientY:94}); pointer('pointerup');
+  renderer.zoomBy(1.2);
+  const panned=paint(80);
+  assert.notDeepEqual(end.portraitPoints.B,panned.portraitPoints.B);
+  renderer.scrubAssembly(.37); paint(100);
+  renderer.scrubAssembly(1); const again=paint(120);
+  assert.ok(Math.abs(again.zoom-1.2)<1e-8);
+  assert.ok(Math.abs(again.portraitPoints.B[0]-panned.portraitPoints.B[0])<1e-6);
+  assert.ok(Math.abs(again.portraitPoints.B[1]-panned.portraitPoints.B[1])<1e-6);
 });

@@ -1,7 +1,7 @@
 // Undriven point mass on a massless rod in a uniform gravitational field.
 // Use dimensionless time u = t sqrt(g/L); the orbit parameter φ is not time.
 import {agmWithOne} from './legendre.js?v=base-1';
-import {SceneMesh} from './base-geometry.js?v=callouts-1';
+import {SceneMesh} from './base-geometry.js?v=identity-1';
 
 const radians = Math.PI / 180;
 

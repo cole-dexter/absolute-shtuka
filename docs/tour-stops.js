@@ -136,7 +136,7 @@ export const tourStops = [
   {
     id: 'bare-form', chapter: 'The connected model', route: '#unified/bare', action: 'bare',
     title: 'See the bare form',
-    text: 'Look at the rings on the far right of the cutaway. As the pieces draw together, those rings become the collar of one opening. Follow a ridge from its lip back into the twist. These joins complete the sculpture. The number of openings, the twist and the surface topology are artistic choices.',
+    text: 'Follow the gold ring A on the woven center. As the fabric becomes the body, A opens into the gold rim. B and C keep their own rims. The two beaded rings at the far right count points on curves over a finite field. They withdraw with the other examples. The three openings belong to this illustration.',
     cue: 'Inspect the surface',
     result: 'Each rim flows back into the same body. Finish the tour to explore the bare form freely.'
   }

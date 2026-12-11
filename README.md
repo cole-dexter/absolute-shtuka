@@ -6,7 +6,7 @@ What can a few marked places tell you about a whole mathematical object? Shtuka 
 
 ## See how the models connect
 
-[![A cutaway woven shell connected to models of prime contacts, a complex torus and a pendulum. Dashed strands represent proposed links. Solid strands trace worked examples.](docs/media/unified-model.jpg)](https://cole-dexter.github.io/absolute-shtuka/#unified)
+[![Gold A, copper B and silver C mark the woven center. The surrounding stations include prime contacts, a complex torus and a pendulum. Dashed strands represent proposed links. Solid strands trace worked examples.](docs/media/unified-model.jpg)](https://cole-dexter.github.io/absolute-shtuka/#unified)
 
 Start at the strip carrying the whole triple on the lower rim and follow its gold path to the torus. The fraction **3/128** from the triple **3 + 125 = 128** selects an elliptic curve. Follow the turquoise branch to the pendulum. A release angle of about **17.6°** selects that same curve, and the swing traces one of its real ovals. The dashed threads show the proposed links back to the woven center. Tap a small ring or choose a part under **Inspect the model** for a closer view and its calculation. [Explore the connections](https://cole-dexter.github.io/absolute-shtuka/#unified)
 
@@ -14,9 +14,11 @@ The **4D rotation** control lets you see a higher-dimensional construction at wo
 
 ## The bare form
 
-[![One ribbed surface twists around a central opening and flares into three mouths.](docs/media/bare-form.jpg)](https://cole-dexter.github.io/absolute-shtuka/#unified/bare)
+[![One ribbed body with three marked rims. Gold A is at upper left, copper B at lower left, and silver C at right.](docs/media/bare-form.jpg)](https://cole-dexter.github.io/absolute-shtuka/#unified/bare)
 
-From the exploded model, choose **Bare form** to watch the pieces fold together into a continuous surface. Choose **Exploded view** to follow the assembly in reverse. For a landmark, follow the larger of the two beaded rings on the far right. Its opening stays visible as the hoop unrolls into the right-hand sleeve. The smaller ring moves into the recessed inner edge. Elsewhere, follow the fold across each piece as it changes shape. Five body sections meet the three collars along shared edges. Move the **Assembly** slider to **50%** and let go, or [open the sculpture paused halfway](https://cole-dexter.github.io/absolute-shtuka/#unified/bare?assembly=50). Drag the sculpture to inspect the loose edges from behind, then move the slider toward **100%** to see those edges meet. **Play** resumes the motion and **Pause** holds the current pose. The shape, the way the pieces meet, and the number of openings are choices made for this portrait.
+Choose **Bare form** and watch the woven center. Its fabric becomes the body of the sculpture. Three small rings on that fabric mark places A, B and C. Each ring opens into its own rim. The shell supplies an address map, and the surrounding stations are worked examples. They recede where they stand. For instance, the two beaded rings at the far right count points on elliptic curves over the field of seven elements.
+
+To follow one correspondence, choose **Place A** under **Trace**, then scrub the **Assembly** slider in either direction. The gold mark on the weave stays with the gold rim, even if you pause and orbit. B has a copper rim and C a pale silver one. The three openings and the overall shape are choices for this illustration. [Open the sculpture paused halfway](https://cole-dexter.github.io/absolute-shtuka/#unified/bare?assembly=50)
 
 ## How to read the shell
 

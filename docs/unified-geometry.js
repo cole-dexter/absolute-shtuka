@@ -1,9 +1,10 @@
 // The wire paths are a spatial index of worked examples. A solid connection has
 // an explicit common parameter or calculation. Dashed bridges are analogies.
-import {SceneMesh} from './base-geometry.js?v=callouts-1';
-import {buildGeometry} from './geometry.js?v=callouts-1';
+import {portraitSites} from './portrait-sites.js?v=identity-1';
+import {SceneMesh} from './base-geometry.js?v=identity-1';
+import {buildGeometry} from './geometry.js?v=identity-1';
 import {periodRatio} from './legendre.js';
-import {pendulumSample} from './pendulum.js?v=callouts-1';
+import {pendulumSample} from './pendulum.js?v=identity-1';
 import {principleModel} from './principles.js?v=accuracy-1';
 import {frobeniusProbe} from './frobenius.js';
 import {createUnifiedFiber, drawUnifiedFiber} from './unified-projection.js?v=unified-2';
@@ -91,17 +92,17 @@ function fabric(mesh,selected,showConjecture) {
   const steps=warps[0].points.length-1;
   function warp(j,k){return fabricSpace(warps[j].points[(k+steps)%steps]);}
   // A subdued textile underside makes the twist legible between the threads.
-  mesh.surface(warps.length-1,104,(s,t)=>{
+  const rows=warps.length-1, columns=104;
+  const first=mesh.positions.length/3;
+  mesh.surface(rows,columns,(s,t)=>{
     const j=Math.round(s*(warps.length-1)), k=Math.round(t*steps);
     const across=sub(warp(Math.min(j+1,warps.length-1),k),warp(Math.max(0,j-1),k));
     const along=sub(warp(j,k+1),warp(j,k-1));
     const normal=unit(cross(across,along));
     return {point:add(warp(j,k),scale(normal,-.012)),normal};
   },shaded([.095,.29,.27],selected,'weave'));
-  const trace=sourcePaths.at(-1);
+  const trace=sourcePaths.at(-1), tracePaths=[];
   const anchor=warp(2*Math.floor(warps.length/4),5*Math.round(steps*.54/5));
-  const tips=[null,null], directions=[[-.64,.96,.1],[-.73,-.82,.50]];
-  const best=[-Infinity,-Infinity];
   let crossIndex=0;
   for(const [i,path] of sourcePaths.entries()) {
     if(path.closed && i%2 && path!==trace)continue;
@@ -111,18 +112,33 @@ function fabric(mesh,selected,showConjecture) {
     if(path===trace){
       if(showConjecture){
         const color=shaded(paint.copper,selected,'weave');
-        for(let j=0;j+3<points.length;j+=5)mesh.wire(points.slice(j,j+4),color,.013);
+        for(let j=0;j+3<points.length;j+=5){
+          tracePaths.push(mesh.paths.length);
+          mesh.wire(points.slice(j,j+4),color,.013);
+        }
       }
     }else{
       const color=path.closed ? [.30,.56,.52] : [.41,.65,.59];
       mesh.wire(points,shaded(color,selected,'weave'),path.closed?.010:.011,path.closed);
     }
-    for(const p of points)for(let k=0;k<2;k++){
-      const score=dot(sub(p,coreCenter),directions[k]);
-      if(score>best[k]){tips[k]=p;best[k]=score;}
-    }
   }
-  return {anchor,tips};
+  // The rings sit at the same three coordinates used by the woven portrait
+  // and its shell lesson. Their centers and edges remain part of the weave
+  // even when the surrounding scaffold is hidden.
+  const marks=portraitSites.map(({id,along,across,color})=>{
+    const k=Math.round(along*steps), j=Math.round(across*rows);
+    const tangent=unit(sub(warp(j,k+1),warp(j,k-1)));
+    const acrossBand=unit(sub(warp(j+1,k),warp(j-1,k)));
+    const normal=unit(cross(acrossBand,tangent));
+    if(normal[2]<0)for(let i=0;i<3;i++)normal[i]*=-1;
+    const center=add(warp(j,k),scale(normal,.023));
+    const first=mesh.positions.length/3, path=mesh.paths.length;
+    ring(mesh,center,tangent,cross(normal,tangent),.117,color,.018);
+    return {id,along,across,color,center,first,end:mesh.positions.length/3,path};
+  });
+  // Opposite A across the ribbon, this intact patch can be tracked past its opening.
+  const a=marks[0], track=first+Math.round((1-a.across)*rows)*(columns+1)+Math.round(a.along*columns);
+  return {anchor,marks,portraitWeave:{first,rows,columns,track,tracePaths}};
 }
 
 function shellPoint(phi,theta) {
@@ -152,11 +168,11 @@ function shell(mesh,selected) {
     mesh.wire(sample(24,t=>shellPoint(phi,opening+(back-opening)*t)),grid,.011);
   }
   for(const theta of [1.88,2.34,back])mesh.wire(sample(72,t=>arc(t,theta)),grid,.010);
-  const patches=[shellPoint(2.28,opening),shellPoint(3.97,opening)];
+  const patches=[shellPoint(2.28,opening),shellPoint(3.97,opening),shellPoint(start,back)];
   for(const p of patches){
     const n=unit(sub(p,shellCenter));
-    circle(mesh,p,n,.093,rim,.018);
-    mesh.ball(p,.044,shaded(paint.copper,selected,'shell'));
+    circle(mesh,p,n,.072,grid,.010);
+    mesh.ball(p,.030,rim);
   }
   return patches;
 }
@@ -224,32 +240,24 @@ function probe(mesh,selected) {
   // finite-field curve. Their positions around the two loops only give a tally.
   const centers=[[2.48,.11,.48],[2.57,-.35,.55]];
   const x=[.96,.11,-.25], y=[-.04,.96,.26];
-  // Record the exact material used by the two hoops so the assembly can
-  // unroll the larger one and carry each bead to its place on the lip.
-  const hoops=[];
   for (const [i,d] of [1,-1].entries()) {
     const current=frobeniusProbe(a,c,7,d);
     const center=centers[i],radius=i?.16:.24;
     const color=shaded(i?paint.copper:paint.teal,selected,'frobenius');
-    const first=mesh.positions.length/3, path=mesh.paths.length, beads=[];
     ring(mesh,center,x,y,radius,color,.013);
-    hoops.push({first,end:mesh.positions.length/3,path,beads});
     for(let k=0;k<current.points;k++) {
       const theta=turn*k/current.points;
       // Assign the identity O to the left bead on the untwisted ring.
       const identity=d===1 && k===current.points/2;
       const bead=framePoint(center,x,y,radius*cos(theta),radius*sin(theta));
-      const first=mesh.positions.length/3, path=mesh.paths.length;
       mesh.ball(bead,identity?.043:.032,
         identity?shaded(paint.amber,selected,'frobenius','fiber','quotient'):color);
-      beads.push({center:bead,first,end:mesh.positions.length/3,path,pathEnd:mesh.paths.length});
     }
   }
   const outer=framePoint(centers[0],x,y,-.24,0);
   const inner=framePoint(centers[1],x,y,0,.16);
-  const first=mesh.positions.length/3, path=mesh.paths.length;
   mesh.wire([framePoint(centers[0],x,y,0,-.24),inner],shaded(paint.ivory,selected,'frobenius'),.014);
-  return {frob:outer,probeHoops:{hoops,bridge:{first,end:mesh.positions.length/3,path}}};
+  return outer;
 }
 function physical(mesh,selected) {
   const pivot=[1.22,-1.02,.53], length=.74;
@@ -314,9 +322,9 @@ function stationary(selected,showConjecture) {
     markPart(id);
     return result;
   }
-  const {anchor,tips}=draw('weave',fabric), pads=draw('shell',shell);
+  const {anchor,marks,portraitWeave}=draw('weave',fabric), pads=draw('shell',shell);
   const cls=draw('classical',classical), contacts=draw('primes',primeContacts), prime=contacts.parameter;
-  const {frob,probeHoops}=draw('frobenius',probe), {bob,u}=draw('pendulum',physical);
+  const frob=draw('frobenius',probe), {bob,u}=draw('pendulum',physical);
   const quotient=createUnifiedFiber({angle:0,center:quotientCenter,scale:quotientScale,tau:tau/3});
   drawUnifiedFiber(mesh,quotient,{highlighted:selected==='quotient',muted:selected!=='whole' && selected!=='quotient',compact:true});
   // The marked source and quotient have the same good reduction at 7:
@@ -338,8 +346,12 @@ function stationary(selected,showConjecture) {
   // In marked coordinates the imaginary-axis quotient carries (u,v) to (u,3v).
   const q=quotient.point(.25,3*.25);
   if(showConjecture) {
-    for(let k=0;k<2;k++){
-      proposed(mesh,[tips[k],add(mix(tips[k],pads[k],.35),[0,0,.045]),mix(tips[k],pads[k],.72),pads[k]],selected,'weave','shell');
+    for(const [i,mark] of marks.entries()){
+      const address=pads[i];
+      const strand=mesh.paths[mark.path].points;
+      const gap=p=>Math.hypot(...sub(p,address));
+      const tip=strand.reduce((best,p)=>gap(p)<gap(best)?p:best);
+      proposed(mesh,[tip,add(mix(tip,address,.35),[0,0,.045]),mix(tip,address,.72),address],selected,'weave','shell');
     }
     proposed(mesh,[pads[0],[-1.61,1.43,.01],[-1.60,1.85,-.05],cls],selected,'shell','classical');
     proposed(mesh,[pads[1],[-1.80,-1.21,.14],[-1.75,-1.31,.15],contacts.entry],selected,'shell','primes');
@@ -350,7 +362,7 @@ function stationary(selected,showConjecture) {
     connect(mesh,sample(32,t=>bezier(...controls,t)),'amber',selected,'quotient','frobenius');
   }
   if(showConjecture || compareReductions)markPart('leads');
-  return {geometry:mesh.finish(),probeHoops,assemblyParts,assemblyLeads:mesh.assemblyLeads || [],bounds:unifiedStationIds.map(id=>bounds[id]),anchor,pads,cls,prime,q,frob,bob,u};
+  return {geometry:mesh.finish(),marks,portraitWeave,assemblyParts,assemblyLeads:mesh.assemblyLeads || [],bounds:unifiedStationIds.map(id=>bounds[id]),anchor,pads,cls,prime,q,frob,bob,u};
 }
 
 let cache;
@@ -360,7 +372,7 @@ export function buildUnifiedGeometry({angle=0,selected='whole',showConjecture=tr
   if(!cache || cache.selected!==selected || cache.showConjecture!==showConjecture) {
     cache={selected,showConjecture,...stationary(selected,showConjecture)};
   }
-  const {geometry,probeHoops,assemblyParts,assemblyLeads,bounds,anchor,pads,cls,prime,q,frob,bob,u}=cache;
+  const {geometry,marks,portraitWeave,assemblyParts,assemblyLeads,bounds,anchor,pads,cls,prime,q,frob,bob,u}=cache;
   const fiber=createUnifiedFiber({angle,center:fiberCenter,scale:fiberScale,tau});
   const moving=new SceneMesh();
   drawUnifiedFiber(moving,fiber,{highlighted:selected==='fiber',muted:selected!=='whole' && selected!=='fiber'});
@@ -422,8 +434,12 @@ export function buildUnifiedGeometry({angle=0,selected='whole',showConjecture=tr
   const targets=[anchor,pads[0],cls,prime,fiber.point(.24,.37),q,frob,bob];
   const result=merge(geometry,moving.finish(),targets);
   result.stationBounds=bounds;
-  result.probeHoops=probeHoops;
+  result.portraitWeave=portraitWeave;
+  result.portraitSites=marks;
+  result.portraitTargets=Object.fromEntries(marks.map(mark=>[mark.id,mark.center]));
+  result.portraitTargets.weave=Array.from(result.positions.subarray(3*portraitWeave.track,3*portraitWeave.track+3));
   result.tourTargets=Object.fromEntries(unifiedStationIds.map((id,i)=>[id,targets[i]]));
+  result.tourTargets.placeA=geometry.paths[marks[0].path].points.reduce((a,p)=>p[2]>a[2]?p:a);
   result.assemblyParts=[...assemblyParts,{id:'fiber',end:fiberEnd,pathEnd:fiberPathEnd},
     {id:'leads',end:result.positions.length/3,pathEnd:result.paths.length}];
   result.assemblyLeads=[...assemblyLeads,...moving.assemblyLeads.map(run=>({...run,

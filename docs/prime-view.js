@@ -1,6 +1,6 @@
 // A place is an input to a global formula. The three readings keep that identity fixed.
 import {principleModel} from './principles.js?v=accuracy-1';
-import {buildPrimeGeometry} from './prime-geometry.js?v=callouts-1';
+import {buildPrimeGeometry} from './prime-geometry.js?v=identity-1';
 
 const $ = id => document.getElementById(id);
 const readings = {

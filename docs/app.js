@@ -1,21 +1,21 @@
-import {buildGeometry,buildWovenPortrait} from './geometry.js?v=callouts-1';
-import {createBaseView} from './base-view.js?v=callouts-1';
-import {createPrimeView, withPrimeLabels} from './prime-view.js?v=callouts-1';
+import {buildGeometry,buildWovenPortrait} from './geometry.js?v=identity-1';
+import {createBaseView} from './base-view.js?v=identity-1';
+import {createPrimeView, withPrimeLabels} from './prime-view.js?v=identity-1';
 import {createComparison} from './comparison.js?v=callouts-1';
-import {createRenderer} from './renderer.js?v=material-1';
-import {createAssemblyControls} from './assembly-controls.js?v=scrub-1';
-import {createTour, compactTourQuery} from './tour.js?v=callouts-1';
+import {createRenderer} from './renderer.js?v=identity-1';
+import {createAssemblyControls,createAssemblyTrace} from './assembly-controls.js?v=identity-1';
+import {createTour, compactTourQuery} from './tour.js?v=identity-1';
 import {createTourAnnotations} from './tour-annotations.js?v=callouts-1';
-import {annotationFor} from './tour-callouts.js?v=callouts-1';
+import {annotationFor} from './tour-callouts.js?v=identity-1';
 import {createTourActions} from './tour-actions.js?v=callouts-1';
 import {createNavigationMotion} from './navigation-motion.js?v=accuracy-1';
-import {createScenePreparation} from './scene-preparation.js?v=material-1';
+import {createScenePreparation} from './scene-preparation.js?v=identity-1';
 import {createScenePresenter} from './scene-presenter.js?v=scrub-1';
-import {createUnifiedView} from './unified-view.js?v=accuracy-1';
-import {buildBareGeometry} from './bare-geometry.js?v=material-1';
-import {buildUnifiedGeometry} from './unified-geometry.js?v=material-1';
-import {unifiedOverview, unifiedStations} from './unified-model.js?v=accuracy-1';
-import {readUnifiedRoute, unifiedHash} from './unified-route.js?v=accuracy-1';
+import {createUnifiedView} from './unified-view.js?v=identity-1';
+import {buildBareGeometry} from './bare-geometry.js?v=identity-1';
+import {buildUnifiedGeometry} from './unified-geometry.js?v=identity-1';
+import {unifiedOverview, unifiedStations} from './unified-model.js?v=identity-1';
+import {readUnifiedRoute, unifiedHash} from './unified-route.js?v=identity-1';
 import {createTangentRulers} from './tangent-rulers.js?v=accuracy-1';
 import {createHeightWindow} from './height-window.js?v=accuracy-1';
 import {createIsogenyComparison} from './isogeny-comparison.js?v=accuracy-1';
@@ -46,6 +46,7 @@ const assemblyControls=createAssemblyControls({
  onPlay:end=>presenter.playAssemblyTo(end),
  isPending:()=>presenter.assemblyPending
 });
+const assemblyTrace=createAssemblyTrace($('assembly-trace'),$('assembly-trace-reading'),$('assembly-trace-pin'),$('scene'));
 const annotations=createTourAnnotations({
  stage:$('scene').parentElement, overlay:$('tour-annotation-layer'),
  toggle:$('tour-annotations-toggle'), jump:$('tour-annotation-jump')
@@ -83,6 +84,7 @@ const renderer=createRenderer($('scene'),{
  onView:view=>{
    cameraState=view;
    projectTourCallout(view);
+   if(mode==='unified')assemblyTrace.update(view);
    if(mode==='unified' && Number.isFinite(view.assemblyProgress)){
      assemblyControls.update(view);
      if(!presenter.assemblyPending)unified.markAssemblyPosition(view.assemblyProgress);
@@ -282,6 +284,7 @@ function updateHeading(){
 function loadModel(resetCamera=true,keepCamera=false){
  const inBase=mode==='base', inPrime=mode==='principles', inUnified=mode==='unified';
  model=inUnified ? (bareForm ? bareModel : unifiedModel) : inBase ? baseView.model() : inPrime ? primeView.prepare(variant) : mode==='arithmetic' ? arithmeticModel(variant) : modes[mode];
+ if(!inUnified)assemblyTrace.clear();
  unified.show(inUnified,bareForm);
  const sceneName = bareForm ? 'Illustrative surface with one handle and three openings' : inUnified ? 'Sculpture linking the worked examples' : model.title || model.status;
  $('scene').setAttribute('aria-label',sceneName+'. '+canvasInstructions);

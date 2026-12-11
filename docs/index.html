@@ -6,13 +6,13 @@
 <meta property="og:title" content="Shtuka Observatory · An interactive 3D guide">
 <meta property="og:description" content="Explore the proposed arithmetic base through a sculpture and worked examples of classical legs, elliptic curves and primes.">
 <meta property="og:url" content="https://cole-dexter.github.io/absolute-shtuka/">
-<meta property="og:image" content="https://cole-dexter.github.io/absolute-shtuka/media/unified-model.jpg?v=2">
+<meta property="og:image" content="https://cole-dexter.github.io/absolute-shtuka/media/unified-model.jpg?v=identity-1">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1440">
 <meta property="og:image:height" content="898">
-<meta property="og:image:alt" content="A woven center sits inside a cutaway shell. Dashed lines show proposed connections. Solid paths connect prime contacts, two tori, point counts and a pendulum.">
+<meta property="og:image:alt" content="The woven center carries marks A, B and C. A cutaway shell and separate stations show prime contacts, curves, point counts and a pendulum.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://cole-dexter.github.io/absolute-shtuka/media/unified-model.jpg?v=2">
+<meta name="twitter:image" content="https://cole-dexter.github.io/absolute-shtuka/media/unified-model.jpg?v=identity-1">
 <meta name="twitter:image:alt" content="Eight labeled parts of a connected mathematical sculpture, from the cutaway shell to the elliptic curves and physical pendulum.">
 <link rel="stylesheet" href="./style.css?v=primes-1">
 <link rel="stylesheet" href="./tour.css?v=guide-1">
@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="./height-window.css">
 <link rel="stylesheet" href="./navigation-motion.css?v=motion-1">
 <link rel="stylesheet" href="./tour-motion.css?v=desktop-1">
-<link rel="stylesheet" href="./assembly-controls.css?v=scrub-1">
+<link rel="stylesheet" href="./assembly-controls.css?v=identity-1">
 <link rel="stylesheet" href="./tour-annotations.css?v=callouts-1">
 <link rel="stylesheet" href="./theme.css?v=oled-1"></head>
 <body>
@@ -72,7 +72,7 @@
   if (first) {
     const layer = document.getElementById('scene-arrival');
     layer.dataset.scene = first[0];
-    layer.firstElementChild.src = './media/arrival-' + first[1] + '.webp';
+    layer.firstElementChild.src = './media/arrival-' + first[1] + '.webp?v=identity-1';
     layer.hidden = false;
   }
 }
@@ -80,6 +80,7 @@
 <div id="period-legend" hidden><span class="cycle-a" id="basis-a">A</span><span class="cycle-b" id="basis-b">B</span><span class="cycle-gold" id="cycle-legend">Transported cycle</span></div>
 <div id="markers" aria-label="Marked sites"></div>
 <div id="tour-annotation-layer" hidden></div>
+<div id="assembly-trace-pin" aria-hidden="true" hidden><span></span></div>
 <div class="stagehead"><span class="stagelabel" id="stagelabel">Conjectural interpretation</span><div class="stagebuttons">
   <button class="stagebtn" id="tour-open" type="button" aria-controls="tour-panel">Guided tour</button>
   <button class="stagebtn" id="full" aria-label="Expand viewer" title="Expand viewer">⛶</button>
@@ -105,6 +106,17 @@
     <output id="assembly-percent" for="assembly-position" aria-live="off">0%</output>
     <button type="button" id="assembly-play" title="Play toward bare form" aria-label="Play toward bare form">Play</button>
     <div class="assembly-ends" aria-hidden="true"><span>Exploded</span><span>Bare form</span></div>
+    <div class="assembly-tracing">
+      <label for="assembly-trace">Trace</label>
+      <select id="assembly-trace" aria-describedby="assembly-trace-reading">
+        <option value="">None</option>
+        <option value="weave">Woven body</option>
+        <option value="A">Place A</option>
+        <option value="B">Place B</option>
+        <option value="C">Place C</option>
+      </select>
+      <span id="assembly-trace-reading" role="status">The examples withdraw. The weave and places A, B and C form the portrait.</span>
+    </div>
     <span id="assembly-help" class="sr-only">0% is exploded. 100% is the bare form. Move the slider to hold a position, then drag the sculpture to orbit.</span>
   </div>
   <div id="unified-inspector">
@@ -268,4 +280,4 @@
 <a class="jump" href="#arithmetic">Inspect the prime contacts</a></article><section class="sources"><h2>Sources</h2><div id="sources"></div></section></div></main>
 <footer><span>Shtuka Observatory</span><a href="#research">Evidence &amp; sources</a><a href="https://github.com/cole-dexter/absolute-shtuka">Project on GitHub</a></footer>
 <noscript><p>This interactive guide uses JavaScript to draw and move its models. <a href="https://github.com/cole-dexter/absolute-shtuka#readme">Read the illustrated introduction on GitHub.</a></p></noscript>
-<script type="module" src="./app.js?v=material-1"></script></body></html>
+<script type="module" src="./app.js?v=identity-1"></script></body></html>

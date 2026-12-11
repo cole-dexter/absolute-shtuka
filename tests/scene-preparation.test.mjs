@@ -49,23 +49,35 @@ test('interruptions and worker failures settle all waiters without reviving old 
   assert.equal(restricted.get('woven'), null);
 });
 
-test('worker transfers the woven example and its exact path order for the canvas fallback', async t => {
-  const {preparation,jobs} = harness();
-  const pending = preparation.get('woven');
-  const previous = Object.getOwnPropertyDescriptor(globalThis, 'self');
-  const scope = {postMessage(message, transfer) {
-    assert.equal(transfer.length, 5);
-    jobs[0].onmessage({data:structuredClone(message, {transfer})});
+async function workerModels(t){
+  const {preparation,jobs}=harness();
+  const previous=Object.getOwnPropertyDescriptor(globalThis,'self');
+  const scope={postMessage(message,transfer){
+    assert.equal(transfer.length,5);
+    jobs.at(-1).onmessage({data:structuredClone(message,{transfer})});
   }};
-  Object.defineProperty(globalThis, 'self', {value:scope, configurable:true});
-  t.after(() => {
-    if (previous) Object.defineProperty(globalThis, 'self', previous);
+  Object.defineProperty(globalThis,'self',{value:scope,configurable:true});
+  t.after(()=>{
+    if(previous)Object.defineProperty(globalThis,'self',previous);
     else delete globalThis.self;
     preparation.dispose();
   });
-  await import('../docs/scene-worker.js');
-  await scope.onmessage({data:'woven'});
-  const prepared = await pending;
+  // A static worker entry installs one message handler per module instance.
+  // Use the same installed dispatcher, with this test's fresh transport.
+  if(!workerHandler){
+    await import('../docs/scene-worker.js');
+    workerHandler=scope.onmessage;
+  }
+  return async kind=>{
+    const pending=preparation.get(kind);
+    await workerHandler({data:kind});
+    return pending;
+  };
+}
+let workerHandler;
+
+test('worker transfers the woven example and its exact path order for the canvas fallback',async t=>{
+  const load=await workerModels(t),prepared=await load('woven');
   const direct = buildWovenPortrait();
   assert.deepEqual(prepared.positions, direct.positions);
   assert.deepEqual(prepared.indices, direct.indices);
@@ -83,4 +95,16 @@ test('worker transfers the woven example and its exact path order for the canvas
     assert.deepEqual(path.points.at(-1), source.points.at(-1).map(Math.fround));
   }
   assert.equal(prepared.paths, paths);
+});
+
+test('worker preparation preserves named assembly sites and their physical correspondence',async t=>{
+  const load=await workerModels(t);
+  const open=await load('unified'), bare=await load('bare');
+  assert.deepEqual(open.portraitSites.map(s=>s.id).sort(),['A','B','C']);
+  assert.deepEqual(bare.portraitSites.map(s=>s.id).sort(),['A','B','C']);
+  assert.ok(open.portraitWeave.rows>0 && bare.portraitGrid.vertices instanceof Int32Array);
+  const {createAssemblyGeometry}=await import('../docs/assembly-geometry.js');
+  const mid=createAssemblyGeometry(open,bare).sample(.56);
+  assert.ok(mid.positions.every(Number.isFinite));
+  assert.ok(mid.assemblyWire.positions.every(Number.isFinite));
 });

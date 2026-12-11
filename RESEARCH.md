@@ -21,6 +21,8 @@ The complex torus has two independent real parameters. The display puts the two 
 
 The sculpted surface has one handle and three open rims. Imagine cutting three disks from the skin of a torus, then drawing each cut edge outward into a flared tube. You can follow the surface from any rim to any other. These choices describe the mesh in this viewer. In a classical shtuka, a leg marks a place where a modification is allowed. Drawing such a place as an opening is our visual convention. [Turn the bare form](https://cole-dexter.github.io/absolute-shtuka/#unified/bare)
 
+The assembly preserves the identities chosen in the drawing. The woven center supplies the body, and each mark A, B or C on the weave supplies the rim with the same letter. The shell serves as an address map. The classical modification orders, the prime contact depths, the two elliptic curves, the counts over the field of seven elements and the pendulum remain examples with their own meanings. The published statement archive supplies no map identifying any of them with a piece of the proposed absolute object. [Archive inventory, item 6](https://www.math.uwaterloo.ca/~mrubinst/alpoge_41_statements/)
+
 ## Three meanings of the fabric
 
 | View | What has a mathematical meaning | What the artist chooses |

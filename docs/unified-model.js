@@ -12,7 +12,7 @@ export const unifiedOverview = station('whole', '', 'The whole model', 'Worked e
 
 export const unifiedStations = [
   station('weave', 'W', 'The woven center', 'Interpretive sculpture',
-    'The weave stands for data belonging to one imagined global object. The dashed copper trace pictures a comparison with a transformed copy. Its action on the data is still unknown. The number of strands, the twist and the paths out to the rim are choices for the sculpture.',
+    'The weave stands for data belonging to one imagined global object. Its rings A, B and C mark the same three places in the bare portrait. The dashed copper trace pictures a comparison with a transformed copy. Its action on the data is still unknown. The number of strands, the twist and the paths out to the rim are choices for the sculpture.',
     [['#observatory', 'Inspect the original weave'], ['#research', 'Read about the proposal']]),
   station('shell', 'S', 'A place on the shell', 'Visual analogy',
     'The shell gives each illustrated place an address. Scholze suggests a richer arithmetic base where one could measure infinitesimal change. Its geometry is open. Try this on a known base by moving along the Legendre parameter line and measuring what happens to a differential on its elliptic curve.',

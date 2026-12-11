@@ -1,4 +1,4 @@
-import {unifiedStations} from './unified-model.js?v=accuracy-1';
+import {unifiedStations} from './unified-model.js?v=identity-1';
 
 export function readUnifiedRoute(station, query = '') {
   const params = new URLSearchParams(query);

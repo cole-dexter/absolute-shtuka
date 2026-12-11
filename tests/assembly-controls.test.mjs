@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {createAssemblyControls} from '../docs/assembly-controls.js';
+import {createAssemblyControls,createAssemblyTrace} from '../docs/assembly-controls.js';
 
 class Control extends EventTarget {
   constructor(document) {
@@ -91,4 +91,31 @@ test('keyboard and assistive changes scrub without a pointer and expose exact en
   assert.equal(position.getAttribute('aria-valuetext'), '0%, exploded view');
   play.dispatchEvent(new Event('click'));
   assert.deepEqual(calls.at(-1), ['play', 1]);
+});
+
+test('Trace follows the selected material address across held frames and hides offscreen', () => {
+  const select = Object.assign(new EventTarget(), {value:'',selectedOptions:[]});
+  const reading = {textContent:'The examples withdraw.'};
+  const pin = {hidden:true,style:{},firstElementChild:{},classList:{toggle(){}}};
+  const trace = createAssemblyTrace(select,reading,pin,{offsetLeft:3,offsetTop:40});
+  const frame = (x,y,visible) => ({width:400,portraitPoints:{B:[x,y,visible]}});
+  trace.update(frame(70,90,true));
+  assert.equal(pin.hidden,true);
+  select.value='B';
+  select.selectedOptions=[{textContent:'Place B'}];
+  select.dispatchEvent(new Event('change'));
+  assert.equal(pin.hidden,false);
+  assert.equal(pin.firstElementChild.textContent,'Place B');
+  assert.equal(pin.style.transform,'translate(73px,130px)');
+  assert.match(reading.textContent,/opening B/);
+  trace.update(frame(122,86,true));
+  assert.equal(pin.style.transform,'translate(125px,126px)');
+  trace.update(frame(525,93,false));
+  assert.equal(pin.hidden,true);
+  trace.update(frame(70,90,true));
+  assert.equal(pin.hidden,false);
+  trace.clear();
+  assert.equal(pin.hidden,true);
+  assert.equal(select.value,'');
+  assert.equal(reading.textContent,'The examples withdraw.');
 });
