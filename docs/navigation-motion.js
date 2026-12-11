@@ -15,7 +15,7 @@ export function createNavigationMotion() {
     if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
     const hash = link.getAttribute('href');
     if (!/^#(research|observatory|base|principles|classical|arithmetic|comparison|unified)(?:$|[/?])/.test(hash)) return;
-    const page = hash === '#research' ? 'research' : 'observatory';
+    const page = /^#research(?:$|[/?])/.test(hash) ? 'research' : 'observatory';
     if (!byId(page).hidden) return;
     const intent = {hash, page, link, focus:document.activeElement};
     pageLink = intent;
@@ -33,6 +33,18 @@ export function createNavigationMotion() {
     const main = byId(page), heading = main.querySelector('h1');
     const active = document.activeElement;
     if (active && active !== document.body && active !== main && active !== intent.link && active !== intent.focus) return;
+    const experiment = {
+      '#research/height': '#height-window > details > summary',
+      '#comparison/hodge': '.hodge-tilt > summary',
+      '#comparison/norms': '.isogeny-comparison > summary'
+    }[intent.hash];
+    if (experiment) {
+      const summary = main.querySelector(experiment);
+      if (summary) {
+        summary.focus({preventScroll:true});
+        return;
+      }
+    }
     heading.tabIndex = -1;
     heading.focus({preventScroll:true});
     const rect = heading.getBoundingClientRect();

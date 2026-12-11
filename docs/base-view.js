@@ -8,7 +8,7 @@ const scenes = {
     status: 'Visual analogy · cutaway shell',
     text: 'How can one rule act on a whole object yet behave differently at a few places? The inner weave pictures the whole object. Follow a copper thread to a ring on the shell to see where you would inspect the rule locally.',
     formula: 'One comparison, several places to inspect',
-    foot: 'The round shell gives the places room on the screen. Its curvature, the distances, and the choice of three patches belong to the illustration. For a link to physical measurements, the pendulum model shows how an equation predicts a swing.',
+    foot: 'The shell gives places room on the screen. Scholze suggests a richer arithmetic base where one could measure infinitesimal change. Its geometry is open. The curvature, distances and three patches belong to this illustration.',
     labels: ['A','B','C'],
     names: ['Contact A · ringed patch','Contact B · ringed patch','Contact C · ringed patch'],
     details: [
@@ -79,7 +79,7 @@ export function createBaseView({repaint, sceneChanged}) {
   const shellReadings = {
     whole: 'The gold line follows a possible comparison rule through the weave. The blue shell is a map of places to inspect. Each copper thread points to one marked place.',
     weave: 'The strands picture local data assembled into one object. In a classical shtuka, a rule compares the object with a transformed copy of itself. The gold line stands for the analogous rule sought here.',
-    shell: 'The blue grid is a surface for laying out possible places. The opening lets you see the weave. In the examples here, a place can be a point on a curve or a prime number.',
+    shell: 'The grid gives each place an address. A base can also tell you how a family varies as its address changes. We can calculate this on the Legendre parameter line. How to do it on the proposed arithmetic base is an open question.',
     contact: 'Follow the bright copper thread to its ringed patch. The patch marks a place where the comparison may change the local data. Select another patch to trace its connection.'
   };
   const shellButtons = Array.from(document.querySelectorAll('[data-shell-part]'));

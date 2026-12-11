@@ -1,0 +1,61 @@
+.isogeny-comparison {
+  border-top: 1px solid var(--tr-line);
+  margin-top: 7px;
+  color: var(--tr-ink);
+  line-height: 1.4;
+}
+.isogeny-comparison summary { color: var(--tr-ink); width: fit-content; padding-block: 5px; cursor: pointer; }
+.isogeny-comparison > summary { font-weight: 650; }
+.isogeny-comparison .ic-content { max-width: 68ch; padding-bottom: 6px; }
+.isogeny-comparison p { color: inherit; margin: 4px 0 7px; font: inherit; }
+.isogeny-comparison .ic-units {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  color: inherit;
+  font: inherit;
+}
+.isogeny-comparison select {
+  width: auto;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 3px 8px;
+  border: 1px solid var(--tr-line);
+  border-radius: 4px;
+  background: #243c33;
+  color: var(--tr-ink);
+  font: inherit;
+  appearance: auto;
+}
+.isogeny-comparison .ic-readings { margin: 8px 0 4px; }
+.isogeny-comparison .ic-row {
+  display: grid;
+  grid-template-columns: minmax(9em, 2.2fr) minmax(3em, 1fr) 3ch;
+  align-items: center;
+  gap: 8px;
+  margin-block: 5px;
+}
+.isogeny-comparison .ic-row i {
+  display: block;
+  height: 7px;
+  border: 1px solid var(--tr-line);
+  background: transparent;
+}
+.isogeny-comparison .ic-row b { display: block; height: 100%; background: var(--tr-gold); }
+.isogeny-comparison .ic-row + .ic-row b { background: #9bd3bc; }
+.isogeny-comparison .ic-row strong { text-align: end; color: var(--tr-ink); }
+.isogeny-comparison .ic-note { color: #cadacf; }
+.isogeny-comparison .ic-seven { margin-block: 2px; }
+.isogeny-comparison :is(summary, select):focus-visible { outline: 2px solid var(--tr-gold); outline-offset: 2px; }
+:root[data-theme="dark"] .isogeny-comparison select { background: #000; }
+@media (pointer: coarse) {
+  .isogeny-comparison :is(summary, select) { min-height: 44px; box-sizing: border-box; align-content: center; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .isogeny-comparison .ic-row b { transition: width .22s ease-out; }
+}
+@media (forced-colors: active) {
+  .isogeny-comparison .ic-row b { forced-color-adjust: none; background: CanvasText; }
+  .isogeny-comparison .ic-row + .ic-row b { background: LinkText; }
+}

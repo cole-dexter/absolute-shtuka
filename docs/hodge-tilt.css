@@ -1,0 +1,45 @@
+.hodge-tilt {
+  margin-top: 8px;
+  padding-block: 8px 3px;
+  border-top: 1px solid var(--tr-line);
+  line-height: 1.45;
+}
+.hodge-tilt > summary, .ht-calculation > summary {
+  width: fit-content;
+  color: var(--tr-ink);
+}
+.hodge-tilt > summary { font-weight: 650; }
+.hodge-tilt summary:focus-visible { outline: 2px solid var(--tr-gold); outline-offset: 2px; }
+.hodge-tilt p { max-width: 77ch; margin: 6px 0; }
+.ht-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-block: 10px; }
+.ht-fiber { margin: 0; padding: 7px 10px; border: 1px solid #71857b; border-radius: 4px; }
+.ht-fiber figcaption { display: flex; gap: 2px 8px; justify-content: space-between; flex-wrap: wrap; }
+.ht-fiber figcaption strong, .ht-value strong { font-variant-numeric: tabular-nums; }
+.ht-fiber figcaption span, .ht-value, .ht-legend { color: #cfddd3; }
+.ht-fiber svg { display: block; width: 100%; max-height: 105px; margin: 0 auto; }
+.ht-fiber svg text { font: italic 16px var(--serif); fill: var(--tr-ink); }
+.ht-fiber svg .ht-axis-value { font: 10px var(--sans); text-anchor: end; }
+.ht-fiber svg path, .ht-tilt { fill: none; vector-effect: non-scaling-stroke; }
+.ht-grid, .ht-zero { stroke: #a6bcb1; }
+.ht-zero { stroke-dasharray: 4 3; }
+.ht-projection { stroke: var(--tr-gold); stroke-dasharray: 2 3; }
+.ht-tilt { stroke: var(--tr-gold); stroke-width: 2; }
+.ht-tip { fill: var(--tr-gold); }
+.ht-value { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; flex-wrap: wrap; }
+.ht-value strong { color: var(--tr-gold); font: 21px/1.15 var(--serif); }
+.ht-control { display: block; max-width: 440px; }
+.ht-control > span { display: flex; align-items: baseline; gap: 8px; }
+.ht-control output { min-width: 3ch; color: var(--tr-gold); font-weight: 650; }
+.ht-control input { display: block; width: 100%; margin: 0; height: 32px; accent-color: var(--tr-gold); }
+.ht-calculation { margin-block: 7px; }
+.ht-sources a { color: var(--tr-ink); }
+.ht-sources { display: flex; gap: 4px 15px; flex-wrap: wrap; }
+@media (max-width: 440px) {
+  .ht-fiber { padding: 6px; }
+  .ht-fiber figcaption { flex-direction: column; }
+  .ht-control input { height: 44px; }
+}
+@media (forced-colors: active) {
+  .ht-fiber svg text, .ht-tip { fill: CanvasText; }
+  .ht-grid, .ht-zero, .ht-tilt, .ht-projection { stroke: CanvasText; }
+}

@@ -32,6 +32,8 @@ In arithmetic geometry, a *local* question asks what happens near one point or a
 
 To give a patch a concrete meaning, switch to the classical example. It uses arithmetic modulo 5, and its comparison rule multiplies by `t(t − 1)`. At `t = 1` the factor `t − 1` vanishes once, so that leg has order +1. Now double the multiplier. The two zeros and the pole stay in the same places, with the same orders, yet at `t = 2` the answer changes from 2 to 4. Even a perfectly accurate picture of those three orders leaves something about the whole rule undetermined. [Inspect the classical legs](https://cole-dexter.github.io/absolute-shtuka/#base/legs) · [Switch the multiplier](https://cole-dexter.github.io/absolute-shtuka/#tour/classical-multiplier)
 
+On December 10, Peter Scholze reported that Alpöge meant a hypothetical shtuka over Spec ℤ. He singled out the proposed arithmetic base and its notion of infinitesimal change as especially relevant for Diophantine questions. He has no knowledge of the unpublished construction and says the key definition may be separate. In the viewer, the shell gives places an address. The Hodge-line experiment shows what a change of base point actually does in a known family. [Scholze’s first-hand account](https://mathoverflow.net/a/519575) · [Move the Hodge line](https://cole-dexter.github.io/absolute-shtuka/#comparison/hodge)
+
 The absolute-shtuka sculpture is an independent interpretation inspired by Levent Alpöge’s December 2026 announcement of a candidate definition. The December 7 statement archive leaves the proposed comparison unspecified. The worked examples use established mathematics and state the assumptions behind each calculation. [Research notes and sources](RESEARCH.md#what-is-public)
 
 ## Choose an experiment
@@ -43,6 +45,9 @@ The absolute-shtuka sculpture is an independent interpretation inspired by Leven
 | [Arithmetic contacts](https://cole-dexter.github.io/absolute-shtuka/#arithmetic) | At prime 5, the number 3/128 meets the boundary value 1. The difference is 125/128, so three factors of 5 give the contact a depth of three. |
 | [Legendre comparison](https://cole-dexter.github.io/absolute-shtuka/#comparison) | Carry a loop around a puncture or map the torus onto a second torus. In the point-count experiment below it, flip the twist from +1 to −1. The two curves have the same complex shape, yet the number of points modulo 7 changes from 12 to 4. |
 | [Tangent rulers at 3](https://cole-dexter.github.io/absolute-shtuka/#comparison/rulers) | Measure a change **along the parameter line**. On the selected branch, one unit at 3/128 maps to three at 27/32. Reverse the map and one unit goes to a third. Open **Check the arithmetic** to see how each ruler is calibrated. |
+| [The Hodge line](https://cole-dexter.github.io/absolute-shtuka/#comparison/hodge) | Change an infinitesimal direction in the base. Compare how the line of holomorphic differentials responds at the two marked elliptic curves. |
+| [Differentials across the quotient](https://cole-dexter.github.io/absolute-shtuka/#comparison/norms) | Read what the degree-three map does to an integral differential at 3, then see how the same map changes its squared norm on the complex torus. |
+| [Fixed primes, growing height](https://cole-dexter.github.io/absolute-shtuka/#research/height) | Change the triple while keeping the same four prime readings. Track how close the real point is to the boundary and how large its numerator and denominator become. |
 
 ### One prime through three questions
 

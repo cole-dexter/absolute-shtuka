@@ -1,4 +1,4 @@
-import {unifiedOverview, unifiedStations} from './unified-model.js?v=unified-2';
+import {unifiedOverview, unifiedStations} from './unified-model.js?v=base-ks';
 import {unifiedHash} from './unified-route.js?v=scrub-1';
 
 export function createUnifiedView({onSelect, onChange, onReset, onCurrentView}) {

@@ -19,6 +19,9 @@
 <link rel="stylesheet" href="./shell-key.css">
 <link rel="stylesheet" href="./unified.css?v=assembly-1">
 <link rel="stylesheet" href="./tangent-rulers.css?v=guide-1">
+<link rel="stylesheet" href="./hodge-tilt.css">
+<link rel="stylesheet" href="./isogeny-comparison.css">
+<link rel="stylesheet" href="./height-window.css">
 <link rel="stylesheet" href="./navigation-motion.css?v=motion-1">
 <link rel="stylesheet" href="./tour-motion.css?v=desktop-1">
 <link rel="stylesheet" href="./assembly-controls.css?v=scrub-1">
@@ -123,7 +126,7 @@
     </div>
   </div>
 </section>
-<section id="tangent-rulers" aria-label="Tangent rulers at prime 3" hidden></section>
+<section id="tangent-rulers" aria-label="Tangent rulers and differential comparisons" hidden></section>
 <section id="shell-key" class="section" hidden>
   <h2>How to read the shell</h2>
   <div class="shell-choices" role="group" aria-label="Highlight part of the shell model">
@@ -223,6 +226,13 @@
 </main>
 <main id="research" hidden><div class="headrow"><div><div class="kicker">RESEARCH NOTES</div><h1>What the models show</h1></div><p>Research snapshot<br><time datetime="2026-12-10">10 December 2026</time></p></div>
 <div class="researchgrid"><article>
+<h2>What changed on December 10?</h2>
+<p>After speaking with Levent Alpöge, Peter Scholze identified the intended object as a hypothetical shtuka over Spec ℤ. For Diophantine questions he singled out the space underneath it. He expects a richer arithmetic base on which one could measure how a family changes infinitesimally. He has not seen Alpöge’s mathematics and cautions that the announced key definition could concern something else. <a href="https://mathoverflow.net/a/519575">Read Scholze’s answer</a>.</p>
+<p>You can see what that idea means on a base we understand. Choose a direction on the parameter line of an elliptic curve. The diagram measures how its line of holomorphic differentials changes in that direction. The arithmetic counterpart on the proposed base is open.</p>
+<a class="jump" href="#comparison/hodge">Move the Hodge line</a>
+<h2>How much do four primes tell us?</h2>
+<p>Keep the original readings at 2, 3, 5 and 7, then change the triple. The real point settles near ½ while the arithmetic height keeps growing. This experiment sharpens a limitation José Brox identified in a reconstruction of the Diophantine side.</p>
+<div id="height-window"></div>
 <h2>From a picture to a calculation</h2>
 <p>The cutaway shell is a map for a question. The weave represents the whole object. Following a copper thread picks out one place where you can inspect the comparison rule. The blue surface gives each place an address in the drawing. Its size and curvature carry no mathematical value.</p>
 <p>In the classical model that question has an answer you can check. The rule multiplies by <i>t</i>(<i>t</i> − 1). At <i>t</i> = 1, one factor vanishes once. The marked place is a leg, and the number +1 records what happens there.</p>
@@ -230,14 +240,17 @@
 <h2>What can a prime contribute to a global question?</h2><p>For 3 + 125 = 128, the prime 5 contributes once to the radical. The rational point 3/128 meets the boundary 1 at that prime to depth three. Truncating the depth gives the same log 5 term in Vojta’s count. In a Dirichlet L-function, 5 instead supplies a factor determined by a character. These statements give the marked places precise meanings and keep the proposed absolute comparison open.</p><a class="jump" href="#principles">Follow a prime through the three readings</a>
 <h2>Where a physical measurement enters</h2><p>On an ideal pendulum, the release angle selects a Legendre curve. The bob’s angle and velocity trace an oval on that curve, and its period predicts a time you can measure. This is where the viewer predicts a measurable quantity, the duration of one full swing. In the shell scene, distances are simply chosen to make the marked places visible.</p><a class="jump" href="#base/pendulum">Explore the physical pendulum</a><h2>Where the definition is missing</h2><p>Levent Alpöge’s December 7, 2026 announcement names a candidate notion of absolute shtuki. The accompanying archive of 41 Lean statement files leaves its definition unspecified. A candidate needs to say what carries the global data, what transforms it, and how to compare the two away from finitely many marked places.</p>
 <h2>A candidate worth testing</h2><p>A reconstruction hosted by Michael Rubinstein studies lattices of differentials with norms at finite and infinite places. A determinant degree combines these local measurements. To turn that outline into a shtuka one would have to construct the actual comparison operator and show how its local defects are constrained. The product formula alone gives no height bound.</p>
-<p>José Brox explores a different route through cyclotomic geometry and additive periods. Neither route selects a unique surface, a number of legs, or a three-dimensional embedding. The gold trace in the viewer marks the missing comparison as a hypothesis.</p>
+<p>José Brox explores a route through cyclotomic geometry, and now also investigates Scholze’s suggestion of an arithmetic base with differentials. His December 10 checkpoint still leaves the global identification and an independent degree bound open. The gold trace marks that uncertainty.</p>
+<h2>A finite and infinite comparison we can check</h2>
+<p>The degree-three quotient in the viewer pulls a differential on the target back to the source. At prime 3 the integral differential lands in a sublattice of index three. Integrating the squared norm of the same differential over the complex tori gives a target-to-source ratio of three in the integral frames. Switching to the coordinates printed in the equations changes that ratio to ¾. Both readings come from the same map.</p>
+<a class="jump" href="#comparison/norms">Compare the two measurements</a>
 <h2>How much transport can three punctures determine?</h2><p>The Legendre elliptic curve gives an example where this question has an exact answer over the complex numbers. Its two finite boundary loops act by doubled twists about primitive cycles v and w. Their product has trace 2 − 4 det(v,w)². The trace at infinity is −2, forcing the two cycles to intersect once up to sign. In an integral basis these local actions determine the global monodromy up to a simultaneous change of frame.</p>
 <p>In the Legendre example, choosing an elliptic curve E and a cyclic subgroup C specifies a comparison with another curve. The quotient map sends E to E/C. At degree 3 there are four possible kernels. The loop around 0 fixes only the A-axis, and the loop around 1 fixes only the B-axis. You can follow the permutation of all four in the viewer. This rules out a single, continuously chosen kernel on the whole complex parameter line with the three punctures removed.</p>
 <p>A constant quadratic twist preserves this complex geometry but changes arithmetic Frobenius. For λ = 3/128, the forms d = +1 and −1 have 12 and 4 points at 7. Under an explicit finite-ramification assumption, four simulated trace observations distinguish all 16 candidate quadratic characters. This resolves a small descent problem for a known family. Identifying Alpöge’s absolute comparison still requires independent arithmetic input.</p><a class="jump" href="#comparison">Try the transport and descent experiments</a>
-<h2>Two different objects, one silhouette</h2><p>Take the trivial line on ℙ¹ over 𝔽₅. Multiplication by t(t − 1) and multiplication by 2t(t − 1) have the same two simple zeros and the same double pole. An automorphism of the trivial line is a constant g ∈ 𝔽₅×. Frobenius fixes g, so changing frame cannot absorb the factor of 2. These are different shtukas over the specified base, with exactly the same local orders.</p>
+<h2>Two different objects, one silhouette</h2><p>Take the trivial line on ℙ¹ over 𝔽₅. Multiplication by t(t − 1) and multiplication by 2t(t − 1) have the same two simple zeros and the same double pole. An automorphism of the trivial line is a constant g ∈ 𝔽₅×. Frobenius fixes g, so changing frame cannot absorb the factor of 2. These are different shtukas over the specified base, with exactly the same local orders. Enlarge the coefficients to the field of 625 elements and a change of frame does identify them. The required scalar satisfies <i>u</i>⁴ = 2, so each application of fifth-power Frobenius multiplies it by 2. It returns after four steps.</p>
 <a class="jump" href="#classical">Explore the classical example</a>
 <h2>What a prime can tell us</h2><p>For x = 3/128, the point reduces to 0 at 3, to 1 at 5, and to infinity at 2. The contact depths are 1, 3, and 7. That information determines the marked primes and their multiplicities. The viewer computes these from the integers. Their identification as absolute legs remains open.</p>
 <a class="jump" href="#arithmetic">Inspect the prime contacts</a></article><section class="sources"><h2>Sources</h2><div id="sources"></div></section></div></main>
 <footer><span>Shtuka Observatory</span><a href="#research">Evidence &amp; sources</a><a href="https://github.com/cole-dexter/absolute-shtuka">Project on GitHub</a></footer>
 <noscript><p>This interactive guide uses JavaScript to draw and move its models. <a href="https://github.com/cole-dexter/absolute-shtuka#readme">Read the illustrated introduction on GitHub.</a></p></noscript>
-<script type="module" src="./app.js?v=scrub-1"></script></body></html>
+<script type="module" src="./app.js?v=base-ks"></script></body></html>

@@ -1,21 +1,23 @@
 import {buildGeometry} from './geometry.js';
-import {createBaseView} from './base-view.js?v=unified-1';
+import {createBaseView} from './base-view.js?v=base-ks';
 import {createPrimeView, withPrimeLabels} from './prime-view.js?v=shell-2';
 import {createComparison} from './comparison.js?v=shell-2';
 import {createRenderer} from './renderer.js?v=scrub-1';
 import {createAssemblyControls} from './assembly-controls.js?v=scrub-1';
 import {createTour, compactTourQuery} from './tour.js?v=assembly-1';
 import {createTourActions} from './tour-actions.js?v=motion-1';
-import {createNavigationMotion} from './navigation-motion.js';
+import {createNavigationMotion} from './navigation-motion.js?v=base-ks';
 import {createScenePreparation} from './scene-preparation.js?v=scrub-1';
 import {createScenePresenter} from './scene-presenter.js?v=scrub-1';
-import {createUnifiedView} from './unified-view.js?v=scrub-1';
+import {createUnifiedView} from './unified-view.js?v=base-ks';
 import {buildBareGeometry} from './bare-geometry.js?v=assembly-1';
 import {buildUnifiedGeometry} from './unified-geometry.js?v=scrub-1';
-import {unifiedOverview, unifiedStations} from './unified-model.js?v=unified-2';
+import {unifiedOverview, unifiedStations} from './unified-model.js?v=base-ks';
 import {readUnifiedRoute, unifiedHash} from './unified-route.js?v=scrub-1';
-import {createTangentRulers} from './tangent-rulers.js?v=shell-2';
-import {modes,arithmeticModel,triples,sources} from './models.js?v=shell-2';
+import {createTangentRulers} from './tangent-rulers.js?v=base-ks';
+import {createHeightWindow} from './height-window.js';
+import {createIsogenyComparison} from './isogeny-comparison.js';
+import {modes,arithmeticModel,triples,sources} from './models.js?v=base-ks';
 const $=id=>document.getElementById(id);
 const stage=$('viewport'), workbench=stage.parentElement, buttons=$('sites'), markers=$('markers');
 let mode='absolute', model=modes.absolute, selected=-1, variant=0, auto=false, cameraState=null;
@@ -93,6 +95,7 @@ const unified = createUnifiedView({
  onReset: resetUnifiedCamera
 });
 let showingRulers = false;
+const comparisonPanels = ['rulers','hodge','norms'];
 let rememberedPrime = 5;
 let usingPrimeLabels = false;
 const compactLayout = window.matchMedia(compactTourQuery);
@@ -107,7 +110,11 @@ function primeHash(lens, tripleIndex, prime, includeSeven) {
 }
 function currentModelHash() {
  if(mode==='unified')return unifiedHash(bareForm ? {bare:true} : unified.settings());
- if(mode==='comparison' && showingRulers)return '#comparison/rulers';
+ if(mode==='comparison' && showingRulers){
+   if($('norm-comparison').querySelector('details').open)return '#comparison/norms';
+   if(tangentRulers.hodgeOpen())return '#comparison/hodge';
+   return '#comparison/rulers';
+ }
  if(mode==='principles')return primeHash(primeView.lens(),variant,rememberedPrime,$('include-seven').checked);
  if(mode==='base')return baseView.hash();
  return mode==='absolute'?'#observatory':'#'+mode;
@@ -317,14 +324,26 @@ function changeMode(v,tripleIndex=0,bare=false){
  loadModel();
  if(!tour?.active)presenter.warm(v==='unified' ? (bare?'unified':'bare') : null);
 }
-function showRoute(hash){const research=hash==='#research',wasResearch=$('observatory').hidden;$('observatory').hidden=research;$('research').hidden=!research;
+function showRoute(hash){
+ const [path,query]=hash.slice(1).split('?');
+ const [destination,perspective]=path.split('/');
+ const research=destination==='research', wasResearch=$('observatory').hidden;
+ $('observatory').hidden=research;
+ $('research').hidden=!research;
  for(const id of ['observatory','research']){const a=$('nav-'+id);if((id==='research')===research)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
  $('nav-observatory').href=research?currentModelHash():'#observatory';
  navigation.update();
- if(research){workbench.classList.remove('unified-handoff');setAuto(false);baseView.stop();presenter.suspend();return;}
+ if(research){
+   workbench.classList.remove('unified-handoff');
+   setAuto(false);baseView.stop();presenter.suspend();
+   if(perspective==='height'){
+     const experiment=$('height-window').querySelector('details');
+     experiment.open=true;
+     experiment.scrollIntoView({block:'start'});
+   }
+   return;
+ }
  if(wasResearch)redraw(false,true);
- const [path,query]=hash.slice(1).split('?');
- const [destination,perspective]=path.split('/');
  if(destination==='unified'){
    const settings=readUnifiedRoute(perspective,query);
    // Re-entering the same presentation (for example on leaving the tour)
@@ -353,9 +372,14 @@ function showRoute(hash){const research=hash==='#research',wasResearch=$('observ
    changeMode('principles',Math.max(0,index));
    return;
  }
- if(destination==='comparison' && perspective==='rulers'){
+ if(destination==='comparison' && comparisonPanels.includes(perspective)){
    if(mode!=='comparison' || variant!==0)changeMode('comparison');
-   setRulers(true);
+   setRulers(true,perspective);
+   if(perspective!=='rulers'){
+     const panel=perspective==='hodge' ? $('tangent-rulers').querySelector('.hodge-tilt') : $('norm-comparison');
+     panel?.scrollIntoView({block:'nearest'});
+   }
+   return;
  }else if(destination==='base'){
    if(mode!=='base')changeMode('base');
    baseView.selectScene(perspective||'analogy');
@@ -365,7 +389,7 @@ function showRoute(hash){const research=hash==='#research',wasResearch=$('observ
  }else if((destination===''||destination==='observatory')&&mode!=='absolute'){
    changeMode('absolute');
  }
- if(showingRulers && hash!=='#comparison/rulers')setRulers(false);
+ if(showingRulers)setRulers(false);
 }
 $('mode').onchange=e=>{
  const next=e.target.value;
@@ -377,7 +401,7 @@ $('mode').onchange=e=>{
 $('variant').onchange=e=>{
  variant=Number(e.target.value);loadModel(mode==='arithmetic'||mode==='comparison'||mode==='principles');
  if(mode==='principles')savePrimeHash();
- if(!tour?.active && mode==='comparison' && variant!==0 && location.hash==='#comparison/rulers') history.replaceState(null,'',currentModelHash());
+ if(!tour?.active && mode==='comparison' && variant!==0 && comparisonPanels.some(panel=>location.hash==='#comparison/'+panel)) history.replaceState(null,'',currentModelHash());
 };
 for(const field of document.querySelectorAll('input[name="prime-lens"]')){
  field.onchange=()=>{if(field.checked){primeView.choose(field.value);loadModel(false,true);savePrimeHash();}};
@@ -423,9 +447,17 @@ function frameGuide(pose) {
 }
 const demonstrations = createTourActions({selectSite,clearSelection,focusSite:i=>frameGuide({site:i}),setTurntable:setAuto});
 const tangentRulers = createTangentRulers($('tangent-rulers'));
-function setRulers(open) {
+const normHost = document.createElement('div');
+normHost.id='norm-comparison';
+$('tangent-rulers').append(normHost);
+const isogenyComparison=createIsogenyComparison(normHost);
+createHeightWindow($('height-window'));
+
+function setRulers(open,panel='rulers') {
  showingRulers=open;
  if(open)tangentRulers.show(); else tangentRulers.hide();
+ tangentRulers.setHodgeOpen(open && panel==='hodge');
+ isogenyComparison.setOpen(open && panel==='norms');
  $('show-rulers').setAttribute('aria-pressed',String(open));
 }
 $('show-rulers').onclick=()=>{

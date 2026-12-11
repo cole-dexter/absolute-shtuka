@@ -1,4 +1,6 @@
 export const sources = [
+  ['What is meant by a shtuka over Spec ℤ?', 'Peter Scholze · first-hand clarification · December 10, 2026', 'https://mathoverflow.net/a/519575'],
+  ['The Legendre connection', 'Kiran S. Kedlaya · IPAM lecture · slide 18', 'https://helper.ipam.ucla.edu/publications/scws1/scws1_6220.pdf#page=35'],
   ['abc and truncated boundary counts', 'Paul Vojta · A more general abc conjecture · §2', 'https://arxiv.org/abs/math/9806171'],
   ['Dirichlet L-functions and Euler products', 'NIST Digital Library of Mathematical Functions · §25.15', 'https://dlmf.nist.gov/25.15'],
   ['Monodromy of the Legendre family', 'Chao Li · notes from Stefan Patrikis’s course · Example 23', 'https://www.math.columbia.edu/~chaoli/docs/PureMotives.html'],

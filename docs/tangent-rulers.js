@@ -1,7 +1,8 @@
 // Each ruler uses the primitive tangent unit at its marked parameter point.
 // Coordinates on that line and windings of a cycle on the torus are independent.
-const source = {point: '3/128', unit: '25/256'};
-const target = {point: '27/32', unit: '9/64'};
+import {createHodgeTilt, legendreRulers} from './hodge-tilt.js';
+
+const [source, target] = legendreRulers;
 
 export function createTangentRulers(host) {
   host.classList.add('tangent-rulers');
@@ -29,8 +30,11 @@ export function createTangentRulers(host) {
       <summary>Check the arithmetic</summary>
       <p>Write x = a/c in lowest terms and put b = c − a. This ruler uses ab/[c · rad(abc)] as one unit of tangent change in x. The radical multiplies each distinct prime once, giving 2 × 3 × 5 = 30 at both ends. The derivative compares the two parameters on the branch through t = −5.</p>
       <p data-equation></p>
-    </details>`;
+    </details>
+    <details class="hodge-tilt"></details>`;
   const el = selector => host.querySelector(selector);
+  const hodgeTilt = el('.hodge-tilt');
+  createHodgeTilt(hodgeTilt);
   const particle = el('.tr-particle');
   const reading = el('.tr-reading');
   let reverse = false, animation = null;
@@ -87,7 +91,9 @@ export function createTangentRulers(host) {
 
   el('[data-map]').onclick = () => run();
   el('[data-reverse]').onclick = () => { show(!reverse); run(); };
-  function hide() { cancel(); host.hidden = true; }
+  function setHodgeOpen(open) { hodgeTilt.open = open; }
+  function hodgeOpen() { return hodgeTilt.open; }
+  function hide() { cancel(); setHodgeOpen(false); host.hidden = true; }
   hide();
-  return {show, run, hide, cancel};
+  return {show, run, hide, cancel, setHodgeOpen, hodgeOpen};
 }
