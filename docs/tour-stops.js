@@ -111,5 +111,12 @@ export const tourStops = [
     text: 'Suppose the hidden twist belongs to the 16 candidates in this experiment. Each simulated prime observation eliminates candidates with the wrong trace. This gives a small reconstruction we can check completely.',
     cue: 'Apply the four prime probes',
     result: 'The observations at 7, 13, 17 and 31 leave one twist in this list. For the proposed absolute shtuka, the corresponding comparison and the observations that would identify it are still open.'
+  },
+  {
+    id: 'unified-model', chapter: 'The connected model', route: '#unified', action: 'unified',
+    title: 'See the whole model at once',
+    text: 'Start at the weave and follow a thread out to a marked place, a torus, or a swinging pendulum. Solid paths show relationships you can calculate in these examples. Dashed strands ask whether one comparison could explain them together.',
+    cue: 'Trace the links and turn the torus',
+    result: 'The torus has two winding directions. Turning its four-dimensional embedding changes the shape you see in 3D. Its parameter and point counts stay fixed. The dashed strands show where a common comparison is still missing.'
   }
 ];

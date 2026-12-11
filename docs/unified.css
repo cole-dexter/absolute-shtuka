@@ -1,0 +1,92 @@
+.head-intro {
+  max-width: 410px;
+  margin-bottom: 4px;
+  color: var(--muted);
+}
+#unified-link {
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--teal);
+  font-size: 15px;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+#unified-panel {
+  flex: none;
+  background: var(--paper);
+  color: var(--ink);
+}
+.unified-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 16px;
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 9px 14px;
+  border-top: 1px solid #37524e;
+  background: #182e30;
+  color: #edf3ea;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.unified-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.unified-legend li::before { content: ''; width: 19px; border-top: 2px solid; }
+.unified-legend .unified-solid::before { border-color: #ffd475; }
+.unified-legend .unified-dashed::before { border-top: 2px dashed #eaa274; }
+.unified-legend .unified-physical::before { border-color: #57d8d0; }
+#unified-inspector { display: grid; gap: 12px; min-width: 0; color: var(--ink); }
+.workbench:has(#unified-panel:not([hidden])) #intro { display: none; }
+#unified-side #unified-inspector { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; }
+#unified-panel #unified-inspector { padding: 12px 16px; }
+.unified-picker label { display: block; margin-bottom: 4px; font: 21px/1.18 var(--serif); }
+.unified-picker select { min-width: 0; }
+#unified-status { display: block; color: #28594a; font-weight: 650; font-size: 14px; }
+#unified-text { margin: 3px 0; font-size: 15px; color: #34483e; line-height: 1.43; }
+#unified-links { display: flex; align-items: center; flex-wrap: wrap; column-gap: 13px; }
+#unified-links a { display: inline-block; padding: 3px 0; font-size: 14px; color: var(--teal); text-underline-offset: 3px; }
+.unified-reading { border-top: 1px solid var(--line); padding-top: 9px; }
+.unified-angle-label {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 15px; font-weight: 580;
+}
+#unified-angle-value { color: var(--teal); font-variant-numeric: tabular-nums; }
+#unified-angle { display: block; margin: 0; height: 29px; }
+#unified-angle-hint { font-size: 13px; line-height: 1.35; color: var(--muted); margin: 0 0 7px; }
+.unified-options { display: flex; justify-content: space-between; align-items: center; gap: 4px 8px; flex-wrap: wrap; }
+.unified-options label { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; }
+#unified-reset { background: transparent; color: var(--teal); border: 0; padding: 5px 0; text-decoration: underline; text-underline-offset: 3px; font-size: 13px; }
+#viewport:has(#unified-panel:not([hidden])) .sitepin {
+  min-width: 24px;
+  height: 24px;
+  padding-inline: 4px;
+  font-size: 12px;
+}
+
+@media (max-width: 1000px) { .head-intro { font-size: 14px; } }
+@media (max-width: 720px) {
+  .head-intro { margin-top: 6px; max-width: none; }
+  #observatory:has(#unified-panel:not([hidden])) .headrow { margin-block: 13px 10px; }
+  #observatory:has(#unified-panel:not([hidden])) .headrow .kicker { display: none; }
+  #viewport:has(#unified-panel:not([hidden])):not(.expanded) { height: auto; }
+  #viewport:has(#unified-panel:not([hidden])):not(.expanded) .stage-scene { flex: none; height: clamp(298px, 48svh, 396px); }
+  #viewport:has(#unified-panel:not([hidden])) .stagehead { top: 2px; height: 36px; }
+  #viewport:has(#unified-panel:not([hidden])) .scenefoot { bottom: 4px; height: 36px; }
+  /* Stand both toolbars outside the camera. Pins and canvas must share the same inset. */
+  #viewport:has(#unified-panel:not([hidden])) #scene { top: 40px; height: calc(100% - 84px); }
+  #viewport:has(#unified-panel:not([hidden])) #markers { top: 40px; bottom: 44px; }
+  .unified-legend { padding: 7px 11px; gap: 4px 11px; }
+  #unified-panel #unified-inspector { padding: 10px 12px; gap: 8px; }
+  .unified-picker { display: grid; align-items: center; grid-template-columns: auto minmax(0,1fr); gap: 9px; }
+  .unified-picker label { font-size: 18px; margin: 0; }
+  .unified-picker select, .unified-options label, #unified-reset { min-height: 42px; }
+  #unified-angle { height: 36px; }
+}
+#viewport.expanded #unified-panel { max-height: 49dvh; overflow-y: auto; overscroll-behavior: contain; }
+#viewport:has(#tour-panel:not([hidden])) #unified-panel #unified-inspector { display: none; }
+@media (max-height: 500px) and (min-aspect-ratio: 4/3) {
+  #viewport.expanded:has(#unified-panel:not([hidden])):has(#tour-panel[hidden]) { flex-direction: row; }
+  #viewport.expanded:has(#unified-panel:not([hidden])) .stage-scene { min-width: 0; }
+  #viewport.expanded #unified-panel { width: min(44%, 440px); max-height: 100%; }
+  #viewport.expanded:has(#tour-panel:not([hidden])) #unified-panel { grid-area: rulers; width: auto; }
+}

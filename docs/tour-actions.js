@@ -47,6 +47,7 @@ export function createTourActions({selectSite, clearSelection, focusSite}) {
   }
 
   function setup(action) {
+    if (action === 'unified') byId('unified-reset').click();
     if (['weave', 'shell'].includes(action)) {
       check(byId('prime-overlay-toggle'), false);
     }
@@ -106,6 +107,23 @@ export function createTourActions({selectSite, clearSelection, focusSite}) {
   async function demonstrate(action, signal, reducedMotion, report) {
     const pause = ms => wait(reducedMotion ? 0 : ms, signal);
     switch (action) {
+      case 'unified': {
+        const links = byId('unified-conjecture');
+        check(links, false);
+        report('The proposed links are hidden. Follow the solid path from the arithmetic example to its torus at λ = 3/128.');
+        await pause(2100);
+        if (signal.aborted) return;
+        report('Watch the torus while the rest of the scene stays still. The control turns its embedding in four dimensions before projecting it into three.');
+        for (const angle of reducedMotion ? [60] : [10, 20, 30, 40, 50, 60]) {
+          setValue('unified-angle', angle, 'input');
+          await pause(240);
+          if (signal.aborted) return;
+        }
+        await pause(900);
+        if (signal.aborted) return;
+        check(links, true);
+        return 'The 4D view has turned '+byId('unified-angle').value+'°. The torus still has λ = 3/128. The dashed strands return, showing where a common comparison would have to explain the connections.';
+      }
       case 'weave': {
         for (const value of reducedMotion ? [20] : [90, 80, 70, 60, 50, 40, 30, 20]) {
           await pause(105);

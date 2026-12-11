@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readUnifiedRoute, unifiedHash} from '../docs/unified-route.js';
+import {unifiedStations} from '../docs/unified-model.js';
+
+test('a shared link restores its station, projection and evidence settings', () => {
+  for (const station of ['whole', ...unifiedStations.map(({id}) => id)]) {
+    for (const angle of [0, 33, 90]) {
+      for (const showConjecture of [true, false]) {
+        const settings = {selected:station, angle, showConjecture};
+        const [path, query] = unifiedHash(settings).slice(1).split('?');
+        const [mode, selected] = path.split('/');
+        assert.equal(mode, 'unified');
+        assert.deepEqual(readUnifiedRoute(selected, query), settings);
+      }
+    }
+  }
+});
+
+test('incomplete or malformed links open a usable projection', () => {
+  const defaults = {selected:'whole', angle:0, showConjecture:true};
+  assert.equal(unifiedHash(defaults), '#unified');
+  assert.deepEqual(readUnifiedRoute('unknown', 'angle=nope'), defaults);
+  assert.equal(readUnifiedRoute('fiber', 'angle=-1').angle, 0);
+  assert.equal(readUnifiedRoute('fiber', 'angle=200').angle, 90);
+  assert.equal(readUnifiedRoute('fiber', 'angle=3.6').angle, 4);
+});

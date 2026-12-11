@@ -1,10 +1,14 @@
 import {buildGeometry} from './geometry.js';
-import {createBaseView} from './base-view.js?v=shell-2';
+import {createBaseView} from './base-view.js?v=unified-1';
 import {createPrimeView, withPrimeLabels} from './prime-view.js?v=shell-2';
 import {createComparison} from './comparison.js?v=shell-2';
 import {createRenderer} from './renderer.js?v=guide-1';
-import {createTour} from './tour.js?v=shell-2';
-import {createTourActions} from './tour-actions.js?v=shell-2';
+import {createTour} from './tour.js?v=unified-1';
+import {createTourActions} from './tour-actions.js?v=unified-1';
+import {createUnifiedView} from './unified-view.js';
+import {buildUnifiedGeometry} from './unified-geometry.js';
+import {unifiedOverview, unifiedStations} from './unified-model.js';
+import {readUnifiedRoute, unifiedHash} from './unified-route.js';
 import {createTangentRulers} from './tangent-rulers.js?v=shell-2';
 import {modes,arithmeticModel,triples,sources} from './models.js?v=shell-2';
 const $=id=>document.getElementById(id);
@@ -15,6 +19,23 @@ const comparison = createComparison(()=>redraw(false));
 const baseView = createBaseView({repaint:()=>redraw(false),sceneChanged:()=>loadModel(true)});
 const primeView = createPrimeView(i=>selectSite(i));
 let tour;
+const unifiedModel = {
+ status:'Conceptual synthesis', text:unifiedOverview.text,
+ formula:'3 + 125 = 128   ·   λ = 3/128',
+ foot:'The spatial layout is illustrative. The fourth-coordinate rotation belongs to the elliptic-curve display. The proposed absolute object has no established dimension in this model.',
+ labels:unifiedStations.map(s=>s.pin), names:unifiedStations.map(s=>s.name), details:unifiedStations.map(s=>s.text)
+};
+const unified = createUnifiedView({
+ onSelect: id => {
+   if (id === 'whole') resetUnifiedCamera();
+   else selectSite(unifiedStations.findIndex(s=>s.id===id));
+ },
+ onChange: () => {
+   redraw(false,true);
+   saveUnifiedHash();
+ },
+ onReset: resetUnifiedCamera
+});
 let showingRulers = false;
 let rememberedPrime = 5;
 let usingPrimeLabels = false;
@@ -28,6 +49,7 @@ function primeHash(lens, tripleIndex, prime, includeSeven) {
  return '#principles/'+lens+(suffix?'?'+suffix:'');
 }
 function currentModelHash() {
+ if(mode==='unified')return unifiedHash(unified.settings());
  if(mode==='comparison' && showingRulers)return '#comparison/rulers';
  if(mode==='principles')return primeHash(primeView.lens(),variant,rememberedPrime,$('include-seven').checked);
  if(mode==='base')return baseView.hash();
@@ -35,6 +57,18 @@ function currentModelHash() {
 }
 function savePrimeHash() {
  if (!tour?.active) history.replaceState(null,'',currentModelHash());
+}
+function saveUnifiedHash() {
+ if(mode==='unified' && !tour?.active)history.replaceState(null,'',currentModelHash());
+}
+function resetUnifiedCamera() {
+ cancelAnimationFrame(cameraFrame);
+ renderer.cancelGuide();
+ clearSelection();
+ redraw(true);
+ setAuto(false);
+ $('view').value='perspective';
+ saveUnifiedHash();
 }
 function el(tag,cls,body){const n=document.createElement(tag);if(cls)n.className=cls;if(body)n.textContent=body;return n}
 function placePins(){
@@ -44,6 +78,11 @@ function placePins(){
 function redraw(resetCamera=false,keepCamera=false){
  cancelAnimationFrame(frame);
  frame=requestAnimationFrame(()=>{
+ if(mode==='unified'){
+   renderer.setGeometry(buildUnifiedGeometry(unified.settings()),{keepCamera});
+   if(resetCamera===true)renderer.reset();
+   return;
+ }
  if(mode==='comparison' || mode==='base' || mode==='principles'){
    const views = {comparison,base:baseView,principles:primeView};
    renderer.setGeometry(views[mode].geometry(),{keepCamera});
@@ -60,7 +99,14 @@ function drawnOrders(){
 function selectSite(i,focus=true){
  if(i<0||i>=model.labels.length)return;
  if(mode==='base' && baseView.hash()==='#base') baseView.inspectShellSite(i);
- selected=i;if(focus){renderer.focus(i);setAuto(false);}
+ selected=i;
+ if(mode==='unified'){
+   unified.setStation(unifiedStations[i].id);
+   redraw(false,true);
+   if(focus)frameGuide({site:i});
+   saveUnifiedHash();
+ }else if(focus)renderer.focus(i);
+ if(focus)setAuto(false);
  if(mode==='principles'){
    rememberedPrime=Number(model.labels[i]);primeView.highlight(i);
    if(focus)savePrimeHash();
@@ -75,6 +121,7 @@ function selectSite(i,focus=true){
 }
 function clearSelection(){
  selected=-1;$('detail').hidden=true;
+ if(mode==='unified')unified.setStation('whole');
  if(mode==='principles')primeView.highlight(-1);
  $('principles-link').textContent='Follow a marked prime into abc, Vojta, and GRH';
  $('principles-link').href=mode==='arithmetic'?primeHash('abc',variant,null,false):'#principles';
@@ -83,8 +130,11 @@ function clearSelection(){
 }
 function setAuto(v){auto=v;renderer.setAuto(v);$('rotate').setAttribute('aria-pressed',v)}
 function loadModel(resetCamera=true,keepCamera=false){
- const inBase=mode==='base', inPrime=mode==='principles';
- model=inBase ? baseView.model() : inPrime ? primeView.prepare(variant) : mode==='arithmetic' ? arithmeticModel(variant) : modes[mode];
+ const inBase=mode==='base', inPrime=mode==='principles', inUnified=mode==='unified';
+ model=inUnified ? unifiedModel : inBase ? baseView.model() : inPrime ? primeView.prepare(variant) : mode==='arithmetic' ? arithmeticModel(variant) : modes[mode];
+ unified.show(inUnified);
+ $('unified-link').hidden=inUnified;
+ $('intro').hidden=inUnified;
  const inShell=inBase && baseView.hash()==='#base';
  $('shell-key').hidden=!inShell;
  const allowOverlay=mode==='absolute'||inShell;
@@ -92,6 +142,7 @@ function loadModel(resetCamera=true,keepCamera=false){
  usingPrimeLabels=allowOverlay&&$('prime-overlay-toggle').checked;
  if(usingPrimeLabels)model=withPrimeLabels(model);
  const headings = {
+   unified:['The unified model','Follow one example from a marked place through a torus, a finite-prime count and a physical swing.'],
    absolute:['The absolute shtuka',defaultSummary],
    base:inShell?['The shell analogy','The weave shows the whole object. Follow a copper thread to inspect one place.']:['Base, fibers & legs','Compare a family of elliptic curves, a classical shtuka and a pendulum you can measure.'],
    principles:['Primes & global questions','Keep one prime in view as you change the question.'],
@@ -101,21 +152,22 @@ function loadModel(resetCamera=true,keepCamera=false){
  };
  [$('viewer-title').textContent,$('viewer-summary').textContent]=headings[mode];
  for(const id of ['prime-lenses','prime-extra','prime-results'])$(id).hidden=!inPrime;
- $('principles-link').hidden=inPrime;
+ $('principles-link').hidden=inPrime||inUnified;
  $('base-scenes').hidden=!inBase;
  if(inBase)baseView.updateReadings();
  else {$('base-controls').hidden=true;baseView.stop();}
  $('sites-title').textContent=inPrime?'Inspect a prime':inBase?'Inspect the scene':'Marked sites';
  $('base-link').hidden=inBase;
- markers.hidden=!inBase && !inPrime && !$('labels').checked;
+ markers.hidden=!inBase && !inPrime && !inUnified && !$('labels').checked;
  $('defect-picker').hidden=mode!=='arithmetic';
  const inComparison=mode==='comparison';
  const canCompareRulers = inComparison && variant===0;
  $('show-rulers').hidden=!canCompareRulers;
  if (!canCompareRulers && showingRulers) setRulers(false);
  for(const id of ['transport','period-legend','fiber-experiment','period-value'])$(id).hidden=!inComparison;
- $('appearance').hidden=inComparison||inBase||inPrime;
- for(const id of ['site-section','comparison-link'])$(id).hidden=inComparison;
+ $('appearance').hidden=inComparison||inBase||inPrime||inUnified;
+ $('site-section').hidden=inComparison||inUnified;
+ $('comparison-link').hidden=inComparison;
  if(inComparison)comparison.setTriple(variant);
  $('intro').textContent=model.text;$('foot').textContent=model.foot;$('stagelabel').textContent=model.status;
  if(mode==='arithmetic'&&$('defect').value==='j'){
@@ -125,7 +177,9 @@ function loadModel(resetCamera=true,keepCamera=false){
  if(mode==='classical'&&variant)$('intro').textContent='Multiplying the comparison by 2 changes the shtuka over 𝔽₅. Its zeros, pole, and their orders stay the same, so both objects have the same silhouette.';
  clearSelection();buttons.replaceChildren();markers.replaceChildren();
  model.labels.forEach((s,i)=>{
+ if(!inUnified){
  const b=el('button','site-row');b.type='button';b.setAttribute('aria-pressed','false');b.append(el('span','sigil',s),el('span','',model.names[i]),el('span','order',inPrime?model.tags[i]:inBase||mode==='absolute'?'inspect':(mode==='classical'&&model.orders[i]>0?'+':'')+drawnOrders()[i]));b.onclick=()=>selectSite(i);buttons.append(b);
+ }
  const p=el('button','sitepin',s);p.setAttribute('aria-label',inPrime||usingPrimeLabels?'Inspect prime '+s:'Inspect '+model.names[i]);p.hidden=true;p.onclick=()=>selectSite(i);markers.append(p);
  });
  if(inPrime){
@@ -143,8 +197,11 @@ function loadModel(resetCamera=true,keepCamera=false){
  redraw(resetCamera,keepCamera);
 }
 function changeMode(v,tripleIndex=0){
- if(v!=='base'&&v!=='principles'&&!Object.hasOwn(modes,v))return;mode=v;variant=tripleIndex;$('mode').value=mode;
- $('variants').hidden=mode==='absolute'||mode==='base';$('variant-title').textContent=mode==='classical'?'Comparison map':'Coprime triple';
+ if(v!=='base'&&v!=='principles'&&v!=='unified'&&!Object.hasOwn(modes,v))return;
+ cancelAnimationFrame(cameraFrame);
+ renderer.cancelGuide();
+ mode=v;variant=tripleIndex;$('mode').value=mode;
+ $('variants').hidden=mode==='absolute'||mode==='base'||mode==='unified';$('variant-title').textContent=mode==='classical'?'Comparison map':'Coprime triple';
  $('variant').replaceChildren();
  const choices=mode==='classical'?['f = t(t − 1)','f = 2t(t − 1)']:triples.map(([a,b,c])=>a+' + '+b+' = '+c);
  choices.forEach((name,i)=>$('variant').add(new Option(name,i)));
@@ -157,6 +214,15 @@ function showRoute(hash){const research=hash==='#research';$('observatory').hidd
  if(research){setAuto(false);baseView.stop();}
  const [path,query]=hash.slice(1).split('?');
  const [destination,perspective]=path.split('/');
+ if(destination==='unified'){
+   const settings=readUnifiedRoute(perspective,query);
+   changeMode('unified');
+   unified.setSettings(settings);
+   if(settings.selected!=='whole'){
+     selectSite(unifiedStations.findIndex(s=>s.id===settings.selected));
+   }
+   return;
+ }
  if(destination==='principles'){
    const params=new URLSearchParams(query);
    const index=triples.findIndex(t=>t.join('-')===params.get('x'));
@@ -173,6 +239,7 @@ function showRoute(hash){const research=hash==='#research';$('observatory').hidd
  }else if(destination==='base'){
    if(mode!=='base')changeMode('base');
    baseView.selectScene(perspective||'analogy');
+   baseView.selectLambda(new URLSearchParams(query).get('lambda')||'1/2');
  }else if(['comparison','classical','arithmetic'].includes(destination)&&mode!==destination){
    changeMode(destination);
  }else if((destination===''||destination==='observatory')&&mode!=='absolute'){
@@ -212,8 +279,8 @@ $('defect').onchange=()=>{
  if(previousSite>=0)selectSite(previousSite);
 };
 $('trace').onchange=redraw;$('labels').onchange=e=>markers.hidden=!e.target.checked;
-$('reset').onclick=()=>{clearSelection();setAuto(false);$('view').value='perspective';renderer.reset()};
-$('view').onchange=e=>{clearSelection();setAuto(false);renderer.setView(e.target.value)};
+$('reset').onclick=()=>{if(mode==='unified'){resetUnifiedCamera();return;}clearSelection();setAuto(false);$('view').value='perspective';renderer.reset()};
+$('view').onchange=e=>{clearSelection();setAuto(false);if(mode==='unified'){redraw(false,true);saveUnifiedHash();}renderer.setView(e.target.value)};
 $('in').onclick=()=>renderer.zoomBy(1.2);$('out').onclick=()=>renderer.zoomBy(1/1.2);
 $('rotate').onclick=()=>setAuto(!auto);
 $('scene').addEventListener('pointerdown',()=>{if(auto)setAuto(false)});
@@ -230,7 +297,7 @@ const tourViews = {
  multiplier:{yaw:.3,pitch:.2}, contacts:{yaw:-.18,pitch:.22},
  radical:{yaw:.12,pitch:.13}, truncate:{yaw:.12,pitch:.13}, euler:{yaw:.12,pitch:.13},
  loop:{yaw:-.32,pitch:.28}, quotient:{yaw:.32,pitch:.24}, rulers:{yaw:.16,pitch:.18},
- frobenius:{yaw:.08,pitch:.30}, descent:{yaw:.22,pitch:.18}
+ frobenius:{yaw:.08,pitch:.30}, descent:{yaw:.22,pitch:.18}, unified:{yaw:.16,pitch:.16}
 };
 let cameraFrame = 0;
 function frameGuide(pose) {

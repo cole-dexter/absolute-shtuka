@@ -4,6 +4,19 @@ Picture a single rule that works across a curve. At a few marked points it can b
 
 “Absolute shtuka” here refers to the candidate in Levent Alpöge’s December 2026 announcement. The shell is this project's interpretation. The classical example, the arithmetic of a rational point, and the elliptic-curve experiments each have their own definitions. You can check their calculations independently. [Guided tour](https://cole-dexter.github.io/absolute-shtuka/#tour) · [Public sources](#what-is-public)
 
+## Which connections in the unified model can be calculated?
+
+The [unified scene](https://cole-dexter.github.io/absolute-shtuka/#unified) is a conjectural portrait of the whole assembled around one explicit example. A dashed strand takes you from the proposed comparison to an analogy. Each solid mathematical connection identifies a shared input or a specific operation. The turquoise branch follows the pendulum's energy equation.
+
+| Connection | What supplies it |
+| --- | --- |
+| Arithmetic contacts to the complex torus | The rational point from $3+125=128$ supplies the parameter $\lambda=3/128$ in $E_\lambda:y^2=z(z-1)(z-\lambda)$. The contact depths at $2,3,5$ are $7,1,3$. |
+| Source torus to the quotient | A chosen cyclic subgroup of order three specifies an isogeny. On the displayed branch the target parameter is $27/32$. A separate calculation compares tangent units on the parameter line. |
+| Source curve to the count at seven | Choose 7 as an additional prime of good reduction. The original curve has 12 points over $\mathbf F_7$. Its twist by $-1$ has 4. The traces $-4,+4$ differ by the quadratic character value $\chi_{-4}(7)=-1$. The Dirichlet example uses that same character to form its own Euler factors. |
+| Ideal pendulum to the real curve | Choose $\theta_0=2\arcsin\sqrt{3/128}$. The angle and angular velocity map to the bounded oval of $E_{3/128}(\mathbf R)$ by the energy relation below. |
+
+The complex torus has two independent real parameters. The display puts the two periodic directions on a product of circles in the unit 3-sphere in $\mathbf R^4$. The ratio of the second circle’s radius to the first is $\operatorname{Im}(\tau)\approx 2.07353$, giving the marked rectangular torus with period ratio $\tau\approx 2.07353i$. Rotating in four coordinates and projecting stereographically changes its 3D appearance. Curve parameters, local counts and the marked cycle classes stay fixed. The embedding dimension belongs to this construction. The announcement supplies no spatial embedding for the proposed absolute object.
+
 ## Three meanings of the fabric
 
 | View | What has a mathematical meaning | What the artist chooses |

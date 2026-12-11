@@ -2,11 +2,19 @@
 
 What can a few marked places tell you about a whole mathematical object? Shtuka Observatory is an interactive 3D guide to that question. Start with a woven sculpture, follow one thread to a marked place, then switch to examples where you can calculate exactly what happens there.
 
-**[Take the animated tour](https://cole-dexter.github.io/absolute-shtuka/#tour)** · [Explore the viewer yourself](https://cole-dexter.github.io/absolute-shtuka/#observatory)
+**[Explore the unified model](https://cole-dexter.github.io/absolute-shtuka/#unified)** · [Take the animated tour](https://cole-dexter.github.io/absolute-shtuka/#tour) · [Inspect the woven model](https://cole-dexter.github.io/absolute-shtuka/#observatory)
 
-[![Reading the shell. The inner weave represents the whole object, the blue grid gives each place an address, and a copper thread leads to one marked contact.](docs/media/shell-guide.jpg)](https://cole-dexter.github.io/absolute-shtuka/#base)
+## See how the models connect
+
+[![A cutaway woven shell connected to models of prime contacts, a complex torus and a pendulum. Dashed strands represent proposed links. Solid strands trace worked examples.](docs/media/unified-model.jpg)](https://cole-dexter.github.io/absolute-shtuka/#unified)
+
+The unified scene gathers eight parts into one cutaway. Start at the prime contacts and follow the solid path to the torus. The fraction **3/128** from the triple **3 + 125 = 128** selects an elliptic curve. Follow the turquoise branch to the pendulum. A release angle of about **17.6°** selects that same curve, and the swing traces one of its real ovals. The dashed threads show the proposed links back to the woven center. Select a part to open its calculation. [Explore the connections](https://cole-dexter.github.io/absolute-shtuka/#unified)
+
+The **4D rotation** control lets you see a higher-dimensional construction at work. The torus is intrinsically a surface. We place it in four real coordinates, turn it there, then project the result into three dimensions. Its outline can change while its period ratio and arithmetic stay fixed. Dragging the camera lets you orbit the resulting 3D scene.
 
 ## How to read the shell
+
+[![Reading the shell. The inner weave represents the whole object, the blue grid gives each place an address, and a copper thread leads to one marked contact.](docs/media/shell-guide.jpg)](https://cole-dexter.github.io/absolute-shtuka/#base)
 
 In arithmetic geometry, a *local* question asks what happens near one point or at one prime. A *global* question asks how those observations fit together. The shell gives you a way to move between the two viewpoints. Choose **Inner weave**, then **One contact**, to follow the same object from the whole to one marked place. [Open the cutaway shell](https://cole-dexter.github.io/absolute-shtuka/#base)
 
@@ -44,7 +52,7 @@ Add 7 in the last scene. It divides none of the three integers, yet it supplies 
 
 ## Tour and controls
 
-The 16-stop tour animates the live models. **Chapters** jumps to any experiment. **Pause** lets you work through a stop at your own pace, and **Exit tour** or **Escape** leaves the current scene in your hands. Choose **Explore manually** on arrival to skip the tour. Visitors with reduced motion enabled start paused.
+The 17-stop tour animates the live models and finishes with the unified scene. **Chapters** jumps to any experiment. **Pause** lets you work through a stop at your own pace, and **Exit tour** or **Escape** leaves the current scene in your hands. Choose **Explore manually** on arrival to skip the tour. Visitors with reduced motion enabled start paused.
 
 Drag to orbit and pinch or scroll to zoom. Tap a mark or choose it from the list to inspect it. With the canvas focused, use the arrow keys to orbit and **+** or **−** to zoom. **Save image** exports the scene as a PNG.
 

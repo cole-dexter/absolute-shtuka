@@ -61,7 +61,7 @@ const scenes = {
 const $ = id => document.getElementById(id);
 const gravity = 9.81;
 const deg = Math.PI/180;
-const lambdaLabels = new Map([[1/8,'1/8'],[1/2,'1/2'],[7/8,'7/8']]);
+const lambdaLabels = new Map([[3/128,'3/128'],[1/8,'1/8'],[1/2,'1/2'],[7/8,'7/8']]);
 function format(value, places) {
   return (Math.abs(value) < 0.5 * 10**(-places) ? 0 : value).toFixed(places);
 }
@@ -175,11 +175,25 @@ export function createBaseView({repaint, sceneChanged}) {
     for (const input of inputs) input.checked = input.value === scene;
     sceneChanged();
   }
+  function hash() {
+    if (scene === 'analogy') return '#base';
+    const hasParameter = scene === 'family' || scene === 'pendulum';
+    return '#base/'+scene+(hasParameter && lambda!==0.5 ? '?lambda='+lambdaLabels.get(lambda) : '');
+  }
+  function selectLambda(label) {
+    if (scene !== 'family' && scene !== 'pendulum') return;
+    const parameter = [...lambdaLabels].find(([, fraction]) => fraction === label);
+    const value = parameter?.[0] ?? 0.5;
+    if (lambda === value) return;
+    $('base-lambda').value = String(value);
+    lambda = value;
+    sceneChanged();
+  }
   for (const input of inputs) {
     input.addEventListener('change',()=>{
       if (!input.checked) return;
       selectScene(input.value);
-      history.replaceState(null,'',scene === 'analogy' ? '#base' : '#base/'+scene);
+      history.replaceState(null,'',hash());
     });
   }
   $('base-chart').onchange = event => {
@@ -190,6 +204,7 @@ export function createBaseView({repaint, sceneChanged}) {
     lambda = Number(event.target.value);
     updateReadings();
     repaint();
+    if(location.hash.startsWith('#base/'))history.replaceState(null,'',hash());
   };
   $('swing-phase').oninput = event => {
     stop();
@@ -205,7 +220,7 @@ export function createBaseView({repaint, sceneChanged}) {
   };
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
   return {
-    stop, updateReadings, selectScene,
+    stop, updateReadings, selectScene, selectLambda, hash,
     inspectShellSite(index) {
       if(scene!=='analogy' || (shellPart==='contact' && shellContact===index))return;
       shellPart='contact';
@@ -213,7 +228,6 @@ export function createBaseView({repaint, sceneChanged}) {
       updateShellKey();
       repaint();
     },
-    hash: () => scene === 'analogy' ? '#base' : '#base/'+scene,
     model() {
       if (scene !== 'family' || chart !== 'plane') return scenes[scene];
       return {...scenes.family,

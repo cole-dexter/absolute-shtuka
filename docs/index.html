@@ -17,12 +17,13 @@
 <link rel="stylesheet" href="./style.css?v=primes-1">
 <link rel="stylesheet" href="./tour.css?v=guide-1">
 <link rel="stylesheet" href="./shell-key.css">
+<link rel="stylesheet" href="./unified.css?v=2">
 <link rel="stylesheet" href="./tangent-rulers.css?v=guide-1"></head>
 <body>
 <header class="mast"><a href="#observatory" class="wordmark" aria-label="Shtuka Observatory home"><span class="brandmark" aria-hidden="true">∮</span><span>Shtuka Observatory</span></a>
 <nav aria-label="Main navigation"><a href="#observatory" id="nav-observatory">Observatory</a><a href="#research" id="nav-research">Research notes</a></nav></header>
 <main id="observatory">
-<div class="headrow"><div><div class="kicker">ARITHMETIC GEOMETRY</div><h1 id="viewer-title">The absolute shtuka</h1></div><p id="viewer-summary">What can a few marked places tell you about a whole mathematical object? Start with a visual analogy, then try examples you can calculate.</p></div>
+<div class="headrow"><div><div class="kicker">ARITHMETIC GEOMETRY</div><h1 id="viewer-title">The absolute shtuka</h1></div><div class="head-intro"><p id="viewer-summary">What can a few marked places tell you about a whole mathematical object? Start with a visual analogy, then try examples you can calculate.</p><a id="unified-link" href="#unified">Explore the unified model</a></div></div>
 <section id="tour-welcome" class="tour-welcome" aria-labelledby="tour-welcome-title" hidden>
   <div class="tour-invitation">
     <h2 id="tour-welcome-title">A tour of the models</h2>
@@ -59,6 +60,33 @@
 <div class="scenefoot"><span class="gesture">Drag to orbit <i>·</i> Pinch or scroll to zoom</span><div class="stagebuttons"><button id="rotate" class="stagebtn" aria-pressed="false" title="Turntable">↻ <span>Rotate</span></button><button class="stagebtn" id="out" aria-label="Zoom out">−</button><button class="stagebtn" id="in" aria-label="Zoom in">+</button><button class="stagebtn" id="reset" aria-label="Reset camera" title="Reset camera">⌂</button></div></div>
 <p id="engine-error" hidden></p>
 </div>
+<section id="unified-panel" aria-label="Connections in the unified model" hidden>
+  <ul class="unified-legend" aria-label="Connection styles">
+    <li class="unified-solid">Shared input or calculation</li>
+    <li class="unified-dashed">Proposed connection</li>
+    <li class="unified-physical">Physical model</li>
+  </ul>
+  <div id="unified-inspector">
+    <div class="unified-picker">
+      <label for="unified-station">Inspect the model</label>
+      <div class="select"><select id="unified-station"></select></div>
+    </div>
+    <div class="unified-dials">
+      <label class="unified-angle-label" for="unified-angle">4D fiber rotation <output id="unified-angle-value" for="unified-angle" aria-live="off">0°</output></label>
+      <input type="range" id="unified-angle" min="0" max="90" step="1" value="0" aria-describedby="unified-angle-hint">
+      <p id="unified-angle-hint">Turn the torus in four dimensions before projecting it into the scene.</p>
+      <div class="unified-options">
+        <label><input type="checkbox" id="unified-conjecture" checked>Show proposed connections</label>
+        <button type="button" id="unified-reset">Reset model</button>
+      </div>
+    </div>
+    <div class="unified-reading" aria-live="polite" aria-atomic="true">
+      <strong id="unified-status"></strong>
+      <p id="unified-text"></p>
+      <div id="unified-links"></div>
+    </div>
+  </div>
+</section>
 <section id="tangent-rulers" aria-label="Tangent rulers at prime 3" hidden></section>
 <section id="shell-key" class="section" hidden>
   <h2>How to read the shell</h2>
@@ -96,14 +124,15 @@
   </div>
 </section>
 </section>
-<aside><label class="kicker" for="mode">MODEL</label><div class="select"><select id="mode"><option value="absolute">Absolute candidate</option><option value="principles">Primes &amp; global questions</option><option value="base">Base, fibers &amp; legs</option><option value="comparison">Legendre comparison</option><option value="classical">Classical shtuka</option><option value="arithmetic">Arithmetic contacts</option></select></div>
+<aside><label class="kicker" for="mode">MODEL</label><div class="select"><select id="mode"><option value="absolute">Absolute candidate</option><option value="unified">Unified model</option><option value="principles">Primes &amp; global questions</option><option value="base">Base, fibers &amp; legs</option><option value="comparison">Legendre comparison</option><option value="classical">Classical shtuka</option><option value="arithmetic">Arithmetic contacts</option></select></div>
 <p id="intro"></p>
+<div id="unified-side" hidden></div>
 <div class="variant" id="variants" hidden><label for="variant" id="variant-title"></label><div class="select small"><select id="variant"></select></div></div>
 <div class="variant" id="defect-picker" hidden><label for="defect">What the fabric encodes</label><div class="select small"><select id="defect"><option value="contact">Boundary contact depth</option><option value="j">Pole order of the elliptic j-invariant</option></select></div></div>
 <section id="base-controls" class="section" hidden>
 <div id="base-chart-picker"><label for="base-chart">Base coordinates</label><div class="select small"><select id="base-chart"><option value="sphere">Riemann sphere</option><option value="plane">Complex plane</option></select></div></div>
 <div id="base-parameters"><label class="rangehead" id="base-lambda-label" for="base-lambda">Legendre parameter λ</label>
-<div class="select small"><select id="base-lambda"><option value="0.125">1/8</option><option value="0.5" selected>1/2</option><option value="0.875">7/8</option></select></div></div>
+<div class="select small"><select id="base-lambda"><option value="0.0234375">3/128</option><option value="0.125">1/8</option><option value="0.5" selected>1/2</option><option value="0.875">7/8</option></select></div></div>
 <div id="base-swing"><div class="swing-head"><label for="swing-phase">Swing phase</label><button type="button" id="swing-play" aria-pressed="false">Play swing</button></div>
 <input type="range" id="swing-phase" min="0" max="360" value="0" step="1">
 <p class="control-note">Drag through one complete swing, or play it in real time for a 1 m pendulum.</p></div>
@@ -163,4 +192,4 @@
 <button class="jump" data-mode="arithmetic">Inspect the prime contacts</button></article><section class="sources"><h2>Sources</h2><div id="sources"></div></section></div></main>
 <footer><span>Shtuka Observatory</span><a href="#research">Evidence &amp; sources</a><a href="https://github.com/cole-dexter/absolute-shtuka">Project on GitHub</a></footer>
 <noscript><p>This interactive guide uses JavaScript to draw and move its models. <a href="https://github.com/cole-dexter/absolute-shtuka#readme">Read the illustrated introduction on GitHub.</a></p></noscript>
-<script type="module" src="./app.js?v=shell-guide-1"></script></body></html>
+<script type="module" src="./app.js?v=unified-1"></script></body></html>

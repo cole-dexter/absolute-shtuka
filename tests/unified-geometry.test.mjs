@@ -1,0 +1,73 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {buildUnifiedGeometry,unifiedStationIds} from '../docs/unified-geometry.js';
+import {unifiedStations} from '../docs/unified-model.js';
+import {createUnifiedFiber,unifiedPeriodRatio} from '../docs/unified-projection.js';
+
+const distance=(p,q)=>Math.hypot(...p.map((v,i)=>v-q[i]));
+function near(p,q,epsilon=1e-10) {
+  assert.ok(distance(p,q)<epsilon, `point ${p} is not within ${epsilon} of ${q}`);
+}
+const sourceFiber=angle=>createUnifiedFiber({angle,center:[1.69,.56,.13],scale:.91});
+
+test('the complete WebGL mesh and fallback paths have matching, pickable stations',()=>{
+  const mesh=buildUnifiedGeometry();
+  const size=mesh.positions.length/3;
+  assert.ok(size>0 && size<80000);
+  assert.equal(mesh.positions.length,mesh.normals.length);
+  assert.equal(mesh.positions.length,mesh.colors.length);
+  for(const data of [mesh.positions,mesh.colors,mesh.normals])assert.ok(data.every(Number.isFinite));
+  assert.equal(mesh.indices.length%3,0);
+  assert.ok(mesh.indices.every(i=>i<size));
+  assert.deepEqual(unifiedStations.map(station=>station.id),unifiedStationIds);
+  assert.equal(mesh.anchors.length,unifiedStationIds.length);
+  const points=mesh.paths.flatMap(path=>{
+    assert.ok(path.points.length>1 && path.radius>0);
+    assert.ok(path.points.every(p=>p.length===3 && p.every(Number.isFinite)));
+    return path.points;
+  });
+  for(const [i,p] of mesh.anchors.entries()) {
+    assert.ok(mesh.anchors.slice(0,i).every(q=>distance(p,q)>.15));
+    if(unifiedStationIds[i]==='fiber')near(p,sourceFiber(0).point(.28,.03));
+    else assert.ok(points.some(q=>distance(p,q)<1e-10));
+  }
+});
+
+test('the arithmetic, quotient, reduction and physical paths meet the correct marked points',()=>{
+  const imageFiber=createUnifiedFiber({center:[2.05,1.92,-.56],scale:.52,tau:unifiedPeriodRatio/3});
+  // F(π/2 + 32°, sqrt(3/128)) / (2 K(sqrt(3/128))) at the bob's drawn phase.
+  const ellipticLogarithm=.67862757097855032566;
+  for(const angle of [0,49,90]) {
+    const source=sourceFiber(angle), mesh=buildUnifiedGeometry({angle});
+    const [prime,quotient,reduction,pendulum]=mesh.paths.slice(-4);
+    const station=id=>mesh.anchors[unifiedStationIds.indexOf(id)];
+    near(prime.points[0],station('primes'));
+    near(prime.points.at(-1),source.point(.5,.5));
+    near(quotient.points[0],source.point(.15,.27));
+    near(quotient.points.at(-1),imageFiber.point(.15,3*.27));
+    near(quotient.points.at(-1),station('quotient'));
+    near(reduction.points[0],source.point(0,0));
+    near(reduction.points.at(-1),station('frobenius'));
+    near(pendulum.points[0],station('pendulum'));
+    near(pendulum.points.at(-1),source.point(ellipticLogarithm,.5));
+    near(station('fiber'),source.point(.28,.03));
+  }
+});
+
+test('hiding proposed connections removes the four dashed bridges while preserving each exact path',()=>{
+  const complete=buildUnifiedGeometry();
+  const exact=buildUnifiedGeometry({showConjecture:false});
+  assert.deepEqual(exact.anchors,complete.anchors);
+  const dashed=complete.paths.filter(path=>path.points.length===4 && path.color[0]===.98);
+  assert.equal(dashed.length,4*12);
+  assert.equal(exact.paths.length+dashed.length,complete.paths.length);
+  assert.deepEqual(complete.paths.filter(p=>!dashed.includes(p)),exact.paths);
+  const turned=buildUnifiedGeometry({angle:70,selected:'pendulum',showConjecture:false});
+  for(const [i,p] of exact.anchors.entries()){
+    if(unifiedStationIds[i]==='fiber')assert.ok(distance(p,turned.anchors[i])>.1);
+    else near(p,turned.anchors[i]);
+  }
+  assert.throws(()=>buildUnifiedGeometry({angle:NaN}),RangeError);
+  assert.throws(()=>buildUnifiedGeometry({selected:'missing'}),RangeError);
+  assert.throws(()=>buildUnifiedGeometry({showConjecture:0}),TypeError);
+});
