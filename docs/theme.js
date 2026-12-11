@@ -1,7 +1,6 @@
 // Loaded before styles so both the page and the first scene use the chosen theme.
 (() => {
   const key = 'shtuka-observatory.theme.v1';
-  const system = window.matchMedia('(prefers-color-scheme: dark)');
   const root = document.documentElement;
   const chrome = document.querySelector('meta[name="theme-color"]');
   const lightChrome = chrome.content;
@@ -19,7 +18,7 @@
   } catch { /* The switch still works when storage is unavailable. */ }
 
   function render() {
-    const theme = choice || (system.matches ? 'dark' : 'light');
+    const theme = choice || 'light';
     if (button) {
       button.setAttribute('aria-checked', String(theme === 'dark'));
       button.title = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
@@ -42,7 +41,6 @@
   }
 
   render();
-  system.addEventListener('change', render);
   window.addEventListener('storage', event => {
     if (event.storageArea !== storage || (event.key !== key && event.key !== null)) return;
     // Clearing site data also clears the explicit preference in other open tabs.

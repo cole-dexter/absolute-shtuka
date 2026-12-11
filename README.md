@@ -71,7 +71,7 @@ The 20-stop tour includes the Hodge-line and differential-unit experiments, then
 
 During the tour, an arrow points to the feature being discussed and follows it as you rotate the model. In the shell lesson, choose **Follow the weave to a marked place** to trace a copper thread from the fabric to ring A. In the Vojta lesson, the arrow moves from three fine hoops to the single gold collar counted at prime 5. Lessons about numerical readings point to the relevant result in its panel. Use **Annotations** to hide or restore these guides. [Follow the copper thread](https://cole-dexter.github.io/absolute-shtuka/#tour/shell-contacts) · [Compare the two counts](https://cole-dexter.github.io/absolute-shtuka/#tour/vojta-truncation)
 
-The **Dark mode** switch in the header changes the page and the 3D background to OLED black. The viewer follows your system theme until you use the switch, then remembers your choice on this browser.
+The **Dark mode** switch in the header changes the page and the 3D background to OLED black. The viewer opens in light mode on your first visit. Once you use the switch, this browser remembers your selection.
 
 Drag to orbit and pinch or scroll to zoom. Tap a mark or choose it from the list to inspect it. With the canvas focused, use the arrow keys to orbit and **+** or **−** to zoom. **Save image** exports the scene as a PNG.
 

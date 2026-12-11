@@ -50,61 +50,67 @@ function openPage({dark = false, stored = null, blocked = false} = {}) {
     click() { button.dispatchEvent(new Event('click')); },
     setSystem(matches) { media.matches = matches; media.dispatchEvent(new Event('change')); },
     external(next, changedKey = key) {
-      stored = next;
+      if (changedKey === key || changedKey === null) stored = next;
       const event = Object.assign(new Event('storage'), {key: changedKey, newValue: next, storageArea: storage});
       window.dispatchEvent(event);
     }
   };
 }
 
-test('theme is applied before the controls exist, follows the OS and does not write a default', () => {
+test('an unconfigured viewer starts light before the controls exist and ignores OS changes', () => {
   const page = openPage({dark: true});
-  assert.equal(page.theme, 'dark');
-  assert.equal(page.chrome.content, '#000000');
-  page.ready();
-  assert.equal(page.button['aria-checked'], 'true');
-  page.setSystem(false);
   assert.equal(page.theme, 'light');
-  assert.equal(page.button['aria-checked'], 'false');
   assert.equal(page.chrome.content, '#f4f3ed');
+  page.ready();
+  page.setSystem(false);
+  page.setSystem(true);
+  assert.deepEqual(page.notifications, ['light']);
+  assert.equal(page.button['aria-checked'], 'false');
+  assert.equal(page.saved, null);
   assert.equal(page.writes, 0);
 });
 
 test('the binary switch persists either choice and applies it on reload before first paint', () => {
-  const page = openPage({dark: true});
+  const page = openPage();
   page.ready();
+  page.click();
+  assert.equal(page.saved, 'dark');
+  assert.equal(page.button['aria-checked'], 'true');
+  assert.equal(page.chrome.content, '#000000');
+  assert.equal(openPage({stored: page.saved}).theme, 'dark');
+  page.setSystem(true);
+  page.setSystem(false);
+  assert.deepEqual(page.notifications, ['light', 'dark']);
   page.click();
   assert.equal(page.saved, 'light');
   assert.equal(page.button['aria-checked'], 'false');
+  assert.equal(page.chrome.content, '#f4f3ed');
   assert.equal(openPage({dark: true, stored: page.saved}).theme, 'light');
-  page.setSystem(false);
-  page.setSystem(true);
-  assert.deepEqual(page.notifications, ['dark', 'light']);
-  page.click();
-  assert.equal(page.saved, 'dark');
-  assert.equal(openPage({dark: false, stored: page.saved}).theme, 'dark');
   assert.equal(page.writes, 2);
 });
 
-test('another tab can change or clear the override, and invalid data uses the system', () => {
+test('storage changes sync across tabs and missing or invalid choices restore light', () => {
   const page = openPage({dark: true, stored: 'bad'});
   page.ready();
-  assert.equal(page.theme, 'dark');
-  page.external('light');
   assert.equal(page.theme, 'light');
-  page.external(null, null);
-  assert.equal(page.theme, 'dark');
-  page.external('light', 'unrelated-key');
-  assert.equal(page.theme, 'dark');
+  for (const [value, changedKey] of [['light', key], ['invalid', key], [null, key], [null, null]]) {
+    page.external('dark');
+    page.external('light', 'unrelated-key');
+    assert.equal(page.theme, 'dark');
+    page.external(value, changedKey);
+    assert.equal(page.theme, 'light');
+    assert.equal(page.button['aria-checked'], 'false');
+  }
   assert.equal(page.writes, 0);
 });
 
-test('a storage-blocked page still keeps the selected theme for the visit', () => {
-  const page = openPage({blocked: true});
+test('a storage-blocked page defaults to light and keeps the selected theme for the visit', () => {
+  const page = openPage({dark: true, blocked: true});
+  assert.equal(page.theme, 'light');
   page.ready();
   page.click();
-  page.setSystem(true);
   page.setSystem(false);
   assert.equal(page.theme, 'dark');
   assert.equal(page.button['aria-checked'], 'true');
+  assert.equal(page.writes, 0);
 });
