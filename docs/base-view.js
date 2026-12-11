@@ -1,20 +1,20 @@
 // Three ways to read the geometry, and a physical system with a known map to it.
-import {buildBaseGeometry} from './base-geometry.js';
+import {buildBaseGeometry} from './base-geometry.js?v=shell-2';
 import {buildPendulumGeometry, pendulumSample} from './pendulum.js';
 import {periodRatio} from './legendre.js?v=base-1';
 
 const scenes = {
   analogy: {
-    status: 'Thought experiment · cutaway',
-    text: 'The woven object sits inside a cutaway shell. Follow its three threads to the marked patches on the surrounding surface.',
-    formula: 'Inner weave and outer shell',
-    foot: 'Enclosure, distance, and the number of contacts are choices in this sketch. A connection to physical space would require a rule assigning an observable to each contact. The public proposal supplies no such rule.',
+    status: 'Visual analogy · cutaway shell',
+    text: 'How can one rule act on a whole object yet behave differently at a few places? The inner weave pictures the whole object. Follow a copper thread to a ring on the shell to see where you would inspect the rule locally.',
+    formula: 'One comparison, several places to inspect',
+    foot: 'The round shell gives the places room on the screen. Its curvature, the distances, and the choice of three patches belong to the illustration. For a link to physical measurements, the pendulum model shows how an equation predicts a swing.',
     labels: ['A','B','C'],
-    names: ['First shell contact','Second shell contact','Third shell contact'],
+    names: ['Contact A · ringed patch','Contact B · ringed patch','Contact C · ringed patch'],
     details: [
-      'Here a thread meets the shell. The contact pictures the idea of a marked place.',
-      'This second patch is distinct in the drawing. Its direction and distance have no specified mathematical meaning.',
-      'This third attachment completes the sketch. A shtuka’s defining data specify its marked places; the drawing alone cannot tell us how many are required.'
+      'At A the copper thread ends in a ring. Think of that ring as an address where one can ask how the comparison acts. In the classical example, the address t = 0 is a place where the comparison vanishes.',
+      'B marks a second address for the same comparison. A rule can have the same behavior at two places. For example, t(t − 1) vanishes once at both 0 and 1.',
+      'C marks another address. The same rule can behave differently here. In the classical example, t(t − 1) has a pole at infinity even though it vanishes at 0 and 1.'
     ]
   },
   family: {
@@ -33,9 +33,9 @@ const scenes = {
   },
   legs: {
     status: 'Classical shtuka · over 𝔽₅',
-    text: 'Here a leg is a marked place on an algebraic curve. Inspect the comparison f(t) = t(t − 1) at its two zeros and its pole.',
+    text: 'Here the addresses are points on an algebraic curve, and the comparison is multiplication by f(t) = t(t − 1). At its two zeros and its pole this rule stops being invertible. These three marked places are the legs.',
     formula: 'div(f) = [0] + [1] − 2[∞]',
-    foot: 'The three positions form a schematic of selected places on the projective line over the field of five elements. The comparison is invertible away from those places. The geometry of a physical surrounding surface plays no role.',
+    foot: 'This example takes place on the projective line over the field of five elements. A zero has positive order and a pole has negative order. Select each place to see how its order follows from the same formula.',
     labels: ['0','1','∞'],
     names: ['Simple zero · order +1','Simple zero · order +1','Double pole · order −2'],
     details: [
@@ -71,8 +71,32 @@ export function createBaseView({repaint, sceneChanged}) {
   let chart = 'sphere';
   let lambda = 1/2;
   let phase = 0;
+  let shellPart = 'whole';
+  let shellContact = 0;
   let playback = null;
   let lastStep = null;
+
+  const shellReadings = {
+    whole: 'The gold line follows a possible comparison rule through the weave. The blue shell is a map of places to inspect. Each copper thread points to one marked place.',
+    weave: 'The strands picture local data assembled into one object. In a classical shtuka, a rule compares the object with a transformed copy of itself. The gold line stands for the analogous rule sought here.',
+    shell: 'The blue grid is a surface for laying out possible places. The opening lets you see the weave. In the examples here, a place can be a point on a curve or a prime number.',
+    contact: 'Follow the bright copper thread to its ringed patch. The patch marks a place where the comparison may change the local data. Select another patch to trace its connection.'
+  };
+  const shellButtons = Array.from(document.querySelectorAll('[data-shell-part]'));
+  function updateShellKey() {
+    for (const button of shellButtons) {
+      button.setAttribute('aria-pressed',String(button.dataset.shellPart===shellPart));
+    }
+    const reading=$('shell-reading');
+    if (reading.textContent!==shellReadings[shellPart]) reading.textContent=shellReadings[shellPart];
+  }
+  for (const button of shellButtons) {
+    button.addEventListener('click',()=>{
+      shellPart=button.dataset.shellPart;
+      shellContact=0;
+      sceneChanged();
+    });
+  }
 
   function stop() {
     if (playback !== null) cancelAnimationFrame(playback);
@@ -83,6 +107,7 @@ export function createBaseView({repaint, sceneChanged}) {
   }
 
   function updateReadings() {
+    if(scene==='analogy')updateShellKey();
     const rows = [];
     const isPendulum = scene === 'pendulum';
     const hasParameter = scene === 'family' || isPendulum;
@@ -146,6 +171,7 @@ export function createBaseView({repaint, sceneChanged}) {
     if (!Object.hasOwn(scenes,name) || scene === name) return;
     stop();
     scene = name;
+    if(scene==='analogy'){shellPart='whole';shellContact=0;}
     for (const input of inputs) input.checked = input.value === scene;
     sceneChanged();
   }
@@ -180,6 +206,13 @@ export function createBaseView({repaint, sceneChanged}) {
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
   return {
     stop, updateReadings, selectScene,
+    inspectShellSite(index) {
+      if(scene!=='analogy' || (shellPart==='contact' && shellContact===index))return;
+      shellPart='contact';
+      shellContact=index;
+      updateShellKey();
+      repaint();
+    },
     hash: () => scene === 'analogy' ? '#base' : '#base/'+scene,
     model() {
       if (scene !== 'family' || chart !== 'plane') return scenes[scene];
@@ -189,6 +222,6 @@ export function createBaseView({repaint, sceneChanged}) {
         names:['Puncture at 0','Puncture at 1','Direction to infinity','Selected torus fiber'],
         details:[scenes.family.details[0],scenes.family.details[1],'This arrow stands for the point at infinity omitted from the plane. Its drawn tip is the edge of the displayed window.',scenes.family.details[3]]};
     },
-    geometry: () => scene === 'pendulum' ? buildPendulumGeometry({lambda,phase}) : buildBaseGeometry({scene,lambda,chart})
+    geometry: () => scene === 'pendulum' ? buildPendulumGeometry({lambda,phase}) : buildBaseGeometry({scene,lambda,chart,shellPart,contact:shellContact})
   };
 }

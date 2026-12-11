@@ -1,28 +1,32 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f4f3ed"><title>Shtuka Observatory · The absolute shtuka in 3D</title>
-<meta name="description" content="Explore a proposed absolute shtuka in 3D and follow cycles through exact experiments with elliptic curves, arithmetic twists, and Frobenius.">
+<meta name="description" content="What can a few marked places tell you about a whole mathematical object? Explore shtukas in 3D, from a woven analogy to experiments with primes and elliptic curves.">
+<link rel="canonical" href="https://cole-dexter.github.io/absolute-shtuka/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Shtuka Observatory">
-<meta property="og:description" content="Rotate the woven model, follow a gold cycle around an elliptic curve, and test what each marked place can tell you.">
+<meta property="og:title" content="Shtuka Observatory · An interactive 3D guide">
+<meta property="og:description" content="Follow a thread from a woven sculpture to a marked place. Then try examples where you can calculate exactly what happens there.">
 <meta property="og:url" content="https://cole-dexter.github.io/absolute-shtuka/">
-<meta property="og:image" content="https://cole-dexter.github.io/absolute-shtuka/media/viewer-preview.jpg">
+<meta property="og:image" content="https://cole-dexter.github.io/absolute-shtuka/media/shell-guide.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A woven model of a proposed absolute shtuka beside a marked elliptic curve drawn as a torus.">
+<meta property="og:image:alt" content="An annotated cutaway. A weave represents the whole object, a blue grid locates possible places, and a copper thread ends at one marked contact.">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://cole-dexter.github.io/absolute-shtuka/media/shell-guide.jpg">
+<meta name="twitter:image:alt" content="Three labels identify the inner weave, outer map of places, and a thread leading to one contact.">
 <link rel="stylesheet" href="./style.css?v=primes-1">
 <link rel="stylesheet" href="./tour.css?v=guide-1">
+<link rel="stylesheet" href="./shell-key.css">
 <link rel="stylesheet" href="./tangent-rulers.css?v=guide-1"></head>
 <body>
 <header class="mast"><a href="#observatory" class="wordmark" aria-label="Shtuka Observatory home"><span class="brandmark" aria-hidden="true">∮</span><span>Shtuka Observatory</span></a>
 <nav aria-label="Main navigation"><a href="#observatory" id="nav-observatory">Observatory</a><a href="#research" id="nav-research">Research notes</a></nav></header>
 <main id="observatory">
-<div class="headrow"><div><div class="kicker">ARITHMETIC GEOMETRY</div><h1 id="viewer-title">The absolute shtuka</h1></div><p id="viewer-summary">Explore a conjectural form through its fabric,<br class="long"> comparison rule, and local modifications.</p></div>
+<div class="headrow"><div><div class="kicker">ARITHMETIC GEOMETRY</div><h1 id="viewer-title">The absolute shtuka</h1></div><p id="viewer-summary">What can a few marked places tell you about a whole mathematical object? Start with a visual analogy, then try examples you can calculate.</p></div>
 <section id="tour-welcome" class="tour-welcome" aria-labelledby="tour-welcome-title" hidden>
   <div class="tour-invitation">
     <h2 id="tour-welcome-title">A tour of the models</h2>
-    <p>Follow the weave, transport a cycle, and track one prime through three global questions.</p>
+    <p>Follow a thread through the <a href="#base">shell analogy</a>, then find out what happens at a marked place in a classical shtuka.</p>
   </div>
   <div class="tour-entry-actions">
     <button id="tour-start" class="tour-primary" type="button" aria-controls="tour-panel">Start guided tour</button>
@@ -56,6 +60,17 @@
 <p id="engine-error" hidden></p>
 </div>
 <section id="tangent-rulers" aria-label="Tangent rulers at prime 3" hidden></section>
+<section id="shell-key" class="section" hidden>
+  <h2>How to read the shell</h2>
+  <div class="shell-choices" role="group" aria-label="Highlight part of the shell model">
+    <button type="button" data-shell-part="whole" aria-pressed="true">All parts</button>
+    <button type="button" data-shell-part="weave" aria-pressed="false">Inner weave</button>
+    <button type="button" data-shell-part="shell" aria-pressed="false">Outer shell</button>
+    <button type="button" data-shell-part="contact" aria-pressed="false">One contact</button>
+  </div>
+  <p id="shell-reading" aria-live="polite"></p>
+  <a href="#base/legs">See a leg in a classical shtuka</a>
+</section>
 <section id="tour-panel" aria-labelledby="tour-title" hidden>
   <div class="tour-topline">
     <span id="tour-count" class="tour-count"></span>
@@ -82,7 +97,8 @@
 </section>
 </section>
 <aside><label class="kicker" for="mode">MODEL</label><div class="select"><select id="mode"><option value="absolute">Absolute candidate</option><option value="principles">Primes &amp; global questions</option><option value="base">Base, fibers &amp; legs</option><option value="comparison">Legendre comparison</option><option value="classical">Classical shtuka</option><option value="arithmetic">Arithmetic contacts</option></select></div>
-<p id="intro"></p><div class="variant" id="variants" hidden><label for="variant" id="variant-title"></label><div class="select small"><select id="variant"></select></div></div>
+<p id="intro"></p>
+<div class="variant" id="variants" hidden><label for="variant" id="variant-title"></label><div class="select small"><select id="variant"></select></div></div>
 <div class="variant" id="defect-picker" hidden><label for="defect">What the fabric encodes</label><div class="select small"><select id="defect"><option value="contact">Boundary contact depth</option><option value="j">Pole order of the elliptic j-invariant</option></select></div></div>
 <section id="base-controls" class="section" hidden>
 <div id="base-chart-picker"><label for="base-chart">Base coordinates</label><div class="select small"><select id="base-chart"><option value="sphere">Riemann sphere</option><option value="plane">Complex plane</option></select></div></div>
@@ -93,7 +109,7 @@
 <p class="control-note">Drag through one complete swing, or play it in real time for a 1 m pendulum.</p></div>
 <dl id="base-values"></dl>
 </section>
-<div class="prime-seventh" id="prime-overlay" hidden><label><input type="checkbox" id="prime-overlay-toggle" checked> Label the three marks with primes of 3 + 125 = 128</label></div>
+<div class="prime-seventh" id="prime-overlay" hidden><label><input type="checkbox" id="prime-overlay-toggle"> Add example prime labels from 3 + 125 = 128</label></div>
 <div class="prime-seventh" id="prime-extra" hidden><label><input type="checkbox" id="include-seven"> Include prime 7 outside the boundary</label></div>
 <section class="section" id="site-section"><h2 id="sites-title">Marked sites</h2><div id="sites"></div><div id="detail" hidden aria-live="polite"></div></section>
 <section id="transport" class="section" hidden><h2>Transport a cycle</h2>
@@ -104,7 +120,7 @@
 <div class="loop-controls"><button type="button" data-loop="zero">Around 0</button><button type="button" data-loop="one">Around 1</button><button type="button" data-loop="infinity">Around ∞</button></div>
 <div class="path-row"><span id="loop-path" aria-live="polite"></span><div><button type="button" id="loop-back">Undo</button><button type="button" id="loop-clear">Clear</button></div></div>
 <div class="transport-data"><div><small id="class-label">Gold cycle (A, B)</small><strong id="class-value"></strong></div><div><small>Source transport matrix</small><pre id="matrix-value"></pre></div></div>
-<div class="kernel-result"><strong>Order-3 kernels after this path</strong><div id="kernel-permutation" aria-live="polite"></div><p class="control-note">Each name spans a line in E[3]. No line is fixed by both loops 0 and 1. The chosen quotient is a snapshot at the basepoint.</p></div>
+<div class="kernel-result"><strong>Order-3 kernels after this path</strong><div id="kernel-permutation" aria-live="polite"></div><p class="control-note">Each name denotes a subgroup of three points. The loops around 0 and 1 preserve different subgroups. The quotient shown uses the choice at the starting parameter.</p></div>
 <p class="control-note" id="winding-limit" hidden>Undo a loop to return within the drawing range.</p>
 <p class="control-note">Try 0, then 1, then ∞. The cycle and its basis return to their starting values.</p></section>
 <section class="section" id="appearance"><h2>Appearance</h2><label class="rangehead" for="twist">Visual twist <output for="twist" id="twistval">100%</output></label><input type="range" id="twist" min="0" max="100" step="2" value="100">
@@ -128,17 +144,23 @@
 </section>
 <section id="ledger" class="ledger" hidden><div><span class="kicker">EXACT ARITHMETIC</span><h2>Local balance</h2><p>For the comparison diag(x, 1 − x), these are the log absolute values of its determinant x(1 − x). Positive and negative terms balance across all places.</p></div><div id="balance"></div></section>
 </main>
-<main id="research" hidden><div class="headrow"><div><div class="kicker">RECONSTRUCTION NOTES</div><h1>What the evidence fixes</h1></div><p>Research snapshot<br><time datetime="2026-12-10">10 December 2026</time></p></div>
-<div class="researchgrid"><article><h2>What can a prime contribute to a global question?</h2><p>For 3 + 125 = 128, the prime 5 contributes once to the radical. The rational point 3/128 meets the boundary 1 at that prime to depth three. Truncating the depth gives the same log 5 term in Vojta’s count. In a Dirichlet L-function, 5 instead supplies a factor determined by a character. These statements give the marked places precise meanings and keep the proposed absolute comparison open.</p><a class="jump" href="#principles">Follow a prime through the three readings</a>
-<h2>Where a physical measurement enters</h2><p>On an ideal pendulum, the release angle selects a Legendre curve. The bob’s angle and velocity trace an oval on that curve, and its period predicts a time you can measure. The nested shell has a different role. It pictures a possible arrangement of marked sites. The public proposal supplies no map from these sites to physical space.</p><a class="jump" href="#base/pendulum">Explore the physical pendulum</a><h2>Where the definition is missing</h2><p>Alpöge’s announcement names a candidate notion of absolute shtuki. The 41 released Lean statements omit its definition. A candidate needs to say what carries the global data, what transforms it, and how to compare the two away from finitely many marked places.</p>
+<main id="research" hidden><div class="headrow"><div><div class="kicker">RESEARCH NOTES</div><h1>What the models show</h1></div><p>Research snapshot<br><time datetime="2026-12-10">10 December 2026</time></p></div>
+<div class="researchgrid"><article>
+<h2>From a picture to a calculation</h2>
+<p>The cutaway shell is a map for a question. The weave represents the whole object. Following a copper thread picks out one place where you can inspect the comparison rule. The blue surface gives each place an address in the drawing. Its size and curvature carry no mathematical value.</p>
+<p>In the classical model that question has an answer you can check. The rule multiplies by <i>t</i>(<i>t</i> − 1). At <i>t</i> = 1, one factor vanishes once. The marked place is a leg, and the number +1 records what happens there.</p>
+<a class="jump" href="#base">Read the shell</a> <a class="jump" href="#base/legs">Inspect the classical legs</a>
+<h2>What can a prime contribute to a global question?</h2><p>For 3 + 125 = 128, the prime 5 contributes once to the radical. The rational point 3/128 meets the boundary 1 at that prime to depth three. Truncating the depth gives the same log 5 term in Vojta’s count. In a Dirichlet L-function, 5 instead supplies a factor determined by a character. These statements give the marked places precise meanings and keep the proposed absolute comparison open.</p><a class="jump" href="#principles">Follow a prime through the three readings</a>
+<h2>Where a physical measurement enters</h2><p>On an ideal pendulum, the release angle selects a Legendre curve. The bob’s angle and velocity trace an oval on that curve, and its period predicts a time you can measure. This is where the viewer predicts a measurable quantity, the duration of one full swing. In the shell scene, distances are simply chosen to make the marked places visible.</p><a class="jump" href="#base/pendulum">Explore the physical pendulum</a><h2>Where the definition is missing</h2><p>Levent Alpöge’s December 7, 2026 announcement names a candidate notion of absolute shtuki. The accompanying archive of 41 Lean statement files leaves its definition unspecified. A candidate needs to say what carries the global data, what transforms it, and how to compare the two away from finitely many marked places.</p>
 <h2>A candidate worth testing</h2><p>A reconstruction hosted by Michael Rubinstein studies lattices of differentials with norms at finite and infinite places. A determinant degree combines these local measurements. To turn that outline into a shtuka one would have to construct the actual comparison operator and show how its local defects are constrained. The product formula alone gives no height bound.</p>
 <p>José Brox explores a different route through cyclotomic geometry and additive periods. Neither route selects a unique surface, a number of legs, or a three-dimensional embedding. The gold trace in the viewer marks the missing comparison as a hypothesis.</p>
 <h2>How much transport can three punctures determine?</h2><p>The Legendre elliptic curve gives an example where this question has an exact answer over the complex numbers. Its two finite boundary loops act by doubled twists about primitive cycles v and w. Their product has trace 2 − 4 det(v,w)². The trace at infinity is −2, forcing the two cycles to intersect once up to sign. In an integral basis these local actions determine the global monodromy up to a simultaneous change of frame.</p>
-<p>A genuine global comparison lives on pairs consisting of an elliptic curve E and a cyclic subgroup C. The quotient map sends E to E/C. At degree 3 there are four possible kernels. The loop around 0 fixes only the A-axis, and the loop around 1 fixes only the B-axis. You can follow the permutation of all four in the viewer. This rules out a single, continuously chosen kernel on the whole complex parameter line with the three punctures removed.</p>
+<p>In the Legendre example, choosing an elliptic curve E and a cyclic subgroup C specifies a comparison with another curve. The quotient map sends E to E/C. At degree 3 there are four possible kernels. The loop around 0 fixes only the A-axis, and the loop around 1 fixes only the B-axis. You can follow the permutation of all four in the viewer. This rules out a single, continuously chosen kernel on the whole complex parameter line with the three punctures removed.</p>
 <p>A constant quadratic twist preserves this complex geometry but changes arithmetic Frobenius. For λ = 3/128, the forms d = +1 and −1 have 12 and 4 points at 7. Under an explicit finite-ramification assumption, four simulated trace observations distinguish all 16 candidate quadratic characters. This resolves a small descent problem for a known family. Identifying Alpöge’s absolute comparison still requires independent arithmetic input.</p><a class="jump" href="#comparison">Try the transport and descent experiments</a>
 <h2>Two different objects, one silhouette</h2><p>Take the trivial line on ℙ¹ over 𝔽₅. Multiplication by t(t − 1) and multiplication by 2t(t − 1) have the same two simple zeros and the same double pole. An automorphism of the trivial line is a constant g ∈ 𝔽₅×. Frobenius fixes g, so changing frame cannot absorb the factor of 2. These are different shtukas over the specified base, with exactly the same local orders.</p>
 <button class="jump" data-mode="classical">Explore the classical example</button>
 <h2>What a prime can tell us</h2><p>For x = 3/128, the point reduces to 0 at 3, to 1 at 5, and to infinity at 2. The contact depths are 1, 3, and 7. That information determines the marked primes and their multiplicities. The viewer computes these from the integers. Their identification as absolute legs remains open.</p>
 <button class="jump" data-mode="arithmetic">Inspect the prime contacts</button></article><section class="sources"><h2>Sources</h2><div id="sources"></div></section></div></main>
-<footer><span>Shtuka Observatory</span><a href="#research">Evidence &amp; sources</a></footer>
-<script type="module" src="./app.js?v=guide-1"></script></body></html>
+<footer><span>Shtuka Observatory</span><a href="#research">Evidence &amp; sources</a><a href="https://github.com/cole-dexter/absolute-shtuka">Project on GitHub</a></footer>
+<noscript><p>This interactive guide uses JavaScript to draw and move its models. <a href="https://github.com/cole-dexter/absolute-shtuka#readme">Read the illustrated introduction on GitHub.</a></p></noscript>
+<script type="module" src="./app.js?v=shell-guide-1"></script></body></html>

@@ -237,8 +237,13 @@ function legs() {
   return mesh.finish(anchors);
 }
 
-function analogy() {
+function analogy(part, contact) {
+  if (!['whole','weave','shell','contact'].includes(part)) throw new RangeError('Choose a visible part of the shell model.');
+  if (!Number.isInteger(contact) || contact < 0 || contact > 2) throw new RangeError('Choose one of the three shell contacts.');
   const mesh=new SceneMesh(), radius=2.14, opening=1.18;
+  const shadow=[.07,.10,.13], contrast=.19;
+  const mute = color => mix(shadow,color,contrast);
+  const shellColor = color => part==='whole' || part==='shell' ? color : mute(color);
   const axis=unit([.53,.34,.78]), [u,v]=tangentFrame(axis);
   const latitude=(angle,azimuth)=>{
     const parallel=add(scale(u,cos(azimuth)),scale(v,sin(azimuth)));
@@ -250,21 +255,21 @@ function analogy() {
   mesh.surface(25,72,(s,t)=>{
     const normal=latitude(opening+s*(Math.PI-opening),t*turn);
     return {point:scale(normal,radius),normal};
-  },ink.shell);
+  },shellColor(ink.shell));
   for(let j=0;j<12;j++){
     const phi=opening+(Math.PI-opening)*j/12;
-    mesh.wire(sample(96,t=>position(phi,t*turn,radius+.006)),j===0?ink.rim:ink.shellGrid,j===0?.026:.009,true);
+    mesh.wire(sample(96,t=>position(phi,t*turn,radius+.006)),shellColor(j===0?ink.rim:ink.shellGrid),j===0?.026:.009,true);
   }
   for(let k=0;k<28;k++){
     const meridian=Array.from({length:41},(_,j)=>position(opening+(Math.PI-opening)*j/40,k*turn/28,radius+.006));
-    mesh.wire(meridian,ink.shellGrid,.007);
+    mesh.wire(meridian,shellColor(ink.shellGrid),.007);
   }
   // A second lip emphasizes that this is a cutaway rather than an opaque ball.
-  mesh.wire(sample(96,t=>position(opening,t*turn,radius-.055)),ink.rim,.013,true);
+  mesh.wire(sample(96,t=>position(opening,t*turn,radius-.055)),shellColor(ink.rim),.013,true);
   const fabric=buildGeometry({orders:[1,1,1]}), factor=.59;
   const candidates=fabric.paths.filter(p=>!p.closed).flatMap(p=>p.points);
   const anchors=[];
-  for(const marker of fabric.anchors){
+  for(const [index,marker] of fabric.anchors.entries()){
     const aim=unit(marker);
     // The support starts at a sampled physical strand, not the annotation marker
     // floating midway between the undeformed fiber and its drawn tip.
@@ -274,22 +279,32 @@ function analogy() {
     const azimuth=Math.atan2(dot(outward,v),dot(outward,u));
     const direction=latitude(theta,azimuth), patch=scale(direction,radius-.012);
     anchors.push(patch);
-    mesh.wire([source,patch],ink.gold,.022);
+    const emphasized=part==='whole' || (part==='contact' && contact===index);
+    const leadColor=emphasized?ink.clay:mute(ink.clay);
+    const ringColor=emphasized?ink.gold:mute(ink.gold);
+    mesh.wire([source,patch],leadColor,.022);
     // Two very fine support strands diverge gently and reconverge at the pad.
     const [across]=tangentFrame(unit(sub(patch,source)));
     for(const side of [-1,1]){
-      mesh.wire(Array.from({length:19},(_,j)=>add(mix(source,patch,j/18),scale(across,side*.039*sin(Math.PI*j/18)))),ink.clay,.008);
+      mesh.wire(Array.from({length:19},(_,j)=>add(mix(source,patch,j/18),scale(across,side*.039*sin(Math.PI*j/18)))),leadColor,.008);
     }
-    mesh.ball(patch,.055,ink.gold);
-    for(const r of [.10,.148]) mesh.wire(ring(scale(direction,radius-.026),direction,r),ink.gold,.013,true);
+    mesh.ball(patch,.055,ringColor);
+    for(const r of [.10,.148]) mesh.wire(ring(scale(direction,radius-.026),direction,r),ringColor,.013,true);
+  }
+  if(part==='shell' || part==='contact'){
+    // Match the dimmed mesh to its line rendering on browsers without WebGL.
+    for(let i=0;i<fabric.colors.length;i++) {
+      fabric.colors[i]=shadow[i%3]*(1-contrast)+fabric.colors[i]*contrast;
+    }
+    for(const path of fabric.paths) path.color=mute(path.color);
   }
   return combine(mesh.finish(anchors),fabric,[0,0,0],factor);
 }
 
 /** Build one complete diagram with orbitable objects and ordered click targets. */
-export function buildBaseGeometry({scene='family',lambda=.5,chart='sphere'}={}) {
+export function buildBaseGeometry({scene='family',lambda=.5,chart='sphere',shellPart='whole',contact=0}={}) {
   if (scene==='family') return family(lambda,chart);
   if (scene==='legs') return legs();
-  if (scene==='analogy') return analogy();
+  if (scene==='analogy') return analogy(shellPart,contact);
   throw new RangeError('Choose a supported base diagram.');
 }

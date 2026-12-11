@@ -1,12 +1,12 @@
 import {buildGeometry} from './geometry.js';
-import {createBaseView} from './base-view.js';
-import {createPrimeView, withPrimeLabels} from './prime-view.js';
-import {createComparison} from './comparison.js?v=isogeny-1';
+import {createBaseView} from './base-view.js?v=shell-2';
+import {createPrimeView, withPrimeLabels} from './prime-view.js?v=shell-2';
+import {createComparison} from './comparison.js?v=shell-2';
 import {createRenderer} from './renderer.js?v=guide-1';
-import {createTour} from './tour.js';
-import {createTourActions} from './tour-actions.js';
-import {createTangentRulers} from './tangent-rulers.js';
-import {modes,arithmeticModel,triples,sources} from './models.js?v=legendre-1';
+import {createTour} from './tour.js?v=shell-2';
+import {createTourActions} from './tour-actions.js?v=shell-2';
+import {createTangentRulers} from './tangent-rulers.js?v=shell-2';
+import {modes,arithmeticModel,triples,sources} from './models.js?v=shell-2';
 const $=id=>document.getElementById(id);
 const stage=$('viewport'), buttons=$('sites'), markers=$('markers');
 let mode='absolute', model=modes.absolute, selected=-1, variant=0, auto=false, frame=0, cameraState=null;
@@ -59,6 +59,7 @@ function drawnOrders(){
 }
 function selectSite(i,focus=true){
  if(i<0||i>=model.labels.length)return;
+ if(mode==='base' && baseView.hash()==='#base') baseView.inspectShellSite(i);
  selected=i;if(focus){renderer.focus(i);setAuto(false);}
  if(mode==='principles'){
    rememberedPrime=Number(model.labels[i]);primeView.highlight(i);
@@ -84,13 +85,15 @@ function setAuto(v){auto=v;renderer.setAuto(v);$('rotate').setAttribute('aria-pr
 function loadModel(resetCamera=true,keepCamera=false){
  const inBase=mode==='base', inPrime=mode==='principles';
  model=inBase ? baseView.model() : inPrime ? primeView.prepare(variant) : mode==='arithmetic' ? arithmeticModel(variant) : modes[mode];
- const allowOverlay=mode==='absolute'||(inBase&&baseView.hash()==='#base');
+ const inShell=inBase && baseView.hash()==='#base';
+ $('shell-key').hidden=!inShell;
+ const allowOverlay=mode==='absolute'||inShell;
  $('prime-overlay').hidden=!allowOverlay;
  usingPrimeLabels=allowOverlay&&$('prime-overlay-toggle').checked;
  if(usingPrimeLabels)model=withPrimeLabels(model);
  const headings = {
    absolute:['The absolute shtuka',defaultSummary],
-   base:['Base, fibers & legs','Compare a shell, a mathematical family, and a physical system you can measure.'],
+   base:inShell?['The shell analogy','The weave shows the whole object. Follow a copper thread to inspect one place.']:['Base, fibers & legs','Compare a family of elliptic curves, a classical shtuka and a pendulum you can measure.'],
    principles:['Primes & global questions','Keep one prime in view as you change the question.'],
    classical:['Classical shtuka','See where a comparison over a finite field has a zero or a pole.'],
    arithmetic:['Arithmetic contacts','Compare a prime’s depth of contact with its contribution to the radical.'],

@@ -50,6 +50,7 @@ export function createTourActions({selectSite, clearSelection, focusSite}) {
     if (['weave', 'shell'].includes(action)) {
       check(byId('prime-overlay-toggle'), false);
     }
+    if (action === 'shell') document.querySelector('[data-shell-part="whole"]').click();
     if (['weave', 'multiplier', 'contacts'].includes(action)) {
       setValue('twist', 100, 'input');
       check(byId('trace'), true);
@@ -113,9 +114,19 @@ export function createTourActions({selectSite, clearSelection, focusSite}) {
         }
         return 'Visual twist '+read('twistval')+'. All three marks are still attached to the fabric.';
       }
-      case 'shell':
+      case 'shell': {
+        document.querySelector('[data-shell-part="weave"]').click();
+        report('The inner weave gathers the local data. Follow the gold trace around it to picture a rule acting on the whole object.');
+        await pause(1900);
+        if (signal.aborted) return;
+        document.querySelector('[data-shell-part="shell"]').click();
+        report('The gridded shell supplies addresses. Its cutaway lets you see the object being inspected.');
+        await pause(1700);
+        if (signal.aborted) return;
+        document.querySelector('[data-shell-part="contact"]').click();
         inspect(0);
-        return 'Contact A is the patch where the first thread meets the shell. Its location belongs to this sketch.';
+        return 'The copper thread ends at ring A. The ring locates a possible change. In the classical example, a marked place has a computable change, such as a simple zero at t = 0.';
+      }
       case 'chart':
         setValue('base-chart', 'plane');
         return 'Now using the complex plane. The same gold point still selects λ = 1/2, and infinity is indicated by an arrow.';
@@ -188,7 +199,7 @@ export function createTourActions({selectSite, clearSelection, focusSite}) {
         await pause(950);
         if (signal.aborted) return;
         setValue('curve-twist', -1);
-        return 'At 7, points change from '+before+' to '+read('point-count')+' and trace from '+trace+' to '+read('frob-trace')+'. The complex torus keeps its shape.';
+        return 'At 7 the point count changes from '+before+' to '+read('point-count')+'. The Frobenius trace, 7 + 1 minus the count, changes from '+trace+' to '+read('frob-trace')+'. The complex torus keeps its shape.';
       }
       case 'descent': {
         for (const probe of byId('descent').querySelectorAll('input')) {
@@ -197,7 +208,7 @@ export function createTourActions({selectSite, clearSelection, focusSite}) {
           if (probe.value !== '31') await pause(800);
           if (signal.aborted) return;
         }
-        return 'Four simulated traces leave '+read('descent-count')+' candidates. '+read('survivors')+'.';
+        return 'The four simulated traces identify one twist from the 16 candidates. '+read('survivors')+'.';
       }
     }
   }

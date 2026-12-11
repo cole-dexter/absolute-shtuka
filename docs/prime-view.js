@@ -14,16 +14,16 @@ const readings = {
   vojta: {
     status:'Vojta · truncated boundary count', title:'From boundary contact to a height inequality',
     text:'The rational point x = a/c can meet 0, 1, or ∞ when reduced at a prime. Fine hoops record how deeply it meets that boundary. One gold collar marks the contact counted by Vojta’s truncated formula.',
-    formula:'N¹(D, x) = ∑ log p = log rad(abc)',
+    formula:'N¹(D, x) = log rad(abc)',
     foot:'D consists of 0, 1, and ∞. Each contact of positive depth contributes log p to the truncated sum. An empty site contributes zero.',
     question:'On the projective line with boundary D = {0, 1, ∞}, the truncated Vojta conjecture specializes to the abc height inequality. Here the height is log c and the truncated counting term is exactly log rad(abc).'
   },
   grh: {
     status:'GRH example · Dirichlet L-function', title:'From a local Euler factor to a question about zeros',
-    text:'The primitive quadratic character χ₋₄ assigns a sign to each odd prime. Teal marks +1, copper marks −1, and the neutral site at 2 has character zero.',
+    text:'Here the sign depends on the remainder after division by 4. Teal marks remainder 1 and sign +1. Copper marks remainder 3 and sign −1. The prime 2 has character zero.',
     formula:'L(s, χ₋₄) = ∏ₚ (1 − χ₋₄(p) p⁻ˢ)⁻¹   for Re(s) > 1',
     foot:'Colors encode χ₋₄(p). The table evaluates the displayed Euler factors at s = 2. The same L-function is used for every triple.',
-    question:'GRH predicts that every nontrivial zero of this L-function has real part 1/2. The full Euler product converges for Re(s) > 1. A finite product at s = 2 illustrates its local inputs and cannot locate its zeros.'
+    question:'The generalized Riemann hypothesis (GRH) predicts that every nontrivial zero of this L-function has real part 1/2. This experiment evaluates prime factors at s = 2, inside the region where the Euler product converges. Locating zeros requires information about the function on the critical strip.'
   }
 };
 
@@ -59,8 +59,8 @@ export function withPrimeLabels(model) {
   const ordered = ['0','1','∞'].map(boundary=>places.find(place=>place.boundary===boundary));
   return {...model,labels:ordered.map(place=>String(place.p)),
     names:ordered.map(place=>'Boundary '+place.boundary+' · depth '+place.depth),
-    details:ordered.map(place=>'For x = 3/128, prime '+place.p+' meets the boundary '+place.boundary+
-      ' with depth '+place.depth+'. It contributes one factor of '+place.p+' to the radical.'),
+    details:ordered.map((place,i)=>model.details[i]+' With the example labels, this mark represents prime '+place.p+
+      '. The point x = 3/128 meets '+place.boundary+' there with depth '+place.depth+'.'),
     foot:model.foot+' The numbered labels come from 3 + 125 = 128. Choosing these positions for its primes is illustrative.'};
 }
 

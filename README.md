@@ -1,73 +1,65 @@
 # Shtuka Observatory
 
-An interactive 3D guide to shtukas and elliptic curves. How much can you learn about a global object from what happens at a few marked places? Rotate a woven model of a proposed *absolute shtuka*, then follow a single thread through examples where the comparison can be calculated exactly.
+What can a few marked places tell you about a whole mathematical object? Shtuka Observatory is an interactive 3D guide to that question. Start with a woven sculpture, follow one thread to a marked place, then switch to examples where you can calculate exactly what happens there.
 
-**[Take the animated tour](https://cole-dexter.github.io/absolute-shtuka/#tour)** · [Open the 3D viewer](https://cole-dexter.github.io/absolute-shtuka/) · [Primes & global questions](https://cole-dexter.github.io/absolute-shtuka/#principles) · [Base, fibers & legs](https://cole-dexter.github.io/absolute-shtuka/#base) · [Try the Legendre experiment](https://cole-dexter.github.io/absolute-shtuka/#comparison) · [Read the research notes](RESEARCH.md)
+**[Take the animated tour](https://cole-dexter.github.io/absolute-shtuka/#tour)** · [Explore the viewer yourself](https://cole-dexter.github.io/absolute-shtuka/#observatory)
 
-[![A woven sculpture with three marked sites beside a period torus with a gold cycle.](docs/media/viewer-preview.jpg)](https://cole-dexter.github.io/absolute-shtuka/)
+[![Reading the shell. The inner weave represents the whole object, the blue grid gives each place an address, and a copper thread leads to one marked contact.](docs/media/shell-guide.jpg)](https://cole-dexter.github.io/absolute-shtuka/#base)
 
-For a physical example, open the [pendulum](https://cole-dexter.github.io/absolute-shtuka/#base/pendulum), press **Play swing**, and increase the release angle to see how much longer each swing takes. [View all four scenes together](docs/media/base-fibers-legs.jpg).
+## How to read the shell
 
-## Take the guided tour
+In arithmetic geometry, a *local* question asks what happens near one point or at one prime. A *global* question asks how those observations fit together. The shell gives you a way to move between the two viewpoints. Choose **Inner weave**, then **One contact**, to follow the same object from the whole to one marked place. [Open the cutaway shell](https://cole-dexter.github.io/absolute-shtuka/#base)
 
-Sixteen stops connect the proposed weave and shell to examples you can calculate. Watch the pendulum and its point move together, follow prime 5 through abc and Vojta, or see two complex tori with the same shape give different point counts at 7. Each stop has a demonstration you can replay. Use **Chapters** to jump anywhere, or copy the address to share that stop.
+| What you see | How to read it |
+| --- | --- |
+| A weave inside the cutaway | Imagine all the local data as one object. The gold trace on the weave stands for a rule that would compare those data. |
+| A copper thread running out to a ringed patch | Follow it to inspect one place where the comparison could change the local data. In a classical shtuka, such a marked place is called a *leg*. |
+| The blue gridded shell | The surface gives each patch a visible address. Its curvature, the distance to the weave, and the choice of three patches belong to the illustration. |
 
-Choose **Explore manually** on arrival to skip the guide. During a tour, **Exit tour** or **Escape** hands you the current model and camera. **Play tour** plays the demonstrations and advances between stops. You can pause, move the camera, or go backward at any time. The guide respects your device’s reduced-motion setting.
+To give a patch a concrete meaning, switch to the classical example. It uses arithmetic modulo 5, and its comparison rule multiplies by `t(t − 1)`. At `t = 1` the factor `t − 1` vanishes once, so that leg has order +1. Now double the multiplier. The two zeros and the pole stay in the same places, with the same orders, yet at `t = 2` the answer changes from 2 to 4. Even a perfectly accurate picture of those three orders leaves something about the whole rule undetermined. [Inspect the classical legs](https://cole-dexter.github.io/absolute-shtuka/#base/legs) · [Switch the multiplier](https://cole-dexter.github.io/absolute-shtuka/#tour/classical-multiplier)
 
-The [tangent rulers at prime 3](https://cole-dexter.github.io/absolute-shtuka/#tour/tangent-rulers) measure how the parameter changes on one branch of the degree-three correspondence. One unit at 3/128 maps to three units at 27/32. **Reverse** sends one unit back to one third of a unit. Open **Check the arithmetic** for the units and derivative used to place the marks.
+The absolute-shtuka sculpture is an independent interpretation inspired by Levent Alpöge’s December 2026 announcement of a candidate definition. The December 7 statement archive leaves the proposed comparison unspecified. The worked examples use established mathematics and state the assumptions behind each calculation. [Research notes and sources](RESEARCH.md#what-is-public)
 
-## Follow one prime through three questions
+## Choose an experiment
 
-The sculpture and shell can label their three marks with the primes of the worked example. Select a mark and follow its link to keep that prime in view. Start at **5** in the example `3 + 125 = 128`. Each reading uses a different property of this same prime.
+| Start here | Something you can try |
+| --- | --- |
+| [Base and fiber](https://cole-dexter.github.io/absolute-shtuka/#base/family) | A point on the parameter sphere selects a whole elliptic curve, drawn as a torus. Switch to the plane to keep the same curve in a new chart. Move the point to see the curve change. |
+| [Physical pendulum](https://cole-dexter.github.io/absolute-shtuka/#base/pendulum) | Play the swing. The angle and velocity of the bob determine the moving point on the curve. Increase the release angle and compare the predicted periods. |
+| [Arithmetic contacts](https://cole-dexter.github.io/absolute-shtuka/#arithmetic) | At prime 5, the number 3/128 meets the boundary value 1. The difference is 125/128, so three factors of 5 give the contact a depth of three. |
+| [Legendre comparison](https://cole-dexter.github.io/absolute-shtuka/#comparison) | Carry a loop around a puncture or map the torus onto a second torus. In the point-count experiment below it, flip the twist from +1 to −1. The two curves have the same complex shape, yet the number of points modulo 7 changes from 12 to 4. |
+| [Tangent rulers at 3](https://cole-dexter.github.io/absolute-shtuka/#comparison/rulers) | Measure a change **along the parameter line**. On the selected branch, one unit at 3/128 maps to three at 27/32. Reverse the map and one unit goes to a third. Open **Check the arithmetic** to see how each ruler is calibrated. |
+
+### One prime through three questions
+
+Keep prime **5** selected in the example `3 + 125 = 128` and switch readings. Each scene uses a different piece of information about the same prime.
 
 | Reading | What 5 contributes |
 | --- | --- |
-| [abc](https://cole-dexter.github.io/absolute-shtuka/#principles/abc) | Since 125 = 5³, the radical includes 5 once. The full radical is 2 × 3 × 5 = 30. |
-| [Vojta](https://cole-dexter.github.io/absolute-shtuka/#principles/vojta) | The point 3/128 meets the boundary value 1 at 5 with depth three. Counting that contact once contributes log 5 to the truncated count, the same log 5 that appears in log 30. |
-| [GRH](https://cole-dexter.github.io/absolute-shtuka/#principles/grh) | For the Dirichlet character χ₋₄, the value at 5 is +1. Its Euler factor at s = 2 is 25/24. GRH concerns the nontrivial zeros of the full L-function. |
+| [abc](https://cole-dexter.github.io/absolute-shtuka/#principles/abc) | The *radical* counts each distinct prime dividing the triple once. Although 125 = 5³, the factor at 5 is just 5. The full radical is 2 × 3 × 5 = 30. |
+| [Vojta](https://cole-dexter.github.io/absolute-shtuka/#principles/vojta) | A contact of depth three contributes 3 log 5 to the full count. Counting that place once gives log 5 in the *truncated* count. |
+| [Generalized Riemann hypothesis (GRH)](https://cole-dexter.github.io/absolute-shtuka/#principles/grh) | The chosen Dirichlet character assigns +1 to 5. At `s = 2` this supplies the factor 25/24 to an infinite product. GRH concerns the nontrivial zeros of the resulting L-function. |
 
-Add **7** to see a prime outside the triple’s boundary that still supplies an Euler factor. [Compare the three renderings side by side](docs/media/prime-readings.jpg). The local calculations are exact. Identifying these marked primes as legs of a proposed absolute shtuka remains a hypothesis.
+Add 7 in the last scene. It divides none of the three integers, yet it supplies a factor to the same L-function. [Compare the three readings side by side](docs/media/prime-readings.jpg)
 
-## Follow the gold thread
+## Tour and controls
 
-1. Open the [Legendre comparison](https://cole-dexter.github.io/absolute-shtuka/#comparison). The default example, `3 + 125 = 128`, gives an elliptic curve with parameter λ = 3/128. Its complex points form the torus on screen.
-2. Under **Cyclic isogeny**, select **Quotient by ⟨τ/3⟩**. This map sends the curve to one with parameter λ′ = 27/32. The gold loop winds three times around its image. The viewer draws its path once and labels it **×3**.
-3. Select **Around 0**. Following a loop around a puncture in the parameter space changes the gold winding from (0, 3) to (2, 3). **Clear** takes you back.
-4. Scroll to **One complex torus, two arithmetic forms**. At prime 7, switch **Quadratic twist** from +1 to −1. The source curve’s point count changes from 12 to 4 while its complex torus looks the same.
+The 16-stop tour animates the live models. **Chapters** jumps to any experiment. **Pause** lets you work through a stop at your own pace, and **Exit tour** or **Escape** leaves the current scene in your hands. Choose **Explore manually** on arrival to skip the tour. Visitors with reduced motion enabled start paused.
 
-## What each model shows
-
-A classical shtuka carries a bundle and a rule comparing it with its Frobenius pullback. The marked places where that rule can have zeros, poles, or other modifications are called its *legs*.
-
-| Model | What to look for |
-| --- | --- |
-| **Absolute candidate** | The woven surface represents a collection of local lattices. The three marked sites and the gold comparison thread illustrate one possible arrangement. |
-| **Base, fibers & legs** | Compare the nested-shell thought experiment with a torus fiber over the punctured Riemann sphere. Track an ideal pendulum’s motion as a point on a Legendre curve. In the classical shtuka over the field of five elements, inspect the marked zeros and pole. |
-| **Primes & global questions** | Switch among three readings of the same marked primes. Compare a boundary contact’s depth, its contribution to a radical, and a local factor of a Dirichlet L-function. |
-| **Legendre comparison** | A computed period ratio shapes the torus. Transport cycles around three punctures, explore degree-three quotients, and compare a point count with a period calculation of Frobenius. |
-| **Classical shtuka** | Two different comparison maps over the field of five elements have the same two zeros and one pole. Switch between them to see what the shared silhouette leaves out. |
-| **Arithmetic contacts** | For a coprime triple, inspect which primes meet 0, 1, or ∞. Switch to the pole order of the elliptic j-invariant to see how the same prime can register differently. |
-
-The absolute view is an independent visual interpretation. Levent Alpöge’s December 7, 2026 release announced a candidate notion of absolute shtuki. Its 41 public Lean files omit the definition. The research notes date the evidence, cite the announcement, and work through the mathematics behind the other views. [Sources and scope](RESEARCH.md#what-is-public)
-
-## Using the viewer
-
-Drag to orbit and pinch or scroll to zoom. Tap a marked site to inspect it. With the canvas focused, use the arrow keys to orbit and **+** or **−** to zoom. **Save image** exports the current view as a PNG.
+Drag to orbit and pinch or scroll to zoom. Tap a mark or choose it from the list to inspect it. With the canvas focused, use the arrow keys to orbit and **+** or **−** to zoom. **Save image** exports the scene as a PNG.
 
 ## Run locally
 
-The viewer is a static site. All geometry and arithmetic run in the browser. From the repository root, start a local server with Python 3.
+This is a static site with no install or build step. From the repository root, serve the `docs/` directory with Python 3.
 
 ```sh
 python3 -m http.server 8000 --directory docs
 ```
 
-Open [localhost:8000](http://localhost:8000/). GitHub Pages serves the same `docs/` directory from `main`. The renderer uses WebGL with a canvas fallback.
-
-To check the arithmetic and geometry, run the test suite with Node.js 22 or newer.
+Open [localhost:8000](http://localhost:8000/). GitHub Pages serves the same directory from `main`. The renderer uses WebGL with a canvas fallback. To check the arithmetic, geometry, and tour controls, run the tests with Node.js 22.7 or newer.
 
 ```sh
 node --test tests/*.mjs
 ```
 
-For a mathematical correction or a rendering bug, include the model, selected inputs, and what you expected to see. [Open an issue](https://github.com/cole-dexter/absolute-shtuka/issues)
+To report a mathematical correction, include the scene, inputs, and calculation. For a display or control problem, include the scene link, browser, and steps to reproduce it. [Open an issue](https://github.com/cole-dexter/absolute-shtuka/issues)

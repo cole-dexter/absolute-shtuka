@@ -47,7 +47,7 @@ export function createComparison(repaint) {
     const kernelMap = target.kernel==='real'?'A maps to 3A′ and B maps to B′.':'A maps to A′ and B maps to 3B′.';
     $('isogeny-detail').textContent = quotient
       ? 'Degree 3. '+kernelMap+' Source ('+v.join(', ')+') maps to '+target.multiplicity+' × ('+target.primitive.join(', ')+'). Gold traces the primitive image once.'
-      : 'The two displayed degree-3 quotients use the axes of the marked lattice. The other two cyclic kernels are oblique.';
+      : 'A degree-three quotient identifies points in groups of three. The selector offers two of the four possible groups of shifts, one along A and one along B.';
     if (target.kernel==='imaginary' && BigInt(numerator)*rationalExample.source[1] === BigInt(denominator)*rationalExample.source[0]) {
       $('isogeny-detail').textContent += ' On this branch the algebraic quotient gives λ′ = '+rationalExample.target.join('/')+' exactly, with kernel x-coordinate '+rationalExample.kernelX.join('/')+'.';
     }
@@ -90,12 +90,12 @@ export function createComparison(repaint) {
     $('point-count').textContent = sample.points;
     $('frob-trace').textContent = sample.trace;
     $('frob-polynomial').textContent = 'T² '+(sample.trace===0?'':(sample.trace>0?'− ':'+ ')+Math.abs(sample.trace)+'T ')+'+ '+p;
-    $('fiber-detail').textContent = 'λ ≡ '+sample.lambda+' mod '+p+' · '+(sample.ordinary?'ordinary':'supersingular')+' reduction';
+    $('fiber-detail').textContent = 'λ ≡ '+sample.lambda+' mod '+p+' · '+(sample.ordinary?'ordinary':'supersingular')+' reduction. The trace is '+p+' + 1 − '+sample.points+' = '+sample.trace+'.';
     const roots = unitRootComparison(sample);
     $('unit-roots').hidden = !roots;
     $('unit-explanation').textContent = roots
-      ? 'The hypergeometric period ratio and the lift of the point-count polynomial compute the same p-adic unit eigenvalue independently.'
-      : 'Both Frobenius slopes are positive at this supersingular fiber. The point-count polynomial still exists, and there is no unit root to compare.';
+      ? 'One calculation uses a period of the curve. The other uses the point count. Compare the two residues below. They give the unit root of the Frobenius polynomial to two base-'+p+' digits.'
+      : 'At this prime both roots have positive p-adic valuation. The point count still gives the polynomial above. A comparison of unit roots is available at an ordinary prime.';
     if (roots) {
       $('period-root').textContent = roots.periodRoot+' mod '+roots.modulus;
       $('count-root').textContent = roots.henselRoot+' mod '+roots.modulus;

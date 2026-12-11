@@ -1,6 +1,8 @@
 # What can we reconstruct about an absolute shtuka?
 
-**Evidence checked on December 10, 2026.** We can draw the local defects of an explicit shtuka, compute analogous data for rational numbers, and test whether those data determine a global comparison. They fail the uniqueness test even on a projective line. This sets a precise limit on a reconstruction from pictures of legs.
+Picture a single rule that works across a curve. At a few marked points it can behave differently. A classical shtuka gives this idea precise meaning. **If you know where the changes happen and how large they are, can you recover the rule?** Even in the simple classical example below, two different rules give the same visible marks.
+
+“Absolute shtuka” here refers to the candidate in Levent Alpöge’s December 2026 announcement. The shell is this project's interpretation. The classical example, the arithmetic of a rational point, and the elliptic-curve experiments each have their own definitions. You can check their calculations independently. [Guided tour](https://cole-dexter.github.io/absolute-shtuka/#tour) · [Public sources](#what-is-public)
 
 ## Three meanings of the fabric
 
@@ -10,7 +12,9 @@
 | Arithmetic example | A rational point on the three-punctured line, the primes where it meets the boundary, its contact orders, its height and radical | The placement and scale of primes around the sculpture |
 | Proposed absolute object | The question of whether a single arithmetic construction supplies such local and global data | The connected sculpture as a conjectural portrait. Its silhouette and number of apparent turns carry no confidence estimate |
 
-The mathematical meaning of “twist” in the classical view is pullback of a bundle along a specific map. There is no measured angle for a Frobenius pullback. A leg is a marked location where the comparison may have a defect. The projection from that location is how the viewer makes the defect visible. An arithmetic example and a classical example may therefore share a silhouette while describing different objects. [Scholze and Weinstein, *Berkeley Lectures on p-adic Geometry*, Definition 11.1.1](https://www.math.uni-bonn.de/people/scholze/Berkeley.pdf)
+**Read the shell from the inside out.** The weave gathers the data of one imagined object. The outer surface acts as a map of places where you could inspect it. Follow an outward thread to its patch. That endpoint represents a place where the comparison rule may change the local data. The sphere, its size and the length of the thread simply make the relationship visible. The cutaway lets you see both ends. [Open the shell](https://cole-dexter.github.io/absolute-shtuka/#base)
+
+In the classical model the mathematical “twist” is the pullback of a bundle along the Frobenius map on its parameter space. The comparison is invertible away from its marked places, called *legs*. At a leg you can record what changes. For example, the multiplier $t(t-1)$ vanishes once at $t=1$. The leg is the marked point itself. The length of its drawn branch is one way to display the order of vanishing. [See the classical legs](https://cole-dexter.github.io/absolute-shtuka/#base/legs) · [Scholze and Weinstein, *Berkeley Lectures on p-adic Geometry*, Definition 11.1.1](https://www.math.uni-bonn.de/people/scholze/Berkeley.pdf#page=100)
 
 ## How the picture connects to a measurement
 
@@ -24,7 +28,7 @@ The mathematical meaning of “twist” in the classical view is pullback of a b
 
 ## What is public
 
-On December 7, Alpöge announced a candidate notion of absolute shtuki. The accompanying archive contains 41 Lean files. The Waterloo catalogue records a statement and a proof placeholder in each file and no file defining item six. The archive published on December 7 is identified by SHA-256 `8320c39d8c43ba74d4ba5d3b2e3bb87a6340764d1c2e5d923d3f99f848636796`. We found no subsequently released definition attributable to Alpöge in the material checked for this edition. [Announcement](https://x.com/__alpoge__/status/2130080183470411888) · [Original archive](https://alpo.ge/statements_only.tar.gz) · [Waterloo catalogue and file inventory](https://www.math.uwaterloo.ca/~mrubinst/alpoge_41_statements/) · [Independent archive fingerprint](https://jkbennitt.github.io/math-release-atlas/source/independent/)
+In his December 7, 2026 announcement, Levent Alpöge listed a candidate notion of absolute shtuki as item six. The accompanying archive contains 41 files written in Lean, a language used to state and check mathematics. Each file states a theorem and leaves its proof as a placeholder. None gives a definition for item six. The independent reconstructions below interpret these materials. The December 7 archive has SHA-256 `8320c39d8c43ba74d4ba5d3b2e3bb87a6340764d1c2e5d923d3f99f848636796`. [Announcement](https://x.com/__alpoge__/status/2130080183470411888) · [Original archive](https://alpo.ge/statements_only.tar.gz) · [Waterloo catalogue and file inventory](https://www.math.uwaterloo.ca/~mrubinst/alpoge_41_statements/) · [Independent archive fingerprint](https://isitsolved.com/claims/3845)
 
 Two public efforts suggest different experiments.
 
@@ -43,7 +47,7 @@ Even the determinant fails to capture local structure in higher rank. On the tri
 
 ## An exact arithmetic reconstruction from one triple
 
-For coprime positive integers $a+b=c$, reduce the section $[a:c]$ of $\mathbb P^1_{\mathbb Z}$ at each finite prime. A prime dividing $a$, $b$ or $c$ meets the boundary section $0$, $1$ or $\infty$, respectively. At each such prime, the corresponding factor's exponent is the intersection multiplicity. The three integers are pairwise coprime, so these cases are disjoint. The symbol $\infty$ here is a **point on the projective line**. A finite prime can reduce to that point. The real absolute value on $\mathbb Q$ is a separate archimedean place. [Arithmetic radical and height conventions, §II](https://www.math.uwaterloo.ca/~mrubinst/alpoge_41_statements/)
+For coprime positive integers $a+b=c$, reduce the section $[a:c]$ of $\mathbb P^1_{\mathbb Z}$ at each finite prime. At a prime dividing $a$, $b$ or $c$, the section meets $0$, $1$ or $\infty$, respectively. At each such prime, the corresponding factor's exponent is the intersection multiplicity. The three integers are pairwise coprime, so these cases are disjoint. The symbol $\infty$ here is a **point on the projective line**. A finite prime can reduce to that point. The real absolute value on $\mathbb Q$ is a separate archimedean place. [Arithmetic radical and height conventions, §II](https://www.math.uwaterloo.ca/~mrubinst/alpoge_41_statements/)
 
 With $3+125=128$ and $x=3/128$, the three contacts are as follows.
 
@@ -122,7 +126,7 @@ Impose the additional hypothesis that this character is unramified outside $2,3,
 
 ### Recovering an ordinary Frobenius eigenvalue from the period series
 
-This gives the candidate a numerical test independent of the complex winding picture. Write $F_N(z)=\sum_{k=0}^{N-1}\binom{2k}{k}^2(z/16)^k$. At a good ordinary odd prime let $s$ be the Teichmüller lift of the reduced parameter through precision $p^2$. The signed quotient $(-1)^{(p-1)/2}F_{p^2}(s)/F_p(s^p)$ computes the untwisted Frobenius unit eigenvalue modulo $p^2$; multiply by the quadratic character of $d$ for the constant twist. The denominator is a unit on the ordinary locus. Supersingular fibers have no unit root. [Beukers and Vlasenko, equation (1) and Remark 3.3](https://arxiv.org/pdf/1907.10390) · [Kedlaya, Theorems 0.3.5 and 0.3.8](https://assets.cambridge.org/97810091/23341/excerpt/9781009123341_excerpt.pdf)
+On a known Legendre fiber, a period calculation predicts an arithmetic quantity that can be checked by counting points. Write $F_N(z)=\sum_{k=0}^{N-1}\binom{2k}{k}^2(z/16)^k$. At a good ordinary odd prime let $s$ be the Teichmüller lift of the reduced parameter through precision $p^2$. The signed quotient $(-1)^{(p-1)/2}F_{p^2}(s)/F_p(s^p)$ computes the untwisted Frobenius unit eigenvalue modulo $p^2$; multiply by the quadratic character of $d$ for the constant twist. The denominator is a unit on the ordinary locus. Supersingular fibers have no unit root. [Beukers and Vlasenko, equation (1) and Remark 3.3](https://arxiv.org/pdf/1907.10390) · [Kedlaya, Theorems 0.3.5 and 0.3.8](https://assets.cambridge.org/97810091/23341/excerpt/9781009123341_excerpt.pdf)
 
 At $x=3/128$ and $p=7$, the residue is 5 and $s=19\pmod{49}$. Direct sums give numerator 2 and denominator 39, hence the signed quotient is $-2/39=10\pmod{49}$. Independently, counting points gives $T^2+4T+7$, whose unique unit root modulo 49 is 10. The opposite quadratic twist gives 39 by both methods. This calculation recovers one local eigenvalue to stated precision, with the Legendre family and its normalization as inputs. It supplies neither a global arithmetic comparison matrix nor a bound on heights.
 
@@ -143,5 +147,13 @@ Substitution shows that $z=1/(1-t^2)$ and $\alpha(t)=x=(2t+1)/[(1-t)(1+t)^3]$ so
 For $g(z)=z(z-1)(z-x)$, Vélu's formula sends each marked root $r$ to $f(r)=2g(z)/(z-r)^2+2(1+x)-4z-r$. The target Legendre parameter is therefore $\beta(t)=(f(x)-f(0))/(f(1)-f(0))=(2t+1)^3/[(1-t)^3(1+t)]$. [Bostan, Morain, Salvy and Schost, Vélu’s formulas](https://www.ams.org/mcom/2008-77-263/S0025-5718-08-02066-8/S0025-5718-08-02066-8.pdf#page=9)
 At $t=-5$, the source is $3/128$, its selected kernel has $z=-1/24$, and the target is $27/32$. The involution $t\mapsto -(t+2)/(2t+1)$ exchanges $\alpha,\beta$ and sends this example to $t=-1/3$, with the endpoints reversed.
 The two shears modulo 3 act by three-cycles with different fixed kernels. They generate $A_4$, the rotation group of a tetrahedron, on the four sheets.
+
+**What the two rulers measure.** The winding number counts how a loop on the torus maps through the quotient. The rulers instead measure an infinitesimal change in the parameter of the family. To reproduce the display, use the tangent unit $u_x=ab/(cR)$ in the coordinate $x=a/c$, with $b=c-a$ and $R=\operatorname{rad}(abc)$ the product of the distinct primes dividing $abc$. This is the unit chosen for this arithmetic model.
+
+At $t=-5$, both triples have $R=30$. Their units are $25/256$ at $3/128$ and $9/64$ at $27/32$. Differentiating the two parameter formulas above gives $\alpha'(-5)=25/1536$ and $\beta'(-5)=9/128$. A forward tangent is therefore multiplied by $\beta'/\alpha'=108/25$, giving
+
+$$\frac{108}{25}\cdot\frac{25}{256}=\frac{27}{64}=3\cdot\frac{9}{64}.$$
+
+The forward map reaches every third target tick. The reverse map sends one target tick to one third of a source tick. The factor three is invertible at every prime other than 3, which singles out 3 as the prime where the two integral tangent lattices differ under this map. The underlying branch and the ruler units are specified inputs to this calculation. [Try the tangent rulers](https://cole-dexter.github.io/absolute-shtuka/#tour/tangent-rulers)
 
 **Where arithmetic Frobenius appears in the formula.** Reduce the two rational functions on this chart modulo 3. Since $2t+1=1-t$ there, cancellation gives $\alpha(t)=(1+t)^{-3}$ and $\beta(t)=(1+t)^{-1}$. Thus $\alpha=\beta^3$ as functions in $\mathbf F_3(t)$. On the open set where both parameters give smooth fibers this is the transpose of the Frobenius graph in the parameter line. The reversed correspondence exchanges the two projections. This computation on one chart does not describe the full integral model. In particular, the displayed rational example $3/128\mapsto27/32$ specializes to the puncture 0 at 3. Its separate ordinary Frobenius experiment uses the good prime 7. [Milne, *Modular Functions and Modular Forms*, §10](https://www.jmilne.org/math/CourseNotes/MF.pdf#page=105)

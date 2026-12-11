@@ -79,6 +79,25 @@ test('the cutaway has three connectors from the sculpture to distinct points on 
   }
 });
 
+test('shell highlights retain all pick targets and distinguish the selected strand from the global trace',()=>{
+  const original=buildBaseGeometry({scene:'analogy'});
+  const trace=g=>g.paths.find(path=>path.closed && Math.abs(path.radius-.014*.59)<1e-10).color;
+  const rim=g=>g.paths.find(path=>path.closed && path.radius===.026).color;
+  const leads=g=>g.paths.filter(path=>path.points.length===2 && path.radius===.022).map(path=>path.color);
+  const [copper]=leads(original);
+  assert.notDeepEqual(trace(original),copper);
+  for(const part of ['weave','shell','contact']){
+    const current=buildBaseGeometry({scene:'analogy',shellPart:part,contact:1});
+    assert.deepEqual(current.anchors,original.anchors);
+    assert.deepEqual(current.positions,original.positions);
+    assert.equal(trace(current).every((c,i)=>c===trace(original)[i]),part==='weave');
+    assert.equal(rim(current).every((c,i)=>c===rim(original)[i]),part==='shell');
+    for(const [index,color] of leads(current).entries()){
+      assert.equal(color.every((c,i)=>c===copper[i]),part==='contact' && index===1);
+    }
+  }
+});
+
 test('the affine chart places λ proportionally between 0 and 1, omits infinity, and keeps the torus fixed',()=>{
   for(const lambda of [1/8,1/2,7/8]){
     const planar=buildBaseGeometry({scene:'family',chart:'plane',lambda});

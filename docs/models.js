@@ -1,4 +1,6 @@
 export const sources = [
+  ['abc and truncated boundary counts', 'Paul Vojta · A more general abc conjecture · §2', 'https://arxiv.org/abs/math/9806171'],
+  ['Dirichlet L-functions and Euler products', 'NIST Digital Library of Mathematical Functions · §25.15', 'https://dlmf.nist.gov/25.15'],
   ['Monodromy of the Legendre family', 'Chao Li · notes from Stefan Patrikis’s course · Example 23', 'https://www.math.columbia.edu/~chaoli/docs/PureMotives.html'],
   ['Periods and the arithmetic–geometric mean', 'NIST Digital Library of Mathematical Functions · §19.8', 'https://dlmf.nist.gov/19.8'],
   ['The arithmetic fundamental group', 'The Stacks Project · §58.14', 'https://stacks.math.columbia.edu/tag/0BTU'],
@@ -13,23 +15,23 @@ export const sources = [
 export const modes = {
   absolute: {
     title:'Absolute shtuka', status:'Conjectural interpretation',
-    text:'A fabric of local lattices with three marked sites. The gold thread imagines a rule comparing them across the whole object.',
+    text:'Imagine recording which values count as integral at each prime. The weave pictures these local records together. The gold trace stands for a proposed rule comparing the object with a transformed copy.',
     labels:['A','B','C'], names:['First marked site','Second marked site','Third marked site'],
     orders:[1,1,1],
-    details:['A marked site stands for a possible local defect. Its position on the ribbon is a drawing choice.','A comparison could change a local lattice here. The public statements leave its action unspecified.','Three sites illustrate one configuration. The proposed theory has no publicly specified number of legs.'],
+    details:['This mark indicates a place to inspect. A comparison could carry the allowed values here onto a smaller grid.','Here the same comparison could have a different effect on the local data. The distance between the marks is a drawing choice.','This is the third site chosen for this sculpture. The drawing uses three to make them easy to follow.'],
     formula:'Local lattices · global comparison?',
-    foot:'The loop, its twist, and the three branches are a spatial metaphor. The absolute comparison is unknown.'
+    foot:'The loop, its twist, and the three branches are drawing choices. Try changing the visual twist and watching what happens to the marked sites.'
   },
   comparison: {
     title:'Legendre comparison', status:'Exact complex fiber · projected to 3D',
-    text:'This smooth elliptic fiber has two independent cycles. The marked points 0, 1 and ∞ belong to its parameter space. Traveling around them changes a cycle on the fiber.',
+    text:'One value of λ selects the elliptic curve drawn here as a torus. The teal and copper loops mark its two basic winding directions. Take λ around a missing value and watch how the gold loop returns.',
     labels:[], names:[], orders:[], details:[],
     formula:'Eλ(ℂ) ≅ ℂ / (ℤ + τℤ)',
-    foot:'The marked flat torus has the computed period ratio. Its mesh is a stereographic image of a product of circles in four dimensions. The gold winding shows the transported homology class.'
+    foot:'The pair (a, b) counts windings along A and B. The torus proportions come from the computed period ratio. The mesh projects a product of circles from four dimensions into three.'
   },
   classical: {
     title:'Function-field shtuka',status:'Defined example',
-    text:'A trivial line bundle on the projective line over 𝔽₅. Multiplication by f compares it with its Frobenius pullback away from three marked points.',
+    text:'Work in arithmetic modulo 5. At each place on the curve, the comparison multiplies a local value by f. The marked places show where this multiplier has a zero or a pole.',
     labels:['0','1','∞'],names:['Zero at t = 0','Zero at t = 1','Pole at infinity'],
     orders:[1,1,-2],
     details:['A simple zero contributes +1. Multiplication by f is invertible on the punctured neighborhood.','The factor t − 1 contributes a second simple zero.','With local coordinate u = 1/t, the leading term has order −2. The three signed orders sum to zero.'],
@@ -38,7 +40,7 @@ export const modes = {
   },
   arithmetic: {
     title:'Arithmetic contacts',status:'Computed example',
-    text:'Reduce a rational point on the projective line at each prime. Each highlighted prime meets one of the three boundary values 0, 1, or ∞.',
+    text:'Write x = a/c with a + b = c. A prime divisor of a sends x to 0 when you reduce modulo that prime. A divisor of b sends x to 1, and a divisor of c sends x to ∞ on the projective line.',
     foot:'Each prime contributes once to the radical. Depth measures contact multiplicity. Treating these contacts as absolute legs is a hypothesis.'
   }
 };
@@ -63,7 +65,7 @@ export function arithmeticModel(id){
    // At each contact prime, a²+ab+b² is a unit. Thus v_p(j) follows
    // from j = 2^8 (a²+ab+b²)^3 / (abc)^2 even at the prime 2.
    jOrders:values.map(({p,depth})=>(p===2?8:0)-2*depth),
-   details:values.map(v=>'At '+v.p+', the coordinate '+v.local+' has valuation '+v.depth+'. The section x = '+a+'/'+c+' meets '+v.boundary+' with this multiplicity.'),
+   details:values.map(v=>'For x = '+a+'/'+c+', the local coordinate '+v.local+' has '+v.depth+' '+(v.depth===1?'factor':'factors')+' of '+v.p+' in its reduced numerator. This gives contact depth '+v.depth+' at '+v.boundary+'.'),
    formula:a+' + '+b+' = '+c+'   ·   rad(abc) = '+primes.reduce((x,y)=>x*y,1),foot:modes.arithmetic.foot
  };
 }

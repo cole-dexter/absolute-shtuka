@@ -27,7 +27,7 @@ export function createTangentRulers(host) {
     <output class="tr-reading" aria-live="polite"></output>
     <details class="tr-calculation">
       <summary>Check the arithmetic</summary>
-      <p>At x = a/c, put b = c − a. One tangent unit is ab/[c · rad(abc)], where the radical multiplies each distinct prime once. Both triples here have radical 2 × 3 × 5 = 30.</p>
+      <p>Write x = a/c in lowest terms and put b = c − a. This ruler uses ab/[c · rad(abc)] as one unit of tangent change in x. The radical multiplies each distinct prime once, giving 2 × 3 × 5 = 30 at both ends. The derivative compares the two parameters on the branch through t = −5.</p>
       <p data-equation></p>
     </details>`;
   const el = selector => host.querySelector(selector);

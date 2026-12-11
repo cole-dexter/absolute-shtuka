@@ -3,28 +3,28 @@ export const tourStops = [
   {
     id: 'woven-model', chapter: 'The proposed object', route: '#observatory', action: 'weave',
     title: 'Read the woven model',
-    text: 'A lattice is a grid of allowed values. Imagine one at each prime. In this sketch, the ribbon gathers them into one picture. The gold thread stands for the missing rule that would compare them.',
+    text: 'What can measurements at individual places tell us about a whole object? Imagine that each prime supplies a grid of allowed values, called a lattice. The weave gathers them together. The gold trace imagines a rule comparing the object with a transformed copy.',
     cue: 'Change the visual twist',
     result: 'The fabric can turn while the same three marks stay attached. Its twist and its number of legs are choices made for this drawing.'
   },
   {
     id: 'shell-contacts', chapter: 'The proposed object', route: '#base', action: 'shell',
-    title: 'Follow a thread to the shell',
-    text: 'Trace a thread from the inner weave to a patch on the cutaway sphere. This is the shell analogy. It gives each attachment a visible location and lets us ask what a contact could measure.',
-    cue: 'Inspect a shell contact',
-    result: 'The patch marks an attachment in the sketch. Giving it a physical meaning would require a rule connecting its location to a measurement.'
+    title: 'Where can the rule change?',
+    text: 'Picture the shell as a map of places to inspect. The gold trace on the inner weave stands for one comparison rule across the object. A copper thread points to a ring on the map, marking a place where that rule could change the local data.',
+    cue: 'Follow the weave to a marked place',
+    result: 'The ring answers “where?” An example with a known rule can also answer “what happens there?” In the classical model, multiplying by t(t − 1) gives a simple zero at t = 0.'
   },
   {
     id: 'parameter-sphere', chapter: 'Base and fiber', route: '#base/family', action: 'chart',
     title: 'Find the address of a curve',
-    text: 'Here the sphere has a mathematical meaning. Each allowed point λ is the address of an entire elliptic curve, drawn as a torus. The three punctures mark parameters where the family ceases to be smooth.',
+    text: 'This sphere is the complex plane with one point added at infinity. Each allowed value λ selects an entire elliptic curve, drawn as a torus. The values 0, 1 and ∞ are excluded from this smooth family.',
     cue: 'Switch the coordinate chart',
     result: 'A sphere and a plane can describe the same finite parameter λ. In the plane, infinity has no finite position. The torus over λ keeps its shape when you switch charts.'
   },
   {
     id: 'vary-the-fiber', chapter: 'Base and fiber', route: '#base/family', action: 'fiber',
     title: 'Move the address, change the fiber',
-    text: 'The gold guide links the chosen λ to its torus. A fiber is everything above one address. Moving λ selects a different curve and changes the ratio between its two basic periods.',
+    text: 'The gold arrow takes every point of the torus to the same address, λ. The entire torus over that address is called a fiber. Change λ and watch how the proportions of the torus respond.',
     cue: 'Change the parameter λ',
     result: 'Watch the gold point move and the torus change shape. The displayed period ratio gives you a number to compare between fibers.'
   },
@@ -38,7 +38,7 @@ export const tourStops = [
   {
     id: 'defined-legs', chapter: 'A leg you can calculate', route: '#base/legs', action: 'leg',
     title: 'See what makes a place a leg',
-    text: 'In this classical shtuka, the comparison multiplies by t(t − 1) over the field of five elements. It is invertible away from three places. Two simple zeros have order +1. The pole at infinity has order −2.',
+    text: 'Now the marked places have a rule you can calculate. Multiply by t(t − 1), using arithmetic modulo 5. At an ordinary place this can be undone. At 0 and 1 the multiplier vanishes once. At infinity it has a double pole.',
     cue: 'Inspect the pole at infinity',
     result: 'Use the local coordinate u = 1/t near infinity. The comparison becomes (1 − u)/u². The two powers downstairs account for the order −2.'
   },
@@ -73,7 +73,7 @@ export const tourStops = [
   {
     id: 'grh-euler-factor', chapter: 'One prime, three questions', route: '#principles/grh', action: 'euler',
     title: 'Give each prime an Euler factor',
-    text: 'Now the object is a Dirichlet L-function. A character assigns a sign to each odd prime. Even 7, which divides none of our three integers, contributes a factor to this product.',
+    text: 'Change questions again. A Dirichlet L-function has a product with a factor for each prime. Here an odd prime gets a plus sign if its remainder on division by 4 is 1, and a minus sign if it is 3. What factor does 7 contribute?',
     cue: 'Inspect the factor at 7',
     result: 'At 7 the character is −1, giving the factor 49/50 at s = 2. GRH concerns the nontrivial zeros of the whole L-function. This scene displays individual inputs to its Euler product.'
   },
@@ -101,7 +101,7 @@ export const tourStops = [
   {
     id: 'arithmetic-twist', chapter: 'A known global comparison', route: '#comparison', action: 'frobenius',
     title: 'Distinguish two identical complex views',
-    text: 'A quadratic twist changes the equation by a sign. The two complex tori are isomorphic. Counting points using arithmetic modulo 7 gives a way to distinguish the original curve from its twist.',
+    text: 'These two equations differ by a sign. Over the complex numbers, multiplying the vertical coordinate by i turns one curve into the other. Modulo 7 there is no square root of −1. Count the points to see what changes.',
     cue: 'Compare the point counts',
     result: 'The +1 form has 12 points at 7 and the −1 form has 4. Their Frobenius traces are −4 and +4. The period calculation below independently checks a Frobenius eigenvalue modulo 49.'
   },
