@@ -36,6 +36,7 @@ export function createNavigationMotion() {
     const experiment = {
       '#research/height': '#height-window > details > summary',
       '#research/nodes': '#node-heading',
+      '#research/isogenies': '#prime-check-heading',
       '#observatory/local': '#local-leg > summary',
       '#comparison/hodge': '.hodge-tilt > summary',
       '#comparison/norms': '.isogeny-comparison > summary'

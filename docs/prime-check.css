@@ -1,0 +1,58 @@
+#prime-check-heading { scroll-margin-top: 1rem; }
+#prime-check {
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--teal);
+  margin: 1.1rem 0;
+  padding: clamp(.75rem, 2.7vw, 1.5rem);
+  font-size: .95rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.pc-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; }
+.pc-options label { font-weight: 600; }
+.pc-options select {
+  display: block;
+  margin-top: .35rem;
+  appearance: auto;
+  padding: .55rem;
+  font-size: 1rem;
+  font-weight: 400;
+}
+.pc-extension { display: flex; align-items: center; gap: .6rem; cursor: pointer; min-height: 44px; margin-top: .25rem; }
+.pc-extension input { margin: 0; width: 1.15rem; height: 1.15rem; accent-color: var(--teal); flex-shrink: 0; }
+#pc-field { color: var(--muted); }
+.pc-depth {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto auto;
+  align-items: center;
+  text-align: right;
+  gap: .45rem clamp(.5rem, 2.5cqi, 1.25rem);
+  margin: 1rem 0 1.25rem;
+}
+.pc-depth > span:nth-child(-n+4) { color: var(--muted); font-size: .85rem; }
+.pc-depth b { font-weight: 500; text-align: left; }
+.pc-depth strong { color: var(--teal); }
+.pc-depth i {
+  height: .8rem;
+  background: linear-gradient(to right, var(--teal) var(--used), var(--line) var(--used) var(--extent), transparent var(--extent));
+  border-bottom: 1px solid var(--line);
+}
+.pc-result {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.25rem;
+  align-items: baseline;
+  padding: .75rem 0;
+  border-block: 1px solid var(--line);
+}
+.pc-result b { margin-left: .2rem; font: 1.65rem var(--serif); }
+.pc-result strong { margin-left: auto; color: var(--teal); }
+.pc-gap .pc-result strong { color: var(--gold, #904519); }
+#prime-check details { margin: .8rem 0; }
+#prime-check summary { font-weight: 600; cursor: pointer; }
+@container (max-width: 30rem) {
+  .pc-options { grid-template-columns: 1fr; }
+  .pc-result { gap: .2rem 1rem; }
+  .pc-result strong { flex-basis: 100%; }
+}

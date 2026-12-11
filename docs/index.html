@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="./height-window.css">
 <link rel="stylesheet" href="./cover.css">
 <link rel="stylesheet" href="./node-sieve.css">
+<link rel="stylesheet" href="./prime-check.css">
 <link rel="stylesheet" href="./navigation-motion.css?v=motion-1">
 <link rel="stylesheet" href="./tour-motion.css?v=desktop-1">
 <link rel="stylesheet" href="./assembly-controls.css?v=identity-1">
@@ -231,6 +232,7 @@
     <p id="cover-local"></p>
     <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/RESEARCH.md#when-two-tests-force-one-count-per-prime">Read the assumptions and proof</a>
   </details>
+  <a href="#research/isogenies">Does it work for other degrees?</a>
   <a href="#research/nodes">Why can one prime count just once?</a>
 </section>
 <div id="unified-side" hidden></div>
@@ -295,8 +297,39 @@
 <div class="researchgrid"><article>
 <h2>What could force a prime to count just once?</h2>
 <p>Try following three points on one torus to a single point on another. Across this family of degree-three maps, two measurements agree. One measures how a small step along the parameter line changes. The other measures a ratio of areas computed with integral differentials.</p>
-<p>Both curves in each pair have the same set of contact primes. Counting each prime twice also gives agreement. We can narrow the choice by asking whether differentials stay integral when pulled up to a larger number field and traced back. Under these two tests, a positive integer weight depending only on the prime and contact depth must equal one. This is a result about a specified class of rulers. The proposed arithmetic base and a uniform height bound remain open.</p>
+<p>Both curves in each pair have the same set of contact primes. Counting each prime twice also gives agreement. A second test asks whether differentials stay integral when pulled up to a larger number field and traced back. If a positive integer weight depends only on the rational prime and contact depth and uses the same rule in every field, the two tests force one count. Letting the rule depend on the field changes the answer.</p>
 <a class="jump" href="#correspondence">Move three points together</a> <a class="jump" href="https://github.com/cole-dexter/absolute-shtuka/blob/main/RESEARCH.md#when-two-tests-force-one-count-per-prime">Read the conditional proof</a>
+<h2 id="prime-check-heading" tabindex="-1">Does the comparison survive a change of field?</h2>
+<p>Measure the same map in two ways. Follow a small step on the parameter line, then pull a differential back along the map. The numbers below count powers of the local prime in each result. A negative number means those powers occur in the denominator.</p>
+<section id="prime-check" aria-labelledby="prime-check-heading">
+  <div class="pc-options">
+    <label>Map and prime<select id="pc-map"></select></label>
+    <label>Contact rule<select id="pc-rule">
+      <option value="once">Count once</option>
+      <option value="cap">Cap at v(2) above 2</option>
+      <option value="depth">Full depth</option>
+    </select></label>
+  </div>
+  <label class="pc-extension"><input type="checkbox" id="pc-extend"><span id="pc-extension"></span></label>
+  <div id="pc-field"></div>
+  <div class="pc-depth" aria-label="Contact depth and amount counted">
+    <span></span><span></span><span>Depth</span><span>Count</span>
+    <b>Source</b><i id="pc-source-bar" aria-hidden="true"></i><span id="pc-source-depth"></span><strong id="pc-source-count"></strong>
+    <b>Target</b><i id="pc-target-bar" aria-hidden="true"></i><span id="pc-target-depth"></span><strong id="pc-target-count"></strong>
+  </div>
+  <div class="pc-result" role="status" aria-atomic="true">
+    <span>Tangent <b id="pc-tangent"></b></span><span>Differential <b id="pc-differential"></b></span><strong id="pc-gap"></strong>
+  </div>
+  <p id="pc-note"></p>
+  <details><summary>Check the calculation</summary>
+    <p>Depth measures how closely a parameter approaches 0, 1 or infinity. The green part of each bar shows how much we count. The number v(p) records how many local prime factors occur in p. The capped rule takes the smaller of depth and v(2) above 2 and counts once at other contact primes.</p>
+    <p>For the tangent, start with the logarithmic derivative, add the change in the denominator, subtract the source count and add the target count. For the differential, double the exponent of the pullback multiplier and subtract the exponent of the degree.</p>
+    <p id="pc-math"></p>
+    <p id="pc-trace"></p>
+  </details>
+  <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/ISOGENIES.md">Read the proof and reproduce the examples</a>
+</section>
+<p>The comparison works for every odd degree when the map carries the three marked points of order two to the target. For a test of its limits, try degree 2 before and after adjoining √2. Then try degree 3 with the extension and switch between the first two counting rules. Both rules pass there even though the counts differ.</p>
 <h2 id="node-heading" tabindex="-1">One condition per prime</h2>
 <p>There’s another way to see the number 30 in 3 + 125 = 128. In a related pair of elliptic curves, two branches meet at each singular point called a node. All the nodes above a given prime impose the same remainder condition. Try switching primes off and on.</p>
 <div id="node-sieve"></div>
@@ -327,4 +360,4 @@
 <a class="jump" href="#arithmetic">Inspect the prime contacts</a></article><section class="sources"><h2>Sources</h2><div id="sources"></div></section></div></main>
 <footer><span>Shtuka Observatory</span><a href="#research">Evidence &amp; sources</a><a href="https://github.com/cole-dexter/absolute-shtuka">Project on GitHub</a></footer>
 <noscript><p>This interactive guide uses JavaScript to draw and move its models. <a href="https://github.com/cole-dexter/absolute-shtuka#readme">Read the illustrated introduction on GitHub.</a></p></noscript>
-<script type="module" src="./app.js?v=cover-1"></script></body></html>
+<script type="module" src="./app.js?v=local-1"></script></body></html>

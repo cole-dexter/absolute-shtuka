@@ -57,6 +57,7 @@ The absolute-shtuka sculpture is an independent interpretation inspired by Leven
 | [Tangent rulers at 3](https://cole-dexter.github.io/absolute-shtuka/#comparison/rulers) | Measure a change **along the parameter line**. On the selected branch, one unit at 3/128 maps to three at 27/32. Reverse the map and one unit goes to a third. Open **Check the arithmetic** to see how each ruler is calibrated. |
 | [The Hodge line](https://cole-dexter.github.io/absolute-shtuka/#comparison/hodge) | Change an infinitesimal direction in the base. Compare how the line of holomorphic differentials responds at the two marked elliptic curves. |
 | [Differentials across the quotient](https://cole-dexter.github.io/absolute-shtuka/#comparison/norms) | Read what the degree-three map does to an integral differential at 3, then see how the same map changes its squared norm on the complex torus. |
+| [Isogenies over number fields](https://cole-dexter.github.io/absolute-shtuka/#research/isogenies) | Try degrees 5 and 7 at ramified primes. Then [try degree 2](https://cole-dexter.github.io/absolute-shtuka/#research/isogenies?map=two) and adjoin √2 to reverse the discrepancy. [Proof, assumptions and counterexamples](ISOGENIES.md) |
 | [One condition per prime](https://cole-dexter.github.io/absolute-shtuka/#research/nodes) | Switch 2, 3 and 5 on and off. Watch 30 possible remainders narrow to one, then check whether the closest choices on the two curves correspond. |
 | [Fixed primes, growing height](https://cole-dexter.github.io/absolute-shtuka/#research/height) | Change the triple while keeping the same four prime readings. Track how close the real point is to the boundary and how large its numerator and denominator become. |
 
@@ -96,6 +97,14 @@ Open [localhost:8000](http://localhost:8000/). GitHub Pages serves the same dire
 
 ```sh
 node --test tests/*.mjs
+```
+
+The independent isogeny checks use exact arithmetic with the Python 3 standard library.
+
+```sh
+python3 scripts/check_five.py
+python3 scripts/check_seven.py
+python3 scripts/check_two.py
 ```
 
 To report a mathematical correction, include the scene, inputs, and calculation. For a display or control problem, include the scene link, browser, and steps to reproduce it. [Open an issue](https://github.com/cole-dexter/absolute-shtuka/issues)
