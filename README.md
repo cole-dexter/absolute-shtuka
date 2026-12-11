@@ -2,7 +2,7 @@
 
 What can a few marked places tell you about a whole mathematical object? Shtuka Observatory is an interactive 3D guide to that question. Start with a woven sculpture, follow one thread to a marked place, then switch to examples where you can calculate exactly what happens there.
 
-**[Explore the unified model](https://cole-dexter.github.io/absolute-shtuka/#unified)** · [Take the animated tour](https://cole-dexter.github.io/absolute-shtuka/#tour) · [Inspect the woven model](https://cole-dexter.github.io/absolute-shtuka/#observatory)
+**[Explore the unified model](https://cole-dexter.github.io/absolute-shtuka/#unified)** · [See the bare form](https://cole-dexter.github.io/absolute-shtuka/#unified/bare) · [Take the animated tour](https://cole-dexter.github.io/absolute-shtuka/#tour)
 
 ## See how the models connect
 
@@ -11,6 +11,12 @@ What can a few marked places tell you about a whole mathematical object? Shtuka 
 Start at the prime contacts on the lower rim and follow the gold path to the torus. The fraction **3/128** from the triple **3 + 125 = 128** selects an elliptic curve. Follow the turquoise branch to the pendulum. A release angle of about **17.6°** selects that same curve, and the swing traces one of its real ovals. The dashed threads show the proposed links back to the woven center. Tap a small ring or choose a part under **Inspect the model** for a closer view and its calculation. [Explore the connections](https://cole-dexter.github.io/absolute-shtuka/#unified)
 
 The **4D rotation** control lets you see a higher-dimensional construction at work. The torus is intrinsically a surface. We place it in four real coordinates, turn it there, then project the result into three dimensions. Its outline can change while its period ratio and arithmetic stay fixed. Dragging the camera lets you orbit the resulting 3D scene.
+
+## The bare form
+
+[![One ribbed surface twists around a central opening and flares into three mouths.](docs/media/bare-form.jpg)](https://cole-dexter.github.io/absolute-shtuka/#unified/bare)
+
+Choose **Bare form** to see the sculpture on its own. The grain runs from the body into the lips of the three openings. Drag to see how they join from the back. The shape and the number of openings are choices made for this portrait. **Exploded view** returns to the examples behind it.
 
 ## How to read the shell
 
@@ -52,7 +58,7 @@ Add 7 in the last scene. It divides none of the three integers, yet it supplies 
 
 ## Tour and controls
 
-The 17-stop tour animates the live models and finishes with the unified scene. **Chapters** jumps to any experiment. **Pause** lets you work through a stop at your own pace, and **Exit tour** or **Escape** leaves the current scene in your hands. Choose **Explore manually** on arrival to skip the tour. Visitors with reduced motion enabled start paused.
+The 18-stop tour finishes with the exploded view and the bare form. **Chapters** jumps to any experiment. **Pause** lets you work through a stop at your own pace, and **Exit tour** or **Escape** leaves the current scene in your hands. Choose **Explore manually** on arrival to skip the tour. Visitors with reduced motion enabled start paused.
 
 Drag to orbit and pinch or scroll to zoom. Tap a mark or choose it from the list to inspect it. With the canvas focused, use the arrow keys to orbit and **+** or **−** to zoom. **Save image** exports the scene as a PNG.
 

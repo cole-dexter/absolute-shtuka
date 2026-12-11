@@ -16,6 +16,39 @@
   background: var(--paper);
   color: var(--ink);
 }
+.unified-view-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding: 6px 14px;
+  border-top: 1px solid #37524e;
+  background: #182e30;
+}
+.unified-switch {
+  display: inline-flex;
+  flex: none;
+  align-items: stretch;
+  border: 1px solid #57716c;
+  border-radius: 5px;
+  padding: 2px;
+  gap: 2px;
+}
+.unified-switch a {
+  display: grid;
+  place-items: center;
+  min-height: 31px;
+  padding: 3px 12px;
+  border-radius: 3px;
+  color: #d9e7e0;
+  font-size: 14px;
+  font-weight: 580;
+  text-decoration: none;
+}
+.unified-switch a:hover { background: #35514d; }
+.unified-switch a[aria-current] { color: #183831; background: #d6e5d8; }
+.unified-switch a:focus-visible { outline-color: #ffdc9e; outline-offset: 2px; }
 .unified-legend {
   display: flex;
   flex-wrap: wrap;
@@ -23,9 +56,7 @@
   align-items: center;
   list-style: none;
   margin: 0;
-  padding: 9px 14px;
-  border-top: 1px solid #37524e;
-  background: #182e30;
+  padding: 0;
   color: #edf3ea;
   font-size: 13px;
   line-height: 1.35;
@@ -35,6 +66,16 @@
 .unified-legend .unified-solid::before { border-color: #ffd475; }
 .unified-legend .unified-dashed::before { border-top: 2px dashed #eaa274; }
 .unified-legend .unified-physical::before { border-color: #57d8d0; }
+.workbench:has(#unified-panel.is-bare) { grid-template-columns: minmax(0, 1fr); }
+.workbench:has(#unified-panel.is-bare) > aside {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px clamp(12px, 2vw, 24px);
+}
+.workbench:has(#unified-panel.is-bare) > aside > .select { flex: 0 1 250px; }
+#viewport:has(#unified-panel.is-bare) #stagelabel { visibility: hidden; }
 #unified-inspector { display: grid; gap: 12px; min-width: 0; color: var(--ink); }
 .workbench:has(#unified-panel:not([hidden])) #intro { display: none; }
 #unified-side #unified-inspector { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; }
@@ -120,18 +161,29 @@
 }
 
 @media (max-width: 1000px) { .head-intro { font-size: 14px; } }
+@media (min-width: 721px) {
+  #viewport:has(#unified-panel.is-bare):has(#tour-panel[hidden]):not(.expanded) {
+    min-height: 0;
+    height: clamp(450px, 69svh, 800px);
+  }
+}
 @media (max-width: 720px) {
   .head-intro { margin-top: 6px; max-width: none; }
   #observatory:has(#unified-panel:not([hidden])) .headrow { margin-block: 13px 10px; }
   #observatory:has(#unified-panel:not([hidden])) .headrow .kicker { display: none; }
   #viewport:has(#unified-panel:not([hidden])):not(.expanded) { height: auto; }
   #viewport:has(#unified-panel:not([hidden])):not(.expanded) .stage-scene { flex: none; height: clamp(298px, 48svh, 396px); }
+  #viewport:has(#unified-panel.is-bare):has(#tour-panel[hidden]):not(.expanded) .stage-scene {
+    height: clamp(330px, 58svh, 520px);
+  }
   #viewport:has(#unified-panel:not([hidden])) .stagehead { top: 2px; height: 36px; }
   #viewport:has(#unified-panel:not([hidden])) .scenefoot { bottom: 4px; height: 36px; }
   /* Stand both toolbars outside the camera. Pins and canvas must share the same inset. */
   #viewport:has(#unified-panel:not([hidden])) #scene { top: 40px; height: calc(100% - 84px); }
   #viewport:has(#unified-panel:not([hidden])) #markers { top: 40px; bottom: 44px; }
-  .unified-legend { padding: 7px 11px; gap: 4px 11px; }
+  .unified-view-bar { gap: 6px 12px; padding: 6px 10px; }
+  .unified-switch a { min-height: 40px; }
+  .unified-legend { gap: 4px 11px; }
   #unified-panel #unified-inspector { padding: 10px 12px; gap: 8px; }
   .unified-picker { display: grid; align-items: center; grid-template-columns: auto minmax(0,1fr); gap: 9px; }
   .unified-picker label { font-size: 18px; margin: 0; }
@@ -141,8 +193,8 @@
 #viewport.expanded #unified-panel { max-height: 49dvh; overflow-y: auto; overscroll-behavior: contain; }
 #viewport:has(#tour-panel:not([hidden])) #unified-panel #unified-inspector { display: none; }
 @media (max-height: 500px) and (min-aspect-ratio: 4/3) {
-  #viewport.expanded:has(#unified-panel:not([hidden])):has(#tour-panel[hidden]) { flex-direction: row; }
+  #viewport.expanded:has(#unified-panel:not([hidden], .is-bare)):has(#tour-panel[hidden]) { flex-direction: row; }
   #viewport.expanded:has(#unified-panel:not([hidden])) .stage-scene { min-width: 0; }
-  #viewport.expanded #unified-panel { width: min(44%, 440px); max-height: 100%; }
+  #viewport.expanded #unified-panel:not(.is-bare) { width: min(44%, 440px); max-height: 100%; }
   #viewport.expanded:has(#tour-panel:not([hidden])) #unified-panel { grid-area: rulers; width: auto; }
 }

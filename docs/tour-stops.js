@@ -114,9 +114,16 @@ export const tourStops = [
   },
   {
     id: 'unified-model', chapter: 'The connected model', route: '#unified', action: 'unified',
-    title: 'See the whole model at once',
+    title: 'Explore the connected cutaway',
     text: 'Start at the weave and follow a thread out to a marked place, a torus, or a swinging pendulum. Solid paths show relationships you can calculate in these examples. Dashed strands ask whether one comparison could explain them together.',
     cue: 'Trace the links and turn the torus',
     result: 'The torus has two winding directions. Turning its four-dimensional embedding changes the shape you see in 3D. Its parameter and point counts stay fixed. The dashed strands show where a common comparison is still missing.'
+  },
+  {
+    id: 'bare-form', chapter: 'The connected model', route: '#unified/bare', action: 'bare',
+    title: 'See the bare form',
+    text: 'Follow the weave around the twist and into the mouth of a leg. The body and its openings belong to one continuous surface. Its silhouette is an artistic interpretation of the proposed absolute shtuka.',
+    cue: 'Inspect the surface',
+    result: 'Each rim flows back into the same body. Finish the tour to explore the bare form freely.'
   }
 ];

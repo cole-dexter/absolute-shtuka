@@ -1,6 +1,7 @@
 import {unifiedStations} from './unified-model.js';
 
 export function readUnifiedRoute(station, query = '') {
+  if (station === 'bare') return {bare: true};
   const params = new URLSearchParams(query);
   const angle = Number(params.get('angle'));
   return {
@@ -10,7 +11,8 @@ export function readUnifiedRoute(station, query = '') {
   };
 }
 
-export function unifiedHash({selected, angle, showConjecture}) {
+export function unifiedHash({bare, selected, angle, showConjecture}) {
+  if (bare) return '#unified/bare';
   const params = new URLSearchParams();
   if (angle) params.set('angle', String(angle));
   if (!showConjecture) params.set('links', 'off');

@@ -29,9 +29,10 @@ function wait(ms, signal) {
   });
 }
 
-export function createTourActions({selectSite, clearSelection, focusSite}) {
+export function createTourActions({selectSite, clearSelection, focusSite, setTurntable}) {
   let current = null;
   let ownsSwing = false;
+  let ownsTurntable = false;
 
   function stopSwing() {
     if (ownsSwing && byId('swing-play').getAttribute('aria-pressed') === 'true') {
@@ -40,10 +41,16 @@ export function createTourActions({selectSite, clearSelection, focusSite}) {
     ownsSwing = false;
   }
 
+  function stopTurntable() {
+    if (ownsTurntable) setTurntable(false);
+    ownsTurntable = false;
+  }
+
   function cancel() {
     current?.abort();
     current = null;
     stopSwing();
+    stopTurntable();
   }
 
   function setup(action) {
@@ -104,9 +111,18 @@ export function createTourActions({selectSite, clearSelection, focusSite}) {
     if (index >= 0) inspect(index);
   }
 
-  async function demonstrate(action, signal, reducedMotion, report) {
+  async function demonstrate(stop, signal, reducedMotion, report) {
     const pause = ms => wait(reducedMotion ? 0 : ms, signal);
-    switch (action) {
+    switch (stop.action) {
+      case 'bare': {
+        if (reducedMotion) return stop.result;
+        report('Watch how the surface folds around each opening as the body turns.');
+        ownsTurntable = true;
+        setTurntable(true);
+        await pause(6000);
+        if (!signal.aborted) return stop.result;
+        return;
+      }
       case 'unified': {
         const links = byId('unified-conjecture');
         check(links, false);
@@ -240,7 +256,7 @@ export function createTourActions({selectSite, clearSelection, focusSite}) {
     signal?.addEventListener('abort', abort, {once: true});
     try {
       setup(stop.action);
-      return await demonstrate(stop.action, session.signal, reducedMotion, text => {
+      return await demonstrate(stop, session.signal, reducedMotion, text => {
         if (!session.signal.aborted) onReading(text);
       });
     } finally {
@@ -248,6 +264,7 @@ export function createTourActions({selectSite, clearSelection, focusSite}) {
       if (current === session) {
         current = null;
         stopSwing();
+        stopTurntable();
       }
     }
   }

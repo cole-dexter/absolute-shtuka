@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="./style.css?v=primes-1">
 <link rel="stylesheet" href="./tour.css?v=guide-1">
 <link rel="stylesheet" href="./shell-key.css">
-<link rel="stylesheet" href="./unified.css?v=3">
+<link rel="stylesheet" href="./unified.css?v=bare-1">
 <link rel="stylesheet" href="./tangent-rulers.css?v=guide-1"></head>
 <body>
 <header class="mast"><a href="#observatory" class="wordmark" aria-label="Shtuka Observatory home"><span class="brandmark" aria-hidden="true">∮</span><span>Shtuka Observatory</span></a>
@@ -60,12 +60,18 @@
 <div class="scenefoot"><span class="gesture">Drag to orbit <i>·</i> Pinch or scroll to zoom</span><div class="stagebuttons"><button id="rotate" class="stagebtn" aria-pressed="false" title="Turntable">↻ <span>Rotate</span></button><button class="stagebtn" id="out" aria-label="Zoom out">−</button><button class="stagebtn" id="in" aria-label="Zoom in">+</button><button class="stagebtn" id="reset" aria-label="Reset camera" title="Reset camera">⌂</button></div></div>
 <p id="engine-error" hidden></p>
 </div>
-<section id="unified-panel" aria-label="Connections in the unified model" hidden>
-  <ul class="unified-legend" aria-label="Connection styles">
+<section id="unified-panel" aria-label="Unified model views" hidden>
+  <div class="unified-view-bar">
+  <nav class="unified-switch" aria-label="Unified model view">
+    <a id="unified-exploded-link" href="#unified" aria-current="page">Exploded view</a>
+    <a id="unified-bare-link" href="#unified/bare">Bare form</a>
+  </nav>
+  <ul id="unified-legend" class="unified-legend" aria-label="Connection styles">
     <li class="unified-solid">Shared input or calculation</li>
     <li class="unified-dashed">Proposed connection</li>
     <li class="unified-physical">Physical model</li>
   </ul>
+  </div>
   <div id="unified-inspector">
     <div class="unified-picker">
       <label for="unified-station">Inspect the model</label>
@@ -200,4 +206,4 @@
 <button class="jump" data-mode="arithmetic">Inspect the prime contacts</button></article><section class="sources"><h2>Sources</h2><div id="sources"></div></section></div></main>
 <footer><span>Shtuka Observatory</span><a href="#research">Evidence &amp; sources</a><a href="https://github.com/cole-dexter/absolute-shtuka">Project on GitHub</a></footer>
 <noscript><p>This interactive guide uses JavaScript to draw and move its models. <a href="https://github.com/cole-dexter/absolute-shtuka#readme">Read the illustrated introduction on GitHub.</a></p></noscript>
-<script type="module" src="./app.js?v=unified-2"></script></body></html>
+<script type="module" src="./app.js?v=bare-1"></script></body></html>

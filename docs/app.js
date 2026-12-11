@@ -2,18 +2,21 @@ import {buildGeometry} from './geometry.js';
 import {createBaseView} from './base-view.js?v=unified-1';
 import {createPrimeView, withPrimeLabels} from './prime-view.js?v=shell-2';
 import {createComparison} from './comparison.js?v=shell-2';
-import {createRenderer} from './renderer.js?v=unified-2';
-import {createTour} from './tour.js?v=unified-1';
-import {createTourActions} from './tour-actions.js?v=unified-1';
-import {createUnifiedView} from './unified-view.js?v=unified-2';
+import {createRenderer} from './renderer.js?v=bare-1';
+import {createTour} from './tour.js?v=bare-1';
+import {createTourActions} from './tour-actions.js?v=bare-1';
+import {createUnifiedView} from './unified-view.js?v=bare-1';
+import {buildBareGeometry} from './bare-geometry.js';
 import {buildUnifiedGeometry} from './unified-geometry.js?v=unified-2';
 import {unifiedOverview, unifiedStations} from './unified-model.js?v=unified-2';
-import {readUnifiedRoute, unifiedHash} from './unified-route.js';
+import {readUnifiedRoute, unifiedHash} from './unified-route.js?v=bare-1';
 import {createTangentRulers} from './tangent-rulers.js?v=shell-2';
 import {modes,arithmeticModel,triples,sources} from './models.js?v=shell-2';
 const $=id=>document.getElementById(id);
 const stage=$('viewport'), buttons=$('sites'), markers=$('markers');
 let mode='absolute', model=modes.absolute, selected=-1, variant=0, auto=false, frame=0, cameraState=null;
+let bareForm=false;
+const defaultCanvasDescription=$('scene').getAttribute('aria-label');
 const renderer=createRenderer($('scene'),{onPick:i=>selectSite(i),onView:view=>{cameraState=view;placePins()}});
 const comparison = createComparison(()=>redraw(false));
 const baseView = createBaseView({repaint:()=>redraw(false),sceneChanged:()=>loadModel(true)});
@@ -24,6 +27,11 @@ const unifiedModel = {
  formula:'3 + 125 = 128   ·   λ = 3/128',
  foot:'The spatial layout is illustrative. The fourth-coordinate rotation belongs to the elliptic-curve display. The proposed absolute object has no established dimension in this model.',
  labels:unifiedStations.map(s=>s.pin), names:unifiedStations.map(s=>s.name), details:unifiedStations.map(s=>s.text)
+};
+const bareModel = {
+ status:'Conjectural portrait', text:'', formula:'',
+ foot:'The silhouette, twist and three openings are artistic choices in this portrait of the proposed absolute shtuka.',
+ labels:[], names:[], details:[]
 };
 const unified = createUnifiedView({
  onSelect: id => {
@@ -49,7 +57,7 @@ function primeHash(lens, tripleIndex, prime, includeSeven) {
  return '#principles/'+lens+(suffix?'?'+suffix:'');
 }
 function currentModelHash() {
- if(mode==='unified')return unifiedHash(unified.settings());
+ if(mode==='unified')return unifiedHash(bareForm ? {bare:true} : unified.settings());
  if(mode==='comparison' && showingRulers)return '#comparison/rulers';
  if(mode==='principles')return primeHash(primeView.lens(),variant,rememberedPrime,$('include-seven').checked);
  if(mode==='base')return baseView.hash();
@@ -86,7 +94,8 @@ function redraw(resetCamera=false,keepCamera=false){
  cancelAnimationFrame(frame);
  frame=requestAnimationFrame(()=>{
  if(mode==='unified'){
-   renderer.setGeometry(buildUnifiedGeometry(unified.settings()),{keepCamera});
+   const geometry=bareForm ? buildBareGeometry() : buildUnifiedGeometry(unified.settings());
+   renderer.setGeometry(geometry,{keepCamera});
    if(resetCamera===true)renderer.reset();
    return;
  }
@@ -132,7 +141,7 @@ function selectSite(i,focus=true){
 }
 function clearSelection(){
  selected=-1;$('detail').hidden=true;
- if(mode==='unified'){
+ if(mode==='unified' && !bareForm){
    unified.setStation('whole');
    $('stagelabel').textContent=model.status;
  }
@@ -148,8 +157,9 @@ function clearSelection(){
 function setAuto(v){auto=v;renderer.setAuto(v);$('rotate').setAttribute('aria-pressed',v)}
 function loadModel(resetCamera=true,keepCamera=false){
  const inBase=mode==='base', inPrime=mode==='principles', inUnified=mode==='unified';
- model=inUnified ? unifiedModel : inBase ? baseView.model() : inPrime ? primeView.prepare(variant) : mode==='arithmetic' ? arithmeticModel(variant) : modes[mode];
- unified.show(inUnified);
+ model=inUnified ? (bareForm ? bareModel : unifiedModel) : inBase ? baseView.model() : inPrime ? primeView.prepare(variant) : mode==='arithmetic' ? arithmeticModel(variant) : modes[mode];
+ unified.show(inUnified,bareForm);
+ $('scene').setAttribute('aria-label',bareForm?'A single twisted surface with three flared openings. Drag or use the arrow keys to orbit. Pinch, scroll or use the zoom buttons to move closer.':defaultCanvasDescription);
  $('unified-link').hidden=inUnified;
  $('intro').hidden=inUnified;
  const inShell=inBase && baseView.hash()==='#base';
@@ -159,7 +169,7 @@ function loadModel(resetCamera=true,keepCamera=false){
  usingPrimeLabels=allowOverlay&&$('prime-overlay-toggle').checked;
  if(usingPrimeLabels)model=withPrimeLabels(model);
  const headings = {
-   unified:['The unified model','Follow one example from a marked place through a torus, a finite-prime count and a physical swing.'],
+   unified:bareForm ? ['The bare form','Follow the grain of the surface around the twist and into each opening. Drag to turn the whole piece.'] : ['The unified model','Follow one example from a marked place through a torus, a finite-prime count and a physical swing.'],
    absolute:['The absolute shtuka',defaultSummary],
    base:inShell?['The shell analogy','The weave shows the whole object. Follow a copper thread to inspect one place.']:['Base, fibers & legs','Compare a family of elliptic curves, a classical shtuka and a pendulum you can measure.'],
    principles:['Primes & global questions','Keep one prime in view as you change the question.'],
@@ -174,8 +184,8 @@ function loadModel(resetCamera=true,keepCamera=false){
  if(inBase)baseView.updateReadings();
  else {$('base-controls').hidden=true;baseView.stop();}
  $('sites-title').textContent=inPrime?'Inspect a prime':inBase?'Inspect the scene':'Marked sites';
- $('base-link').hidden=inBase;
- markers.hidden=!inBase && !inPrime && !inUnified && !$('labels').checked;
+ $('base-link').hidden=inBase||bareForm;
+ markers.hidden=bareForm||(!inBase && !inPrime && !inUnified && !$('labels').checked);
  $('defect-picker').hidden=mode!=='arithmetic';
  const inComparison=mode==='comparison';
  const canCompareRulers = inComparison && variant===0;
@@ -184,12 +194,13 @@ function loadModel(resetCamera=true,keepCamera=false){
  for(const id of ['transport','period-legend','fiber-experiment','period-value'])$(id).hidden=!inComparison;
  $('appearance').hidden=inComparison||inBase||inPrime||inUnified;
  $('site-section').hidden=inComparison||inUnified;
- $('comparison-link').hidden=inComparison;
+ $('comparison-link').hidden=inComparison||bareForm;
  if(inComparison)comparison.setTriple(variant);
  $('intro').textContent=model.text;$('foot').textContent=model.foot;$('stagelabel').textContent=model.status;
  if(mode==='arithmetic'&&$('defect').value==='j'){
    $('foot').textContent='Branch size encodes max(0, −vₚ(j)). The factor 2⁸ in the Legendre j-invariant changes the behavior at 2. A contact can survive on the base while its j-pole vanishes.';
  }
+ $('formula').hidden=bareForm;
  $('formula').textContent=mode==='classical'?(variant?'f = 2t(t − 1)':'f = t(t − 1)')+'   ·   '+model.formula:model.formula;
  if(mode==='classical'&&variant)$('intro').textContent='Multiplying the comparison by 2 changes the shtuka over 𝔽₅. Its zeros, pole, and their orders stay the same, so both objects have the same silhouette.';
  clearSelection();buttons.replaceChildren();markers.replaceChildren();
@@ -221,11 +232,11 @@ function loadModel(resetCamera=true,keepCamera=false){
  if(mode==='classical')$('foot').textContent='At the ordinary point t = 2, the comparison acts by '+(variant?'4':'2')+' in 𝔽₅. '+model.foot;
  redraw(resetCamera,keepCamera);
 }
-function changeMode(v,tripleIndex=0){
+function changeMode(v,tripleIndex=0,bare=false){
  if(v!=='base'&&v!=='principles'&&v!=='unified'&&!Object.hasOwn(modes,v))return;
  cancelAnimationFrame(cameraFrame);
  renderer.cancelGuide();
- mode=v;variant=tripleIndex;$('mode').value=mode;
+ mode=v;bareForm=v==='unified'&&bare;variant=tripleIndex;$('mode').value=mode;
  $('variants').hidden=mode==='absolute'||mode==='base'||mode==='unified';$('variant-title').textContent=mode==='classical'?'Comparison map':'Coprime triple';
  $('variant').replaceChildren();
  const choices=mode==='classical'?['f = t(t − 1)','f = 2t(t − 1)']:triples.map(([a,b,c])=>a+' + '+b+' = '+c);
@@ -241,7 +252,8 @@ function showRoute(hash){const research=hash==='#research';$('observatory').hidd
  const [destination,perspective]=path.split('/');
  if(destination==='unified'){
    const settings=readUnifiedRoute(perspective,query);
-   changeMode('unified');
+   changeMode('unified',0,settings.bare===true);
+   if(bareForm)return;
    unified.setSettings(settings);
    if(settings.selected!=='whole'){
      selectSite(unifiedStations.findIndex(s=>s.id===settings.selected));
@@ -312,7 +324,7 @@ $('scene').addEventListener('pointerdown',()=>{if(auto)setAuto(false)});
 $('scene').addEventListener('keydown',e=>{const moves={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]};if(moves[e.key]){e.preventDefault();setAuto(false);renderer.orbit(...moves[e.key])}else if(e.key==='+'||e.key==='=')renderer.zoomBy(1.15);else if(e.key==='-')renderer.zoomBy(1/1.15)});
 function expanded(v){stage.classList.toggle('expanded',v);$('full').setAttribute('aria-label',v?'Exit expanded viewer':'Expand viewer');document.body.style.overflow=v?'hidden':''}
 $('full').onclick=()=>expanded(!stage.classList.contains('expanded'));document.addEventListener('keydown',e=>{if(e.key==='Escape')expanded(false)});
-$('capture').onclick=()=>{const a=el('a');a.href=renderer.snapshot();a.download='shtuka-'+mode+'.png';a.click()};
+$('capture').onclick=()=>{const a=el('a');a.href=renderer.snapshot();a.download='shtuka-'+(bareForm?'bare-form':mode)+'.png';a.click()};
 for(const b of document.querySelectorAll('.jump[data-mode]'))b.onclick=()=>{location.hash=b.dataset.mode;window.scrollTo(0,0)};
 for(const [name,desc,url] of sources){const a=el('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.append(el('strong','',name),el('small','',desc));$('sources').append(a)}
 // Frame the whole model on arrival. Each demonstration can then move closer to a marked site.
@@ -330,7 +342,7 @@ function frameGuide(pose) {
  // The model schedules its mesh upload on the next frame. Measure the new geometry after that upload.
  cameraFrame = requestAnimationFrame(() => renderer.guideTo(pose));
 }
-const demonstrations = createTourActions({selectSite,clearSelection,focusSite:i=>frameGuide({site:i})});
+const demonstrations = createTourActions({selectSite,clearSelection,focusSite:i=>frameGuide({site:i}),setTurntable:setAuto});
 const tangentRulers = createTangentRulers($('tangent-rulers'));
 function setRulers(open) {
  showingRulers=open;

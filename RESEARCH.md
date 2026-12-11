@@ -17,6 +17,10 @@ The [unified scene](https://cole-dexter.github.io/absolute-shtuka/#unified) is a
 
 The complex torus has two independent real parameters. The display puts the two periodic directions on a product of circles in the unit 3-sphere in $\mathbf R^4$. The ratio of the second circle’s radius to the first is $\operatorname{Im}(\tau)\approx 2.07353$, giving the marked rectangular torus with period ratio $\tau\approx 2.07353i$. Rotating in four coordinates and projecting stereographically changes its 3D appearance. Curve parameters, local counts and the marked cycle classes stay fixed. The embedding dimension belongs to this construction. The announcement supplies no spatial embedding for the proposed absolute object.
 
+### The topology chosen for the bare form
+
+The sculpted surface has one handle and three open rims. Imagine cutting three disks from the skin of a torus, then drawing each cut edge outward into a flared tube. You can follow the surface from any rim to any other. These choices describe the mesh in this viewer. In a classical shtuka, a leg marks a place where a modification is allowed. Drawing such a place as an opening is our visual convention. [Turn the bare form](https://cole-dexter.github.io/absolute-shtuka/#unified/bare)
+
 ## Three meanings of the fabric
 
 | View | What has a mathematical meaning | What the artist chooses |

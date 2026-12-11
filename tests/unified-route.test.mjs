@@ -25,3 +25,10 @@ test('incomplete or malformed links open a usable projection', () => {
   assert.equal(readUnifiedRoute('fiber', 'angle=200').angle, 90);
   assert.equal(readUnifiedRoute('fiber', 'angle=3.6').angle, 4);
 });
+
+test('the bare form shares a presentation route independent of the exploded station settings', () => {
+  const state=readUnifiedRoute('bare','angle=80&links=off');
+  assert.deepEqual(state,{bare:true});
+  assert.equal(unifiedHash(state),'#unified/bare');
+  assert.equal(unifiedHash({bare:true,selected:'pendulum',angle:80,showConjecture:false}),'#unified/bare');
+});

@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createTour} from '../docs/tour.js';
+import {createTourActions} from '../docs/tour-actions.js';
 import {tourStops} from '../docs/tour-stops.js';
 
 // Exercise the controller without a rendering engine or real-time delays.
@@ -104,4 +105,35 @@ test('leaving a running demonstration aborts it and blocks stale readings', asyn
   pending.resolve('Previous scene');
   await Promise.resolve();
   assert.equal(g.element('tour-result').textContent, '');
+});
+
+test('the connected cutaway leads to the bare form and Finish leaves that form open', t => {
+  const g = guide(t, {hash: '#tour/unified-model'});
+  g.route();
+  g.click('tour-next');
+  assert.equal(g.location.hash, '#tour/bare-form');
+  assert.equal(g.element('tour-next').textContent, 'Finish tour');
+  g.click('tour-back');
+  assert.equal(g.location.hash, '#tour/unified-model');
+  g.click('tour-next');
+  g.click('tour-next');
+  assert.equal(g.location.hash, '#unified/bare');
+});
+
+test('the bare-form orbit respects reduced motion, cleans up on interruption, and stops on completion', async t => {
+  const changes = [];
+  const actions = createTourActions({setTurntable: value => changes.push(value)});
+  const stop = tourStops.at(-1);
+  assert.equal(await actions.run(stop, {reducedMotion: true}), stop.result);
+  assert.deepEqual(changes, []);
+
+  let finish;
+  t.mock.method(globalThis, 'setTimeout', callback => { finish = callback; return 0; });
+  const interrupted = actions.run(stop);
+  const replay = actions.run(stop);
+  await interrupted;
+  assert.deepEqual(changes, [true, false, true]);
+  finish();
+  assert.equal(await replay, stop.result);
+  assert.deepEqual(changes, [true, false, true, false]);
 });

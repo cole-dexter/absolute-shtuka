@@ -61,5 +61,19 @@ test('a station frames its full extent on desktop, on resize and on re-entry fro
   paint(80);
   assert.equal(view.focused,-1);
   assert.ok(Math.abs(view.zoom-1)<1e-6);
+  const bare={positions:new Float32Array([-2,0,0,2,0,0]), indices:[], paths:[], anchors:[],
+    defaultView:{yaw:-.08,pitch:.05}};
+  renderer.setGeometry(bare);
+  renderer.reset();
+  paint(96);
+  assert.equal(view.yaw,-.08);
+  assert.equal(view.pitch,.05);
+  renderer.setView('front');
+  paint(112);
+  assert.equal(view.yaw,0);
+  renderer.setView('perspective');
+  paint(128);
+  assert.equal(view.yaw,-.08);
+  assert.equal(view.pitch,.05);
   renderer.dispose();
 });

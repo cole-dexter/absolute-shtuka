@@ -4,7 +4,7 @@ const SUB = (a, b) => a.map((v, i) => v - b[i]);
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const mix = (from, to, t) => from + (to - from) * t;
 const fov = Math.tan(33 * Math.PI / 360);
-const defaultView = { yaw: 0.16, pitch: 0.16 };
+const standardView = { yaw: 0.16, pitch: 0.16 };
 
 function axes(yaw, pitch) {
   const sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch);
@@ -245,6 +245,7 @@ function createCanvasPainter(surface) {
 export function createRenderer(canvas, {onPick, onView} = {}) {
   let surface=canvas, painter, geometry=null, mode='webgl';
   let frame=0, lastTime=0, disposed=false, auto=false, focused=-1;
+  let defaultView=standardView;
   let fit=1, distance=1, yaw=defaultView.yaw, pitch=defaultView.pitch, target=[0,0,0];
   let bounds={center:[0,0,0],radius:2}, width=1, height=1, shown=true;
   let transition=null, projected=[];
@@ -420,6 +421,7 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
   function setGeometry(g, {keepCamera=false} = {}) {
     const initial=!geometry, oldFit=fit, oldCenter=bounds.center;
     geometry=g;
+    defaultView=g.defaultView ?? standardView;
     painter.load(g);
     bounds=measure(g.positions);
     fit=fitDistance(defaultView.yaw,defaultView.pitch);
@@ -428,6 +430,7 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
     if((keepCamera || transition?.start) && !initial) {request(); return;}
     if(initial) {
       target=[...bounds.center]; distance=fit;
+      yaw=defaultView.yaw; pitch=defaultView.pitch;
     } else if(focused>=0 && g.anchors[focused]) {
       focus(focused);
     } else {
