@@ -104,16 +104,21 @@ export function buildPeriodGeometry({tau,cycle=[1,0],showTrace=true}) {
     const steps=Math.min(4096,Math.ceil((marked?152:96)*Math.max(Math.abs(m),Math.abs(n))));
     const samples=Array.from({length:steps},(_,i)=>sampler(i/steps));
     wire(samples,radius,color,true,marked?9:5);
-    if(marked)for(const t of [.08,.41,.74])arrow(sampler,t,radius*7,radius*.64,color);
+    if (marked) {
+      for(const t of [.08,.41,.74])arrow(sampler,t,radius*7,radius*.64,color);
+      // Keep the arrow on an actual strand sample, on the near side of its
+      // initial view. The world position then follows the visitor's camera.
+      return samples.reduce((front,item)=>item.p[2]>front.p[2]?item:front).p;
+    }
   }
   const parallels=16,meridians=Math.min(72,Math.max(24,Math.round(parallels*tau)));
   for(let j=0;j<parallels;j++) curve(0,1,(j+.5)/parallels,0,.004,j%4?palette.grid:palette.majorGrid);
   for(let j=0;j<meridians;j++) curve(1,0,0,(j+.5)/meridians,.004,j%4?palette.grid:palette.majorGrid);
   curve(1,0,0,-.10,.018,palette.a,true);
-  curve(0,1,.06,0,.018,palette.b,true);
+  const tourTargets={cycleB:curve(0,1,.06,0,.018,palette.b,true)};
   // Translating the representative on the torus preserves its homology class
   // and keeps a primitive basis cycle visible alongside the transported cycle.
-  if(showTrace && (cycle[0]||cycle[1]))curve(cycle[0],cycle[1],.15,.08,.022,palette.trace,true);
+  if(showTrace && (cycle[0]||cycle[1]))tourTargets.cycle=curve(cycle[0],cycle[1],.15,.08,.022,palette.trace,true);
   return {positions:Float32Array.from(positions),normals:Float32Array.from(normals),
-    colors:Float32Array.from(colors),indices:Uint32Array.from(indices),anchors:[],paths};
+    colors:Float32Array.from(colors),indices:Uint32Array.from(indices),anchors:[],tourTargets,paths};
 }

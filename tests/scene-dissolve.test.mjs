@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createSceneDissolve} from '../docs/scene-dissolve.js';
 
-function scene(animated=true) {
+function scene(animated=true,onFinish) {
   const images=[], log=[];
   const canvas={
     width:2400, height:1200, offsetWidth:800, offsetHeight:400, offsetTop:40, offsetLeft:0,
@@ -17,15 +17,17 @@ function scene(animated=true) {
       return image;
     }}
   };
-  return {canvas,images,log,dissolve:createSceneDissolve(canvas)};
+  return {canvas,images,log,dissolve:createSceneDissolve(canvas,onFinish)};
 }
 
 test('scene handoffs capture a freshly drawn buffer and retain the visible blend on a second cut', () => {
-  const {canvas,images,log,dissolve}=scene();
+  let ended=0;
+  const {canvas,images,log,dissolve}=scene(true,()=>ended++);
   canvas.ownerDocument.defaultView.getComputedStyle=()=>({opacity:'.4'});
   const paint=()=>log.push('paint');
   dissolve.capture(canvas,paint);
   const first=images[0];
+  assert.equal(dissolve.active,true);
   assert.deepEqual(log,['paint',[canvas,1]]);
   assert.equal(first.width,1280);
   assert.equal(first.style.top,'40px');
@@ -38,6 +40,7 @@ test('scene handoffs capture a freshly drawn buffer and retain the visible blend
   assert.ok(first.removed && first.animation.cancelled);
   staleFinish();
   assert.ok(!second.removed);
+  assert.equal(ended,1,'replacing the captured layer ends its handoff once');
   canvas.offsetHeight=600;
   dissolve.align();
   assert.equal(second.style.height,'600px');
@@ -45,6 +48,8 @@ test('scene handoffs capture a freshly drawn buffer and retain the visible blend
   second.animation.onfinish();
   assert.ok(second.removed);
   assert.equal(second.width,1);
+  assert.equal(ended,2);
+  assert.equal(dissolve.active,false);
 });
 
 test('the frame-driven dissolve can be interrupted without native element animations', () => {

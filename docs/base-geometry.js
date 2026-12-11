@@ -1,7 +1,7 @@
 // The three diagrams use Y up. Only the parameter points on the family sphere
 // have a canonical coordinate here; the spacing of separate objects is for reading.
-import {buildWovenPortrait} from './geometry.js?v=accuracy-1';
-import {buildPeriodGeometry} from './period-geometry.js';
+import {buildWovenPortrait} from './geometry.js?v=callouts-1';
+import {buildPeriodGeometry} from './period-geometry.js?v=callouts-1';
 import {periodRatio} from './legendre.js';
 
 const turn = 2 * Math.PI;
@@ -89,9 +89,9 @@ export class SceneMesh {
       this.paths.push({points:[...points,points[0]],color,radius:radius*.27,closed:true});
     }
   }
-  finish(anchors=[]) {
+  finish(anchors=[],tourTargets={}) {
     return {positions:Float32Array.from(this.positions),normals:Float32Array.from(this.normals),
-      colors:Float32Array.from(this.colors),indices:Uint32Array.from(this.indices),paths:this.paths,anchors};
+      colors:Float32Array.from(this.colors),indices:Uint32Array.from(this.indices),paths:this.paths,anchors,tourTargets};
   }
 }
 
@@ -109,7 +109,7 @@ function combine(diagram,object,center,factor) {
   indices.set(diagram.indices);
   for(let i=0;i<object.indices.length;i++) indices[diagram.indices.length+i]=offset+object.indices[i];
   const paths=diagram.paths.concat(object.paths.map(p=>({...p,radius:factor*p.radius,points:p.points.map(point)})));
-  return {positions,normals,colors,indices,paths,anchors:diagram.anchors};
+  return {positions,normals,colors,indices,paths,anchors:diagram.anchors,tourTargets:diagram.tourTargets};
 }
 
 const sphereCenter=[-1.28,-.13,-.12], sphereRadius=1.18;
@@ -203,12 +203,13 @@ function family(lambda,chart) {
   // Use a sampled point on the upper rim so the fiber marker stays on the
   // changing torus even when the selected real parameter is near a puncture.
   const upperRim = fiber.paths[0].points.reduce((best,p)=>p[1]>best[1]?p:best);
-  anchors.push(add(center,scale(upperRim,factor)));
-  return combine(mesh.finish(anchors),fiber,center,factor);
+  const fiberPoint=add(center,scale(upperRim,factor));
+  anchors.push(fiberPoint);
+  return combine(mesh.finish(anchors,{parameter:selected,fiber:fiberPoint,chartInfinity:anchors[2]}),fiber,center,factor);
 }
 
 function legs() {
-  const mesh=new SceneMesh(), anchors=[];
+  const mesh=new SceneMesh(), anchors=[], tourTargets={};
   const orders=[1,1,-2], up=[0,1,0];
   // Each stack is the discrete chain of fractional ideals π^k O at ONE
   // place. A unit in the comparison changes no level. Keep the three charts
@@ -226,12 +227,13 @@ function legs() {
     // The attached arrow starts at O and ends at f O. The coordinates
     // repeat along the whole filtration; only this one shift is highlighted.
     const sign=Math.sign(order), y=step*order;
+    if(i===2) tourTargets.legInfinity=[x-radius,y,0];
     mesh.wire([[x-radius,0,0],[x-radius,y,0]],color,.024);
     mesh.wire([[x-radius-.075,y-sign*.14,0],[x-radius,y,0],[x-radius+.075,y-sign*.14,0]],color,.019);
     mesh.wire([[x+radius,-2*step,0],[x+radius,2*step,0]],ink.ocean,.006);
     mesh.ball(at(0),.045,ink.pale);
   }
-  return mesh.finish(anchors);
+  return mesh.finish(anchors,tourTargets);
 }
 
 function analogy(part, contact) {
@@ -266,6 +268,7 @@ function analogy(part, contact) {
   const fabric=buildWovenPortrait(), factor=.59;
   const candidates=fabric.paths.filter(p=>p.role==='weave').flatMap(p=>p.points);
   const anchors=[];
+  const tourTargets={shellGrid:position(opening,turn/4,radius+.006)};
   for(const [index,marker] of fabric.anchors.entries()){
     // The leader ends on the closest woven strand at this selected site.
     // A dashed comparison curve carries different data from the fabric.
@@ -275,6 +278,11 @@ function analogy(part, contact) {
     const azimuth=Math.atan2(dot(outward,v),dot(outward,u));
     const direction=latitude(theta,azimuth), patch=scale(direction,radius-.012);
     anchors.push(patch);
+    if(index===contact) {
+      tourTargets.shellWeave=source;
+      tourTargets.shellThread=mix(source,patch,.5);
+      tourTargets.shellRing=patch;
+    }
     const emphasized=part==='whole' || (part==='contact' && contact===index);
     const leadColor=emphasized?ink.clay:mute(ink.clay);
     const ringColor=emphasized?ink.gold:mute(ink.gold);
@@ -294,7 +302,7 @@ function analogy(part, contact) {
     }
     for(const path of fabric.paths) path.color=mute(path.color);
   }
-  return combine(mesh.finish(anchors),fabric,[0,0,0],factor);
+  return combine(mesh.finish(anchors,tourTargets),fabric,[0,0,0],factor);
 }
 
 /** Build one complete diagram with orbitable objects and ordered click targets. */

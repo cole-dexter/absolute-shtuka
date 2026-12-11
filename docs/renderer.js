@@ -1,4 +1,4 @@
-import {createSceneDissolve} from './scene-dissolve.js';
+import {createSceneDissolve} from './scene-dissolve.js?v=callouts-1';
 import {createAssemblyGeometry} from './assembly-geometry.js?v=scrub-1';
 
 // A perspective camera shared by the lit mesh, the canvas fallback and annotation hit tests.
@@ -307,7 +307,8 @@ const endpointValue = key => key==='unified' ? 0 : key==='unified/bare' ? 1 : nu
 
 export function createRenderer(canvas, {onPick, onView} = {}) {
   let surface=canvas, painter, geometry=null, mode='webgl';
-  const dissolve=createSceneDissolve(canvas);
+  let tourTarget=null, tourScene;
+  const dissolve=createSceneDissolve(canvas,()=>{if(tourTarget) request();});
   let activeScene, lastPaintedScene, painted=false, assembly=null, savedPlan=null;
   const oled=()=>document.documentElement?.dataset?.theme==='dark';
   let frame=0, lastTime=0, disposed=false, auto=false, focused=-1;
@@ -426,11 +427,18 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
     dissolve.reveal();
     const progress=assembly?.progress ?? endpointValue(activeScene);
     const atRoute=!assembly || (!assembly.playing && progress===endpointValue(activeScene));
-    projected=(atRoute ? geometry?.anchors || [] : []).map(p=>{
+    function screenPoint(p) {
       const [x,y,z]=project(p,c);
       return [x,y,z>c.radius*.006 && x>=0 && x<=width && y>=0 && y<=height];
-    });
-    onView?.({anchors:projected,renderer:mode,yaw,pitch,zoom:fit/distance,focused,auto,width,height,
+    }
+    projected=(atRoute ? geometry?.anchors || [] : []).map(screenPoint);
+    // A dissolve still shows pixels of the preceding model. Its completion
+    // requests one more frame even when the new camera is already at rest.
+    const points=geometry?.tourTargets;
+    const current=atRoute && !dissolve.active && (tourScene===undefined || tourScene===activeScene);
+    const tourPoint=current && points && tourTarget && Object.hasOwn(points,tourTarget)
+      ? screenPoint(points[tourTarget]) : null;
+    onView?.({anchors:projected,sceneKey:activeScene,tourTarget,tourPoint,renderer:mode,yaw,pitch,zoom:fit/distance,focused,auto,width,height,
       assemblyProgress:progress, assemblyHeld:assembly?.held ?? false, assemblyPlaying:assembly?.playing ?? false,
       assemblyGoal:assembly?.goal ?? (progress===null ? null : 1-progress)});
   }
@@ -474,6 +482,12 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
     }
     render();
     if(assembly?.playing || transition || (auto && !pointers.size)) request(); else lastTime=0;
+  }
+  function setTourTarget(name, sceneKey) {
+    if(name===tourTarget && sceneKey===tourScene) return;
+    tourTarget=name;
+    tourScene=sceneKey;
+    request();
   }
   function go(next) {
     transition=next;
@@ -784,7 +798,7 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
   }) : null;
   intersection?.observe(canvas);
   resize();
-  return {setGeometry,reset,zoomBy,focus,setAuto,setView,guideTo,cancelGuide,finishSceneTransition,
+  return {setGeometry,setTourTarget,reset,zoomBy,focus,setAuto,setView,guideTo,cancelGuide,finishSceneTransition,
     get assembling(){return !!assembly;},
     get holdingAssembly(){return !!assembly?.held;},
     scrubAssembly, pauseAssembly, playAssemblyTo,

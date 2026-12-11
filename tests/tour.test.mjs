@@ -307,3 +307,29 @@ test('the bare-form orbit respects reduced motion, cleans up on interruption, an
   assert.equal(await replay, stop.result);
   assert.deepEqual(changes, [true, false, true, false]);
 });
+
+
+test('explicit compact scene cues reveal a clipped canvas and keep focus on the cue', t => {
+  const g=guide(t,{compact:true,reducedMotion:true,hash:'#tour/vojta-truncation'});
+  g.route();
+  const canvas=g.element('scene'), cue=g.element('tour-cue');
+  cue.focus();
+  canvas.rect={top:-200,bottom:100};
+  g.click('tour-cue');
+  assert.deepEqual(canvas.scrolls,[{block:'center',behavior:'instant'}]);
+  assert.equal(document.activeElement,cue);
+
+  canvas.rect={top:-20,bottom:280};
+  g.click('tour-cue');
+  assert.equal(canvas.scrolls.length,1);
+  canvas.rect={top:-200,bottom:100};
+  g.location.hash='#tour/hodge-line';
+  g.route();
+  g.click('tour-cue');
+  assert.equal(canvas.scrolls.length,1,'result-panel cues leave the canvas alone');
+  g.setCompact(false);
+  g.location.hash='#tour/shell-contacts';
+  g.route();
+  g.click('tour-cue');
+  assert.equal(canvas.scrolls.length,1,'desktop cues preserve the scroll position');
+});

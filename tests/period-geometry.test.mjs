@@ -23,6 +23,9 @@ test('opposite oriented cycles visit the same points in reverse order, with sepa
   const h=buildPeriodGeometry({tau:2,cycle:[-2,1]});
   const lastLoop=mesh=>mesh.paths.filter(p=>p.closed).at(-1).points;
   const a=lastLoop(g), b=lastLoop(h);
+  assert.ok(a.includes(g.tourTargets.cycle),'arrow tip is an actual sample on the gold cycle');
+  assert.ok(g.paths.filter(p=>p.closed).at(-2).points.includes(g.tourTargets.cycleB));
+  assert.ok(!('cycle' in buildPeriodGeometry({tau:2,showTrace:false}).tourTargets));
   for(let i=0;i<a.length;i++)
     assert.ok(a[i].every((x,j)=>Math.abs(x-b.at(-1-i)[j])<1e-12));
   assert.notDeepEqual(g.paths.at(-1).points,h.paths.at(-1).points);

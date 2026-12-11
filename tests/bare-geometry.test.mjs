@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import {buildBareGeometry} from '../docs/bare-geometry.js';
 
 test('the bare form is one oriented skin with exactly three open circular rims', () => {
-  const {positions,indices}=buildBareGeometry();
+  const {positions,indices,paths,tourTargets}=buildBareGeometry();
+  const lips=paths.filter(path=>path.radius===.011);
+  assert.equal(lips.length,3);
+  assert.ok(lips.some(path=>path.points.some(p=>p.every((v,i)=>v===tourTargets.rim[i]))));
   const count=positions.length/3;
   const parent=Array.from({length:count},(_,i)=>i);
   function find(i) {

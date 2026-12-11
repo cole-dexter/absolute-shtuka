@@ -1,6 +1,6 @@
 // The live canvas keeps receiving input. This temporary, passive layer holds
 // only the outgoing color buffer, so a second WebGL scene is never needed.
-export function createSceneDissolve(canvas) {
+export function createSceneDissolve(canvas, onFinish) {
   const duration = 340;
   const host = canvas.ownerDocument?.defaultView;
   let layer = null;
@@ -14,6 +14,7 @@ export function createSceneDissolve(canvas) {
     old.image.remove();
     // Release the backing store promptly on devices with limited canvas memory.
     old.image.width = old.image.height = 1;
+    onFinish?.();
   }
 
   function align() {
@@ -76,5 +77,5 @@ export function createSceneDissolve(canvas) {
       current.frame = host.requestAnimationFrame(step);
     }
   }
-  return {capture, reveal, align, finish};
+  return {capture, reveal, align, finish, get active() { return layer !== null; }};
 }

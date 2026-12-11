@@ -1,17 +1,19 @@
-import {buildGeometry,buildWovenPortrait} from './geometry.js?v=accuracy-1';
-import {createBaseView} from './base-view.js?v=accuracy-1';
-import {createPrimeView, withPrimeLabels} from './prime-view.js?v=accuracy-1';
-import {createComparison} from './comparison.js?v=accuracy-1';
-import {createRenderer} from './renderer.js?v=scrub-1';
+import {buildGeometry,buildWovenPortrait} from './geometry.js?v=callouts-1';
+import {createBaseView} from './base-view.js?v=callouts-1';
+import {createPrimeView, withPrimeLabels} from './prime-view.js?v=callouts-1';
+import {createComparison} from './comparison.js?v=callouts-1';
+import {createRenderer} from './renderer.js?v=callouts-1';
 import {createAssemblyControls} from './assembly-controls.js?v=scrub-1';
-import {createTour, compactTourQuery} from './tour.js?v=accuracy-1';
-import {createTourActions} from './tour-actions.js?v=accuracy-1';
+import {createTour, compactTourQuery} from './tour.js?v=callouts-1';
+import {createTourAnnotations} from './tour-annotations.js?v=callouts-1';
+import {annotationFor} from './tour-callouts.js?v=callouts-1';
+import {createTourActions} from './tour-actions.js?v=callouts-1';
 import {createNavigationMotion} from './navigation-motion.js?v=accuracy-1';
-import {createScenePreparation} from './scene-preparation.js?v=accuracy-1';
+import {createScenePreparation} from './scene-preparation.js?v=callouts-1';
 import {createScenePresenter} from './scene-presenter.js?v=scrub-1';
 import {createUnifiedView} from './unified-view.js?v=accuracy-1';
-import {buildBareGeometry} from './bare-geometry.js?v=assembly-1';
-import {buildUnifiedGeometry} from './unified-geometry.js?v=accuracy-1';
+import {buildBareGeometry} from './bare-geometry.js?v=callouts-1';
+import {buildUnifiedGeometry} from './unified-geometry.js?v=callouts-1';
 import {unifiedOverview, unifiedStations} from './unified-model.js?v=accuracy-1';
 import {readUnifiedRoute, unifiedHash} from './unified-route.js?v=accuracy-1';
 import {createTangentRulers} from './tangent-rulers.js?v=accuracy-1';
@@ -44,10 +46,43 @@ const assemblyControls=createAssemblyControls({
  onPlay:end=>presenter.playAssemblyTo(end),
  isPending:()=>presenter.assemblyPending
 });
+const annotations=createTourAnnotations({
+ stage:$('scene').parentElement, overlay:$('tour-annotation-layer'),
+ toggle:$('tour-annotations-toggle'), jump:$('tour-annotation-jump')
+});
+let tourTarget=null;
+let tourSceneKey=null;
+
+function requestTourPoint(){
+ const key=tourTarget ? describeScene().key : null;
+ if(key!==tourSceneKey)annotations.project(null,0,0);
+ tourSceneKey=key;
+ renderer.setTourTarget(tourTarget,key);
+}
+function projectTourCallout(view){
+ if(!tourTarget || !view)return;
+ const matches=view.sceneKey===tourSceneKey && view.tourTarget===tourTarget;
+ annotations.project(matches ? view.tourPoint : null,view.width,view.height);
+}
+function showTourCallout(stop,phase='start'){
+ const annotation=annotationFor(stop.action,phase);
+ annotations.show(annotation);
+ tourTarget=annotation?.target ?? null;
+ requestTourPoint();
+ // A new caption can point to the same stationary feature as the previous beat.
+ projectTourCallout(cameraState);
+}
+function clearTourCallout(){
+ tourTarget=tourSceneKey=null;
+ annotations.clear();
+ renderer.setTourTarget(null);
+}
+
 const renderer=createRenderer($('scene'),{
  onPick:i=>{if(presenter.key===markers.dataset.scene)selectSite(i)},
  onView:view=>{
    cameraState=view;
+   projectTourCallout(view);
    if(mode==='unified' && Number.isFinite(view.assemblyProgress)){
      assemblyControls.update(view);
      if(!presenter.assemblyPending)unified.markAssemblyPosition(view.assemblyProgress);
@@ -171,6 +206,7 @@ function describeScene(){
 }
 function redraw(resetCamera=false,keepCamera=false){
  if($('observatory').hidden)return;
+ if(tourTarget)requestTourPoint();
  presenter.redraw(resetCamera,keepCamera);
 }
 function drawnOrders(){
@@ -179,7 +215,10 @@ function drawnOrders(){
 }
 function selectSite(i,focus=true,saveRoute=true){
  if(i<0||i>=model.labels.length)return;
- if(mode==='base' && baseView.hash()==='#base') baseView.inspectShellSite(i);
+ if(mode==='base' && baseView.hash()==='#base'){
+   if(i!==0 && tourTarget)clearTourCallout();
+   baseView.inspectShellSite(i);
+ }
  selected=i;
  if(mode==='unified'){
    unified.setStation(unifiedStations[i].id);
@@ -505,18 +544,44 @@ tour = createTour({
    setAuto(false);
    demonstrations.prepare(stop);
    if(stop.action==='rulers')setRulers(true);
+   showTourCallout(stop);
    updateHeading();
    frameGuide(tourViews[stop.action]);
    const upcoming={unified:'unified',bare:'bare',weave:'woven'};
    presenter.warm(upcoming[nextStop?.action]);
  },
- runAction:(stop,options)=>stop.action==='rulers'?tangentRulers.run(options):demonstrations.run(stop,options),
+ async runAction(stop,options){
+   const onAnnotation=phase=>{
+     if(tour.active && !options.signal.aborted)showTourCallout(stop,phase);
+   };
+   if(stop.action==='rulers'){
+     setRulers(true);
+     onAnnotation('start');
+     const reading=await tangentRulers.run(options);
+     onAnnotation('mapped');
+     return reading;
+   }
+   return demonstrations.run(stop,{...options,onAnnotation});
+ },
  leaveStop(stop,{exiting}) {
+   clearTourCallout();
    stopGuidedMotion();
    if(exiting){presenter.warm(null);updateHeading();}
  },
  onPause:stopGuidedMotion,
  getManualHash:currentModelHash
+});
+$('tour-annotation-jump').addEventListener('click',()=>{if(tour.active)tour.pause()});
+function retireEditedCallout(event){
+ if(!event.isTrusted || !tour.active)return;
+ if(event.target.closest('#variant, #base-lambda, #defect, #prime-overlay-toggle, #include-seven, #quotient-kernel, #curve-twist, #probe-prime, #descent input, .hodge-tilt input, .isogeny-comparison select')){
+   clearTourCallout();
+ }
+}
+document.addEventListener('input',retireEditedCallout);
+document.addEventListener('change',retireEditedCallout);
+$('tangent-rulers').addEventListener('click',event=>{
+ if(event.isTrusted && tour.active && event.target.closest('[data-reverse]'))clearTourCallout();
 });
 // The ordinary controls remain usable during a lesson. A deliberate switch of scene returns to exploration.
 document.addEventListener('change',event=>{

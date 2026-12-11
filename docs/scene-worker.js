@@ -3,17 +3,17 @@ async function prepare(kind) {
   let mesh;
   switch (kind) {
     case 'woven': {
-      const {buildWovenPortrait} = await import('./geometry.js?v=accuracy-1');
+      const {buildWovenPortrait} = await import('./geometry.js?v=callouts-1');
       mesh = buildWovenPortrait();
       break;
     }
     case 'unified': {
-      const {buildUnifiedGeometry} = await import('./unified-geometry.js?v=accuracy-1');
+      const {buildUnifiedGeometry} = await import('./unified-geometry.js?v=callouts-1');
       mesh = buildUnifiedGeometry();
       break;
     }
     case 'bare': {
-      const {buildBareGeometry} = await import('./bare-geometry.js?v=assembly-1');
+      const {buildBareGeometry} = await import('./bare-geometry.js?v=callouts-1');
       mesh = buildBareGeometry();
       break;
     }

@@ -1,6 +1,6 @@
 // Each dock carries one visible prime. The belt is a drawing surface, so distances
 // between docks do not represent distances between primes.
-import {SceneMesh} from './base-geometry.js?v=accuracy-1';
+import {SceneMesh} from './base-geometry.js?v=callouts-1';
 
 const turn = 2 * Math.PI;
 const {sin, cos} = Math;
@@ -47,7 +47,8 @@ function weave(mesh) {
 
 // The oval at the foot is common to every lens, even when the local contribution
 // is trivial. Color and a second stroke distinguish the two character signs.
-function drawPlace(mesh, place, slot, lens) {
+function drawPlace(mesh, place, slot, lens, tourTargets) {
+  const key='prime'+place.p;
   const a=slots[slot]*turn/64;
   const root=belt(a,0,.011), direction=unit([cos(a),sin(a),.42]);
   const side=unit(cross(direction,[0,0,1])), face=cross(side,direction);
@@ -66,10 +67,12 @@ function drawPlace(mesh, place, slot, lens) {
   const radius=t=>.075+.135*(1-t)**1.7;
   const collar=(t,markColor,thickness)=>{
     const center=axis(t);
-    mesh.wire(samples(36,f=>{
+    const points=samples(36,f=>{
       const phase=f*turn;
       return plus(plus(center,side,radius(t)*cos(phase)),face,radius(t)*sin(phase));
-    }), markColor,thickness,true);
+    });
+    mesh.wire(points,markColor,thickness,true);
+    return points[9];
   };
   // Ten curved wires spread from the marked patch and meet a common end cap.
   for(let j=0;j<10;j++) {
@@ -88,12 +91,16 @@ function drawPlace(mesh, place, slot, lens) {
   if(character) {
     // The plus/minus sign sits just in front of the cap in the initial view.
     const cap=plus(axis(1),[0,0,1],.11);
+    tourTargets[key+'Sign']=cap;
     mesh.wire([plus(cap,[1,0,0],-.09),plus(cap,[1,0,0],.09)],branchColor,.021);
     if(sign>0) mesh.wire([plus(cap,[0,1,0],-.09),plus(cap,[0,1,0],.09)],branchColor,.021);
   } else {
-    collar(.84,colors.gold,.028);
+    tourTargets[key+'Collar']=collar(.84,colors.gold,.028);
     if(lens==='vojta'){
-      for(let j=1;j<=place.depth;j++) collar(.12+.60*j/(place.depth+1),colors.teal,.013);
+      for(let j=1;j<=place.depth;j++) {
+        const mark=collar(.12+.60*j/(place.depth+1),colors.teal,.013);
+        if(j===Math.ceil(place.depth/2)) tourTargets[key+'Depth']=mark;
+      }
     }
   }
   return anchor;
@@ -104,7 +111,7 @@ export function buildPrimeGeometry({places, lens='abc'}) {
   if(!Array.isArray(places) || places.length<1 || places.length>slots.length)
     throw new RangeError('Choose one to four local places.');
   if(!['abc','vojta','grh'].includes(lens)) throw new RangeError('Choose a supported reading.');
-  const mesh=new SceneMesh();
+  const mesh=new SceneMesh(), tourTargets={};
   weave(mesh);
   // Each featured prime keeps its address when a different triple drops a
   // contact. Other callers can still supply up to four arbitrary places.
@@ -115,7 +122,7 @@ export function buildPrimeGeometry({places, lens='abc'}) {
   const anchors=places.map((place,index)=>{
     if(!Number.isSafeInteger(place.depth) || place.depth<0 || ![-1,0,1].includes(place.chi))
       throw new RangeError('A place needs its nonnegative local depth and a real character value.');
-    return drawPlace(mesh,place,placeAtSlot.indexOf(index),lens);
+    return drawPlace(mesh,place,placeAtSlot.indexOf(index),lens,tourTargets);
   });
-  return mesh.finish(anchors);
+  return mesh.finish(anchors,tourTargets);
 }

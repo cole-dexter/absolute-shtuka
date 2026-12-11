@@ -46,16 +46,19 @@ function viewer(t) {
 test('manual assembly moves in both directions from its current material position and accepts camera input', t=>{
   const {renderer,paint,motion}=viewer(t), open=buildUnifiedGeometry(), closed=buildBareGeometry();
   renderer.setGeometry(open,{sceneKey:'unified'});
+  renderer.setTourTarget('weave','unified');
   renderer.orbit(.31,.08);
   renderer.zoomBy(1.35);
   const first=paint(10);
   assert.ok(first.anchors.length);
+  assert.deepEqual(first.tourPoint,first.anchors[0]);
   renderer.setGeometry(closed,{sceneKey:'unified/bare'});
   assert.ok(renderer.assembling);
   paint(20);
   const middle=paint(970);
   assert.ok(middle.assemblyProgress>.3 && middle.assemblyProgress<.6);
   assert.equal(middle.anchors.length,0);
+  assert.equal(middle.tourPoint,null);
   assert.equal(middle.yaw,first.yaw);
   assert.ok(Math.abs(middle.zoom-first.zoom)<1e-8);
   renderer.setGeometry(open,{sceneKey:'unified'});
@@ -63,6 +66,7 @@ test('manual assembly moves in both directions from its current material positio
   const reversing=paint(1002);
   assert.ok(reversing.assemblyProgress<middle.assemblyProgress && reversing.assemblyProgress>middle.assemblyProgress-.04);
   assert.ok(Math.abs(reversing.zoom-first.zoom*1.1)<1e-8);
+  assert.equal(reversing.tourPoint,null,'an opening surface has not yet reached its weave target');
   renderer.setGeometry(open,{sceneKey:'unified',keepCamera:true});
   assert.ok(renderer.assembling);
   const done=paint(2500);
@@ -165,4 +169,34 @@ test('a held material sample preserves orbit, zoom and focus through idle frames
   assert.equal(paint(4480).assemblyProgress,.36,'explicit scrubbing works under reduced motion');
   renderer.finishSceneTransition();
   assert.equal(paint(4500).assemblyProgress,1,'leaving discards a held off-route surface');
+});
+
+
+test('a tour arrow uses the active viewport camera, follows orbit and a redraw, and retires on route change', t=>{
+  const {renderer,paint,rect,resize,queued}=viewer(t);
+  const point=[.7,.5,.6];
+  const mesh={positions:[-1,-1,-1,1,1,1],indices:[],colors:[],paths:[],anchors:[point],tourTargets:{test:point}};
+  renderer.setGeometry(mesh,{sceneKey:'first'});
+  renderer.setTourTarget('test','first');
+  const first=paint(8);
+  assert.equal(first.sceneKey,'first');
+  assert.deepEqual(first.tourPoint,first.anchors[0]);
+  assert.ok(first.tourPoint[2]);
+  renderer.orbit(.2,-.35);
+  Object.assign(rect,{width:390,height:340});
+  resize();
+  const moved=paint(16);
+  assert.deepEqual(moved.tourPoint,moved.anchors[0]);
+  assert.notDeepEqual(moved.tourPoint,first.tourPoint);
+  renderer.setTourTarget('test','second');
+  assert.equal(paint(24).tourPoint,null,'old mesh cannot provide its point for an incoming route');
+  renderer.setGeometry(mesh,{sceneKey:'second'});
+  const next=paint(32);
+  assert.deepEqual(next.tourPoint,next.anchors[0]);
+  renderer.setTourTarget('absent');
+  assert.equal(paint(40).tourPoint,null);
+  renderer.setTourTarget(null);
+  assert.equal(paint(48).tourTarget,null);
+  renderer.setTourTarget(null);
+  assert.equal(queued.size,0,'repeating the same selection does not animate an idle model');
 });

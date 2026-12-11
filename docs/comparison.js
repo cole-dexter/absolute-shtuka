@@ -1,7 +1,7 @@
 // Legendre-family experiments. Only changing the fiber or transported cycle
 // rebuilds the 3D mesh. A constant quadratic twist is invisible over C.
 import {periodRatio, transport} from './legendre.js';
-import {buildPeriodGeometry} from './period-geometry.js';
+import {buildPeriodGeometry} from './period-geometry.js?v=callouts-1';
 import {degreeThreeParameters, quotientFiber, transportKernel} from './isogeny.js';
 import {frobeniusProbe, unitRootComparison} from './frobenius.js';
 import {candidatesAfterPrimes} from './descent.js';

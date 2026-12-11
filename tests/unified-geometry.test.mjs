@@ -21,6 +21,7 @@ test('the complete WebGL mesh and fallback paths have matching, pickable station
   assert.ok(mesh.indices.every(i=>i<size));
   assert.deepEqual(unifiedStations.map(station=>station.id),unifiedStationIds);
   assert.equal(mesh.anchors.length,unifiedStationIds.length);
+  assert.deepEqual(unifiedStationIds.map(id=>mesh.tourTargets[id]),mesh.anchors);
   const points=mesh.paths.flatMap(path=>{
     assert.ok(path.points.length>1 && path.radius>0);
     assert.ok(path.points.every(p=>p.length===3 && p.every(Number.isFinite)));

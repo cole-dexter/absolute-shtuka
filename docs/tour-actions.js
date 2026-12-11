@@ -158,7 +158,7 @@ export function createTourActions({selectSite, clearSelection, focusSite, setTur
     if (index >= 0) inspect(index);
   }
 
-  async function demonstrate(stop, signal, reducedMotion, report) {
+  async function demonstrate(stop, signal, reducedMotion, report, annotate) {
     const pause = ms => wait(reducedMotion ? 0 : ms, signal);
     switch (stop.action) {
       case 'bare': {
@@ -176,39 +176,46 @@ export function createTourActions({selectSite, clearSelection, focusSite, setTur
         report('The proposed links are hidden. Follow the solid path from the arithmetic example to its torus at λ = 3/128.');
         await pause(2100);
         if (signal.aborted) return;
+        annotate('turning');
         report('Watch the torus while the rest of the scene stays still. The control turns its embedding in four dimensions before projecting it into three.');
         await animateRange(byId('unified-angle'), 60, 1500, signal, reducedMotion);
         if (signal.aborted) return;
         await pause(900);
         if (signal.aborted) return;
         check(links, true);
+        annotate('links');
         return 'The 4D view has turned '+byId('unified-angle').value+'°. The torus still has λ = 3/128. The dashed strands return, showing where a common comparison would have to explain the connections.';
       }
       case 'weave': {
         await animateRange(byId('twist'), 20, 1400, signal, reducedMotion);
         if (signal.aborted) return;
+        annotate('turned');
         return 'Visual twist '+read('twistval')+'. All three marks are still attached to the fabric.';
       }
       case 'shell': {
         document.querySelector('[data-shell-part="weave"]').click();
-        report('The inner weave gathers the local data. Follow the gold trace around it to picture a rule acting on the whole object.');
-        await pause(1900);
-        if (signal.aborted) return;
-        document.querySelector('[data-shell-part="shell"]').click();
-        report('The grid gives each place an address. A richer arithmetic base would also need a way to measure change. The round outline is a drawing choice.');
-        await pause(1700);
+        report('Start where the copper thread touches the blue-green weave.');
+        // Give each static annotation reading time, including with reduced motion.
+        await wait(1900,signal);
         if (signal.aborted) return;
         document.querySelector('[data-shell-part="contact"]').click();
+        annotate('thread');
+        report('The bright copper strand runs from the weave toward the blue shell.');
+        await wait(1900,signal);
+        if (signal.aborted) return;
         inspect(0);
+        annotate('ring');
         return 'The copper thread ends at ring A. The ring locates a possible change. In the classical example, a marked place has a computable change, such as a simple zero at t = 0.';
       }
       case 'chart':
         setValue('base-chart', 'plane');
+        annotate('plane');
         return 'Now using the complex plane. The same gold point still selects λ = 1/2, and infinity is indicated by an arrow.';
       case 'fiber': {
         const values = byId('base-values');
         const before = values.lastElementChild.lastElementChild.textContent;
         setValue('base-lambda', 0.125);
+        annotate('changed');
         const after = values.lastElementChild.lastElementChild.textContent;
         return 'Changing λ from 1/2 to 1/8 changes the period ratio from '+before.replace('τ ≈ ', '')+' to '+after.replace('τ ≈ ', '')+'.';
       }
@@ -217,9 +224,11 @@ export function createTourActions({selectSite, clearSelection, focusSite, setTur
         return read('detail');
       case 'multiplier':
         setValue('variant', 1);
+        annotate('changed');
         return 'At t = 2 the value changes from 2 to 4 in 𝔽₅. The orders at the three marked places are still +1, +1 and −2.';
       case 'swing': {
         const period = byId('base-values').firstElementChild.lastElementChild.textContent;
+        annotate('oval');
         if (reducedMotion) {
           setValue('swing-phase', 45, 'input');
           const point = byId('base-values').lastElementChild.lastElementChild.textContent;
@@ -241,6 +250,7 @@ export function createTourActions({selectSite, clearSelection, focusSite, setTur
         clearSelection?.();
         setValue('defect', 'j');
         inspectPrime(2);
+        annotate('pole');
         return 'At prime 2 the depth is 7. Switching the branch measurement gives a pole of order 6 for j.';
       }
       case 'radical':
@@ -248,6 +258,10 @@ export function createTourActions({selectSite, clearSelection, focusSite, setTur
         return read('detail')+' The three distinct primes give 2 × 3 × 5 = 30.';
       case 'truncate':
         inspectPrime(5);
+        report('Read the three fine hoops at 5. The full term is 3 log 5.');
+        await wait(1700,signal);
+        if (signal.aborted) return;
+        annotate('counted');
         return read('detail');
       case 'euler':
         check(byId('include-seven'), true);
@@ -255,10 +269,12 @@ export function createTourActions({selectSite, clearSelection, focusSite, setTur
         await wait(32, signal);
         if (signal.aborted) return;
         inspectPrime(7);
+        annotate('seven');
         return read('detail');
       case 'loop': {
         for (const loop of ['zero', 'one', 'infinity']) {
           document.querySelector('[data-loop="'+loop+'"]').click();
+          annotate({zero:'aroundZero', one:'aroundOne', infinity:'returned'}[loop]);
           report(read('loop-path')+' · gold cycle '+read('class-value'));
           if (loop !== 'infinity') await pause(1000);
           if (signal.aborted) return;
@@ -267,12 +283,14 @@ export function createTourActions({selectSite, clearSelection, focusSite, setTur
       }
       case 'quotient':
         setValue('quotient-kernel', 'imaginary');
+        annotate('image');
         return 'Gold image class '+read('class-value')+'. The B cycle winds three times around its image. On this branch λ′ = 27/32.';
       case 'hodge': {
         const slider = document.querySelector('.hodge-tilt input');
         report('At zero tangent both first-order changes vanish. Watch each gold line as its base tangent grows to one local tick.');
         await animateRange(slider, Number(slider.max), 1600, signal, reducedMotion);
         if (signal.aborted) return;
+        annotate('moved');
         return stop.result;
       }
       case 'norms': {
@@ -280,6 +298,7 @@ export function createTourActions({selectSite, clearSelection, focusSite, setTur
         await pause(1700);
         if (signal.aborted) return;
         setField(document.querySelector('.isogeny-comparison select'), 'legendre', 'change');
+        annotate('equation');
         return stop.result;
       }
       case 'frobenius': {
@@ -288,11 +307,13 @@ export function createTourActions({selectSite, clearSelection, focusSite, setTur
         await pause(950);
         if (signal.aborted) return;
         setValue('curve-twist', -1);
+        annotate('twisted');
         return 'At 7 the point count changes from '+before+' to '+read('point-count')+'. The Frobenius trace, 7 + 1 minus the count, changes from '+trace+' to '+read('frob-trace')+'. The complex torus keeps its shape.';
       }
       case 'descent': {
         for (const probe of byId('descent').querySelectorAll('input')) {
           check(probe, true);
+          annotate(probe.value === '31' ? 'identified' : 'candidates');
           report('After the probe at '+probe.value+', '+read('descent-count')+' candidates survive.');
           if (probe.value !== '31') await pause(800);
           if (signal.aborted) return;
@@ -302,7 +323,7 @@ export function createTourActions({selectSite, clearSelection, focusSite, setTur
     }
   }
 
-  async function run(stop, {signal, reducedMotion = false, onReading = () => {}} = {}) {
+  async function run(stop, {signal, reducedMotion = false, onReading = () => {}, onAnnotation = () => {}} = {}) {
     cancel();
     if (signal?.aborted) return;
     const session = new AbortController();
@@ -311,9 +332,13 @@ export function createTourActions({selectSite, clearSelection, focusSite, setTur
     signal?.addEventListener('abort', abort, {once: true});
     try {
       setup(stop.action);
+      const annotate = phase => {
+        if (!session.signal.aborted) onAnnotation(phase);
+      };
+      annotate('start');
       return await demonstrate(stop, session.signal, reducedMotion, text => {
         if (!session.signal.aborted) onReading(text);
-      });
+      }, annotate);
     } finally {
       signal?.removeEventListener('abort', abort);
       if (current === session) {

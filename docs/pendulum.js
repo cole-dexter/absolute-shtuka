@@ -1,7 +1,7 @@
 // Undriven point mass on a massless rod in a uniform gravitational field.
 // Use dimensionless time u = t sqrt(g/L); the orbit parameter φ is not time.
 import {agmWithOne} from './legendre.js?v=base-1';
-import {SceneMesh} from './base-geometry.js?v=accuracy-1';
+import {SceneMesh} from './base-geometry.js?v=callouts-1';
 
 const radians = Math.PI / 180;
 
@@ -109,7 +109,7 @@ function joined(staticGeometry, movingGeometry) {
   indices.set(fixedIndices);
   const vertexOffset=staticGeometry.positions.length/3;
   for(let i=0;i<movingIndices.length;i++) indices[fixedIndices.length+i]=vertexOffset+movingIndices[i];
-  return {...geometry,indices,paths:[...staticGeometry.paths,...movingGeometry.paths],anchors:movingGeometry.anchors};
+  return {...geometry,indices,paths:[...staticGeometry.paths,...movingGeometry.paths],anchors:movingGeometry.anchors,tourTargets:movingGeometry.tourTargets};
 }
 
 // Draw the direction of instantaneous motion tangent to the physical arc.
@@ -154,5 +154,5 @@ export function buildPendulumGeometry({lambda=.5, phase=45}={}) {
   velocityArrow(mesh, bob, sample.angle, sample.velocity, colors.brass);
   mesh.ball(bob,.103,colors.selected);
   mesh.ball(marker,.060,colors.selected);
-  return joined(cachedFixed,mesh.finish([bob,marker]));
+  return joined(cachedFixed,mesh.finish([bob,marker],{bob,ovalPoint:marker}));
 }

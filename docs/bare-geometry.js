@@ -111,6 +111,7 @@ export function buildBareGeometry() {
   for(let j=0;j<around;j+=4)gridLine(along,i=>grid(i,j),j%12===0?light:[.22,.47,.43],.0085);
   for(let i=0;i<along;i+=6)gridLine(around,j=>grid(i,j),[.18,.40,.36],.0065);
 
+  let rim;
   for(const h of holes) {
     throatOffsets.push(indices.length);
     // Walk the rim counterclockwise in parameter space. These existing
@@ -183,6 +184,10 @@ export function buildBareGeometry() {
     // Turn the very same mesh over the rounded lip, then back down the
     // inner wall. The only free edge is recessed inside the throat.
     const outer=rings.at(-1);
+    for(const id of outer) {
+      const p=point(id);
+      if(!rim || p[2]>rim[2]) rim=p;
+    }
     const thickness=.022;
     for(let k=1;k<=12;k++){
       const angle=Math.PI*Math.min(k,6)/6;
@@ -214,6 +219,6 @@ export function buildBareGeometry() {
     const n=unit(normals.subarray(i,i+3)); normals.set(n,i);
   }
   cached={bandOffsets,throatOffsets,positions:new Float32Array(positions), colors:new Float32Array(colors), normals,
-    indices:new Uint32Array(indices),paths,anchors:[],defaultView:{yaw:-.08,pitch:.05}};
+    indices:new Uint32Array(indices),paths,anchors:[],tourTargets:{rim},defaultView:{yaw:-.08,pitch:.05}};
   return cached;
 }

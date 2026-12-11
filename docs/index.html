@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="./navigation-motion.css?v=motion-1">
 <link rel="stylesheet" href="./tour-motion.css?v=desktop-1">
 <link rel="stylesheet" href="./assembly-controls.css?v=scrub-1">
+<link rel="stylesheet" href="./tour-annotations.css?v=callouts-1">
 <link rel="stylesheet" href="./theme.css?v=oled-1"></head>
 <body>
 <header class="mast"><a href="#observatory" class="wordmark" aria-label="Shtuka Observatory home"><span class="brandmark" aria-hidden="true">∮</span><span>Shtuka Observatory</span></a>
@@ -78,6 +79,7 @@
 </script>
 <div id="period-legend" hidden><span class="cycle-a" id="basis-a">A</span><span class="cycle-b" id="basis-b">B</span><span class="cycle-gold" id="cycle-legend">Transported cycle</span></div>
 <div id="markers" aria-label="Marked sites"></div>
+<div id="tour-annotation-layer" hidden></div>
 <div class="stagehead"><span class="stagelabel" id="stagelabel">Conjectural interpretation</span><div class="stagebuttons">
   <button class="stagebtn" id="tour-open" type="button" aria-controls="tour-panel">Guided tour</button>
   <button class="stagebtn" id="full" aria-label="Expand viewer" title="Expand viewer">⛶</button>
@@ -151,6 +153,7 @@
     </div>
     <div class="tour-controls" id="tour-controls">
       <button id="tour-play" class="tour-play" type="button" aria-pressed="false">Play tour</button>
+      <button id="tour-annotations-toggle" class="tour-quiet" type="button" aria-pressed="true">Annotations</button>
       <div class="tour-directions">
         <button id="tour-back" class="tour-back" type="button">Back</button>
         <button id="tour-next" class="tour-primary" type="button">Next</button>
@@ -164,6 +167,7 @@
     </div>
     <button id="tour-cue" class="tour-cue" type="button"></button>
     <p id="tour-result" aria-live="polite" aria-atomic="true"></p>
+    <button id="tour-annotation-jump" type="button" hidden>Show reading ↓</button>
   </div>
 </section>
 </section>
@@ -264,4 +268,4 @@
 <a class="jump" href="#arithmetic">Inspect the prime contacts</a></article><section class="sources"><h2>Sources</h2><div id="sources"></div></section></div></main>
 <footer><span>Shtuka Observatory</span><a href="#research">Evidence &amp; sources</a><a href="https://github.com/cole-dexter/absolute-shtuka">Project on GitHub</a></footer>
 <noscript><p>This interactive guide uses JavaScript to draw and move its models. <a href="https://github.com/cole-dexter/absolute-shtuka#readme">Read the illustrated introduction on GitHub.</a></p></noscript>
-<script type="module" src="./app.js?v=accuracy-1"></script></body></html>
+<script type="module" src="./app.js?v=callouts-1"></script></body></html>

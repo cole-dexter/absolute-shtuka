@@ -1,5 +1,6 @@
 // The guide has one browser history entry. Moving between stops updates it in place.
 import {tourStops} from './tour-stops.js?v=accuracy-1';
+import {annotationFor} from './tour-callouts.js?v=callouts-1';
 
 const welcomeKey = 'shtuka-observatory.guide-seen.v1';
 const tourRoute = /^#tour(?:\/([a-z0-9-]+))?\/?$/;
@@ -109,6 +110,19 @@ export function createTour({enterStop, runAction, leaveStop, getManualHash, onPa
     const navBottom = Math.max(navigation.getBoundingClientRect().bottom, controls.getBoundingClientRect().bottom);
     if (top < -8 || (top > 16 && navBottom > window.innerHeight - 8)) {
       stage.scrollIntoView({block: 'start', behavior: fromUrl || motionPreference.matches ? 'instant' : 'smooth'});
+    }
+  }
+
+  function revealCueScene() {
+    if (!compactLayout.matches || !annotationFor(tourStops[index].action)?.target) return;
+    const canvas = byId('scene');
+    const {top,bottom} = canvas.getBoundingClientRect();
+    const viewportTop = window.visualViewport?.offsetTop ?? 0;
+    const height = window.visualViewport?.height ?? window.innerHeight;
+    const available = Math.min(height,bottom-top);
+    const visible = Math.min(bottom,viewportTop+height) - Math.max(top,viewportTop);
+    if (available > 0 && visible < available * 2/3) {
+      canvas.scrollIntoView({block:'center', behavior:motionPreference.matches ? 'instant' : 'smooth'});
     }
   }
 
@@ -328,6 +342,7 @@ export function createTour({enterStop, runAction, leaveStop, getManualHash, onPa
   });
   cue.addEventListener('click', () => {
     setPlaying(false);
+    revealCueScene();
     demonstrate();
   });
 

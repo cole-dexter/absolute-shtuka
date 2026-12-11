@@ -96,7 +96,7 @@ export function buildGeometry({
     return mix(foot, root, 0.50);
   });
 
-  const paths = [];
+  const paths = [], tourTargets={};
   function addPath(points,color,radius,closed=false,role) {
     paths.push({points,color,radius,closed,role});
   }
@@ -112,6 +112,9 @@ export function buildGeometry({
         const t=tau*k/longitudinalSteps;
         return point(t,u,0.008*cos(0.5*crossCount*t + Math.PI*j),f);
       });
+      // A front-facing warp at the initial camera; rotating the model carries
+      // the annotation with this very strand.
+      if(j===longitudeCount/2) tourTargets.weave=pts[3*longitudinalSteps/4];
       addPath(pts,color,selvedge ? 0.012 : 0.0095,true,'weave');
     }
     for(let k=0;k<crossCount;k++){
@@ -131,6 +134,8 @@ export function buildGeometry({
       const t=tau*k/longitudinalSteps;
       return point(t,0.54+0.12*sin(t-0.35),0.025,f);
     });
+    // At 3/4 of the lap this sample falls inside a visible gold dash.
+    tourTargets.comparisonTrace=pts[3*longitudinalSteps/4];
     if (unassignedSites) {
       for (let i=0; i<longitudinalSteps; i+=20) {
         addPath(pts.slice(i,i+14),palette.gold,0.014,false,'proposed-comparison');
@@ -141,7 +146,7 @@ export function buildGeometry({
   }
 
   if (sites) {
-    for(const leg of legs){
+    for(const [index,leg] of legs.entries()){
       if (!leg.scale) continue;
       // Mark the root with a small collar following that same deformed surface.
       // These rings indicate locations; the surrounding body carries the shape.
@@ -159,6 +164,7 @@ export function buildGeometry({
           const r=0.72*(1-k/38), phase=a+0.56*leg.sign*(1-r/0.72);
           return point(leg.angle + r*0.41*cos(phase), leg.width + r*0.88*sin(phase),0.013);
         });
+        if(j===0) tourTargets['site'+index]=pts.at(-1);
         addPath(pts,mix(palette.copper,palette.gold,0.14),0.006);
       }
     }
@@ -205,5 +211,5 @@ export function buildGeometry({
       normals.copyWithin((vertex-sides)*3,start*3,(start+sides)*3);
     }
   }
-  return {positions,normals,colors,indices,anchors,paths};
+  return {positions,normals,colors,indices,anchors,paths,tourTargets};
 }

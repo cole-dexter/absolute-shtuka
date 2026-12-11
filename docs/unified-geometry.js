@@ -1,9 +1,9 @@
 // The wire paths are a spatial index of worked examples. A solid connection has
 // an explicit common parameter or calculation. Dashed bridges are analogies.
-import {SceneMesh} from './base-geometry.js?v=accuracy-1';
-import {buildGeometry} from './geometry.js?v=accuracy-1';
+import {SceneMesh} from './base-geometry.js?v=callouts-1';
+import {buildGeometry} from './geometry.js?v=callouts-1';
 import {periodRatio} from './legendre.js';
-import {pendulumSample} from './pendulum.js?v=accuracy-1';
+import {pendulumSample} from './pendulum.js?v=callouts-1';
 import {principleModel} from './principles.js?v=accuracy-1';
 import {frobeniusProbe} from './frobenius.js';
 import {createUnifiedFiber, drawUnifiedFiber} from './unified-projection.js?v=unified-2';
@@ -413,6 +413,7 @@ export function buildUnifiedGeometry({angle=0,selected='whole',showConjecture=tr
   const targets=[anchor,pads[0],cls,prime,fiber.point(.24,.37),q,frob,bob];
   const result=merge(geometry,moving.finish(),targets);
   result.stationBounds=bounds;
+  result.tourTargets=Object.fromEntries(unifiedStationIds.map((id,i)=>[id,targets[i]]));
   result.assemblyParts=[...assemblyParts,{id:'fiber',end:fiberEnd,pathEnd:fiberPathEnd},
     {id:'leads',end:result.positions.length/3,pathEnd:result.paths.length}];
   result.assemblyLeads=[...assemblyLeads,...moving.assemblyLeads.map(run=>({...run,
