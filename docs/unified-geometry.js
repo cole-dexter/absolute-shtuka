@@ -280,11 +280,13 @@ function stationBounds(positions,start) {
   return {center,radius};
 }
 function stationary(selected,showConjecture) {
-  const mesh=new SceneMesh(), bounds={};
+  const mesh=new SceneMesh(), bounds={}, assemblyParts=[];
+  const markPart=id=>assemblyParts.push({id,end:mesh.positions.length/3});
   function draw(id,builder) {
     const start=mesh.positions.length;
     const result=builder(mesh,selected);
     bounds[id]=stationBounds(mesh.positions,start);
+    markPart(id);
     return result;
   }
   const {anchor,tips}=draw('weave',fabric), pads=draw('shell',shell);
@@ -292,6 +294,7 @@ function stationary(selected,showConjecture) {
   const frob=draw('frobenius',probe), {bob,u}=draw('pendulum',physical);
   const quotient=createUnifiedFiber({angle:0,center:quotientCenter,scale:quotientScale,tau:tau/3});
   drawUnifiedFiber(mesh,quotient,{highlighted:selected==='quotient',muted:selected!=='whole' && selected!=='quotient',compact:true});
+  markPart('quotient');
   bounds.quotient={center:quotientCenter,radius:quotientScale*1.03};
   bounds.fiber={center:fiberCenter,radius:fiberScale*1.05};
   // In marked coordinates the imaginary-axis quotient carries (u,v) to (u,3v).
@@ -303,7 +306,8 @@ function stationary(selected,showConjecture) {
     proposed(mesh,[pads[0],[-1.61,1.43,.01],[-1.60,1.85,-.05],cls],selected,'shell','classical');
     proposed(mesh,[pads[1],[-1.80,-1.21,.14],[-1.75,-1.31,.15],contacts.entry],selected,'shell','primes');
   }
-  return {geometry:mesh.finish(),bounds:unifiedStationIds.map(id=>bounds[id]),anchor,pads,cls,prime,q,frob,bob,u};
+  if(showConjecture)markPart('leads');
+  return {geometry:mesh.finish(),assemblyParts,bounds:unifiedStationIds.map(id=>bounds[id]),anchor,pads,cls,prime,q,frob,bob,u};
 }
 
 let cache;
@@ -313,7 +317,7 @@ export function buildUnifiedGeometry({angle=0,selected='whole',showConjecture=tr
   if(!cache || cache.selected!==selected || cache.showConjecture!==showConjecture) {
     cache={selected,showConjecture,...stationary(selected,showConjecture)};
   }
-  const {geometry,bounds,anchor,pads,cls,prime,q,frob,bob,u}=cache;
+  const {geometry,assemblyParts,bounds,anchor,pads,cls,prime,q,frob,bob,u}=cache;
   const fiber=createUnifiedFiber({angle,center:fiberCenter,scale:fiberScale,tau});
   const moving=new SceneMesh();
   drawUnifiedFiber(moving,fiber,{highlighted:selected==='fiber',muted:selected!=='whole' && selected!=='fiber'});
@@ -326,6 +330,7 @@ export function buildUnifiedGeometry({angle=0,selected='whole',showConjecture=tr
   }),energyColor,.012,true);
   const energyPoint=fiber.point(u,.5);
   moving.ball(energyPoint,.031,energyColor);
+  const fiberEnd=(geometry.positions.length+moving.positions.length)/3;
   // (λ,0) is the half-period (1+τ)/2. The reduction thread leaves the
   // identity at (0,0), which specializes to the point at infinity mod 7.
   const quotientSource=fiber.point(.25,.25);
@@ -373,5 +378,6 @@ export function buildUnifiedGeometry({angle=0,selected='whole',showConjecture=tr
   const targets=[anchor,pads[0],cls,prime,fiber.point(.24,.37),q,frob,bob];
   const result=merge(geometry,moving.finish(),targets);
   result.stationBounds=bounds;
+  result.assemblyParts=[...assemblyParts,{id:'fiber',end:fiberEnd},{id:'leads',end:result.positions.length/3}];
   return result;
 }

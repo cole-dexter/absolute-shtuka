@@ -1,0 +1,179 @@
+/* One switch and one tab stop in the shared masthead. The thumb shows the active theme. */
+#theme-toggle {
+  --track: #e2e7df;
+  --edge: #738478;
+  --thumb: #fffdf5;
+  --glyph: #30483b;
+  position: relative;
+  align-self: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  touch-action: manipulation;
+}
+#theme-toggle::before {
+  content: '';
+  position: absolute;
+  top: 11px;
+  left: 2px;
+  width: 40px;
+  height: 22px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  border: 1px solid var(--edge);
+  background: var(--track);
+}
+#theme-toggle span {
+  position: absolute;
+  top: 14px;
+  left: 5px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--thumb);
+  box-shadow: 0 0 0 1px var(--edge);
+  color: var(--glyph);
+}
+#theme-toggle span::after {
+  content: '☀︎';
+  font: 14px/1 Arial, sans-serif;
+}
+:root[data-theme="dark"] #theme-toggle {
+  --track: #19362f;
+  --edge: #73ac97;
+  --thumb: #c3e5d5;
+  --glyph: #14251e;
+}
+:root[data-theme="dark"] #theme-toggle span { transform: translateX(18px); }
+:root[data-theme="dark"] #theme-toggle span::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: -3px 1px 0 0 var(--glyph);
+  transform: translate(2px, -1px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #theme-toggle span { transition: transform 160ms ease-out; }
+}
+@media (max-width: 440px) {
+  .mast {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right));
+  }
+  .mast .wordmark { min-width: 0; line-height: 1.1; }
+  .mast .brandmark { flex-shrink: 0; }
+  .mast nav {
+    display: grid;
+    grid-template-columns: auto auto 44px;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .mast nav a { white-space: nowrap; }
+}
+@media (max-width: 400px) {
+  .mast .brandmark { display: none; }
+  .mast .wordmark > span:last-child { width: min-content; }
+}
+@media (max-width: 360px) {
+  .mast { gap: 6px; }
+  .mast .wordmark { font-size: 15px; }
+  .mast nav { grid-template-columns: auto 4.8em 44px; gap: 4px; font-size: 12px; }
+  .mast #nav-research { white-space: normal; text-align: center; line-height: 1.15; }
+}
+
+/* Keep unlit areas of the observatory black. Lines, type and selected controls
+   carry the contrast; the mathematical models retain their material colors. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #000;
+  --dark: #000;
+  --ink: #e4e9e4;
+  --muted: #a8b7af;
+  --line: #343d39;
+  --teal: #8bd5b6;
+  --body-copy: #c7d1cb;
+  --control-line: #5c6c63;
+  --hover: #18251e;
+  --selected: #1c382d;
+  --accent-ink: #0c2016;
+  --gold: #e4b475;
+  background: var(--paper);
+}
+:root[data-theme="dark"] :is(.workbench, .viewport, #scene-arrival, #tour-panel,
+  #tour-navigation, #unified-panel, .unified-view-bar, #shell-key, .tangent-rulers,
+  .tour-welcome, .unit-check, #base-scenes, #prime-lenses) {
+  background: var(--paper);
+}
+:root[data-theme="dark"] .viewport.expanded #tour-panel .tour-topline { background: var(--paper); }
+:root[data-theme="dark"] .brandmark { background: var(--ink); color: #16211a; }
+:root[data-theme="dark"] :is(.researchgrid p, #tour-text, #unified-text, #shell-reading) {
+  color: var(--body-copy);
+}
+:root[data-theme="dark"] :is(.tour-welcome, .unified-view-bar, .unified-switch, .site-row) {
+  border-color: var(--line);
+}
+:root[data-theme="dark"] .tour-welcome { border-left-color: var(--teal); }
+:root[data-theme="dark"] :is(.sigil, #tour-result:not(:empty)) { border-color: var(--gold); }
+:root[data-theme="dark"] .sigil { color: var(--gold); }
+:root[data-theme="dark"] :is(#unified-status, .tour-jump, .tour-play, .tour-quiet, .tour-exit) {
+  color: var(--teal);
+}
+
+/* Native selects, the explorer controls, guide actions and diagrams. */
+:root[data-theme="dark"] :is(select, .textbtn, .jump, .tour-cue, .tour-back,
+  .shell-choices button, .loop-controls button, .stagebtn, .stagelabel, .station-name) {
+  color: var(--ink);
+  background: var(--paper);
+  border-color: var(--control-line);
+}
+:root[data-theme="dark"] :is(.path-row button, #base-scenes span, #prime-lenses span) {
+  color: var(--body-copy);
+}
+:root[data-theme="dark"] :is(.tour-meter, #tour-progress) { background: var(--line); }
+:root[data-theme="dark"] #tour-progress::-webkit-progress-bar { background: var(--line); }
+:root[data-theme="dark"] :is(#detail, #prime-table .current-column, .site-row.active,
+  .stagebtn[aria-pressed="true"], .tr-buttons [data-map]) {
+  background: var(--selected);
+}
+:root[data-theme="dark"] :is(.tour-primary, #swing-play, #show-rulers[aria-pressed="true"],
+  .shell-choices button[aria-pressed="true"], #base-scenes input:checked + span,
+  #prime-lenses input:checked + span, .unified-switch a[aria-current]) {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--accent-ink);
+}
+:root[data-theme="dark"] :is(.textbtn, .jump, .site-row, .tour-back, .tour-cue,
+  .tour-quiet, .tour-exit, .tour-play, .tour-jump, .loop-controls button,
+  .shell-choices button, .path-row button, .stagebtn, .unified-switch a,
+  .tr-buttons button):hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+:root[data-theme="dark"] :is(.tour-primary:hover, .shell-choices button[aria-pressed="true"]:hover,
+  .unified-switch a[aria-current]:hover) {
+  background: #a8e3c9;
+  color: var(--accent-ink);
+}
+:root[data-theme="dark"] .tour-back:disabled { background: transparent; }
+:root[data-theme="dark"] .positive { background: var(--teal); }
+:root[data-theme="dark"] .negative { background: var(--gold); }
+:root[data-theme="dark"] .tr-target { background: var(--paper); }
+:root[data-theme="dark"] :is(button, select, a, input, canvas):focus-visible,
+:root[data-theme="dark"] .tour-jump:focus-within,
+:root[data-theme="dark"] :is(#base-scenes, #prime-lenses) input:focus-visible + span {
+  outline-color: var(--gold);
+}
+@media (forced-colors: active) {
+  #theme-toggle::before { background: Canvas; border-color: ButtonText; }
+  #theme-toggle span { background: ButtonText; box-shadow: none; }
+  #theme-toggle span::after { color: ButtonFace; }
+}

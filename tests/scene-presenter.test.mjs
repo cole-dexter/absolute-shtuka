@@ -80,3 +80,18 @@ test('suspending a page drops queued frames, poses and late worker replies', asy
   await Promise.resolve();
   assert.deepEqual(log,[]);
 });
+
+test('a visited default endpoint reverses immediately without another worker',async t=>{
+  const {request,workers,log}=harness(t);
+  request('unified','unified','unified');
+  workers.get('unified')('open mesh');await Promise.resolve();
+  request('unified/bare','bare','bare');
+  workers.get('bare')('closed mesh');await Promise.resolve();
+  workers.clear(); log.length=0;
+  request('unified','unified','unified');
+  assert.equal(workers.size,0);
+  assert.deepEqual(log,[['mesh','open mesh',false]]);
+  request('classical','classical');
+  request('unified/bare','bare','bare');
+  assert.ok(workers.has('bare'),'unrelated models release the pair of endpoints');
+});

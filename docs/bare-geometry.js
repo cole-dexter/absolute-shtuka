@@ -84,8 +84,14 @@ export function buildBareGeometry() {
       vertices[i*around+j]=vertex(p,color);
     }
   }
-  for(let i=0;i<along;i++)for(let j=0;j<around;j++){
-    if(!inHole(i+.5,j+.5))quad(grid(i,j),grid(i+1,j),grid(i+1,j+1),grid(i,j+1));
+  // Record the longitudinal bands and throat collars before their shared borders
+  // disappear into the final mesh. The exploded assembly can open those seams again.
+  const bandOffsets=new Uint32Array(along+1), throatOffsets=[];
+  for(let i=0;i<along;i++){
+    for(let j=0;j<around;j++){
+      if(!inHole(i+.5,j+.5))quad(grid(i,j),grid(i+1,j),grid(i+1,j+1),grid(i,j+1));
+    }
+    bandOffsets[i+1]=indices.length;
   }
 
   // The wireframe fallback follows the sampled skin. A row encountering an
@@ -106,6 +112,7 @@ export function buildBareGeometry() {
   for(let i=0;i<along;i+=6)gridLine(around,j=>grid(i,j),[.18,.40,.36],.0065);
 
   for(const h of holes) {
+    throatOffsets.push(indices.length);
     // Walk the rim counterclockwise in parameter space. These existing
     // vertices weld the throat to the sheet with no overlapping caps.
     const border=[];
@@ -192,6 +199,7 @@ export function buildBareGeometry() {
     }
     for(let k=0;k<root.length;k+=4)path(rings.map(r=>r[k]),light,.0075);
   }
+  throatOffsets.push(indices.length);
   const normals=new Float32Array(positions.length);
   for(let i=0;i<indices.length;i+=3) {
     const a=3*indices[i], b=3*indices[i+1], c=3*indices[i+2];
@@ -205,7 +213,7 @@ export function buildBareGeometry() {
   for(let i=0;i<normals.length;i+=3){
     const n=unit(normals.subarray(i,i+3)); normals.set(n,i);
   }
-  cached={positions:new Float32Array(positions), colors:new Float32Array(colors), normals,
+  cached={bandOffsets,throatOffsets,positions:new Float32Array(positions), colors:new Float32Array(colors), normals,
     indices:new Uint32Array(indices),paths,anchors:[],defaultView:{yaw:-.08,pitch:.05}};
   return cached;
 }

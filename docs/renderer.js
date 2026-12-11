@@ -1,4 +1,5 @@
 import {createSceneDissolve} from './scene-dissolve.js';
+import {createAssemblyGeometry} from './assembly-geometry.js';
 
 // A perspective camera shared by the lit mesh, the canvas fallback and annotation hit tests.
 const DOT = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -134,29 +135,41 @@ function createGlPainter(canvas) {
   const attribs = ['aPosition','aNormal','aColor'].map(n => gl.getAttribLocation(meshProgram,n));
   const clipUniform = gl.getUniformLocation(meshProgram,'uClip');
   const eyeUniform = gl.getUniformLocation(meshProgram,'uEye');
-  let count = 0;
+  let count = 0, streamedIndices = null;
 
   return {
-    load(g) {
-      [pos, normal, color].forEach((b, i) => {
+    load(g, streaming = false) {
+      const reuse = streaming && streamedIndices === g.indices;
+      for (const [b, array] of [[pos, g.positions], [normal, g.normals], [color, g.colors]]) {
         gl.bindBuffer(gl.ARRAY_BUFFER,b);
-        gl.bufferData(gl.ARRAY_BUFFER,[g.positions,g.normals,g.colors][i],gl.STATIC_DRAW);
-      });
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices);
-      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, g.indices, gl.STATIC_DRAW);
+        // Lighting normals are shared across the interior assembly samples.
+        if (reuse && b===normal) continue;
+        if (reuse) gl.bufferSubData(gl.ARRAY_BUFFER,0,array);
+        else gl.bufferData(gl.ARRAY_BUFFER,array,streaming ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
+      }
+      if (!reuse) {
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, g.indices, gl.STATIC_DRAW);
+      }
+      streamedIndices = streaming ? g.indices : null;
       count = g.indices.length;
     },
-    draw(c) {
+    draw(c, oled) {
       gl.viewport(0,0,canvas.width,canvas.height);
-      gl.disable(gl.DEPTH_TEST);
-      gl.useProgram(backdrop);
-      // The fullscreen triangle and the sculpture share the default vertex array.
-      for (const a of attribs) gl.disableVertexAttribArray(a);
-      gl.enableVertexAttribArray(clipPoint);
-      gl.bindBuffer(gl.ARRAY_BUFFER,tri);
-      gl.vertexAttribPointer(clipPoint,2,gl.FLOAT,false,0,0);
-      gl.drawArrays(gl.TRIANGLES,0,3);
-      gl.disableVertexAttribArray(clipPoint);
+      if (oled) {
+        gl.clearColor(0,0,0,1);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+      } else {
+        gl.disable(gl.DEPTH_TEST);
+        gl.useProgram(backdrop);
+        // The fullscreen triangle and the sculpture share the default vertex array.
+        for (const a of attribs) gl.disableVertexAttribArray(a);
+        gl.enableVertexAttribArray(clipPoint);
+        gl.bindBuffer(gl.ARRAY_BUFFER,tri);
+        gl.vertexAttribPointer(clipPoint,2,gl.FLOAT,false,0,0);
+        gl.drawArrays(gl.TRIANGLES,0,3);
+        gl.disableVertexAttribArray(clipPoint);
+      }
       if (!count) return;
       gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST);
@@ -193,9 +206,27 @@ function createGlPainter(canvas) {
 function createCanvasPainter(surface) {
   const ctx = surface.getContext('2d',{alpha:false});
   if (!ctx) throw new Error('A canvas drawing context is required.');
-  let segments = [];
+  let segments = [], edges = null;
   return {
-    load(g) {
+    load(g, streaming = false) {
+      if (streaming && g.assemblyEdges) {
+        const pairs = g.assemblyEdges;
+        if (edges !== pairs) {
+          segments = Array.from({length:pairs.length/2}, () => ({a:[0,0,0],b:[0,0,0],radius:.008,color:''}));
+          edges = pairs;
+        }
+        for (let i=0; i<segments.length; i++) {
+          const segment=segments[i], a=3*pairs[2*i], b=3*pairs[2*i+1];
+          for (let axis=0; axis<3; axis++) {
+            segment.a[axis]=g.positions[a+axis];
+            segment.b[axis]=g.positions[b+axis];
+          }
+          const r=Math.round(255*g.colors[a]), green=Math.round(255*g.colors[a+1]), blue=Math.round(255*g.colors[a+2]);
+          segment.color='rgb('+r+','+green+','+blue+')';
+        }
+        return;
+      }
+      edges = null;
       segments = [];
       const paths = g.paths || [];
       for (const path of paths) {
@@ -220,12 +251,16 @@ function createCanvasPainter(surface) {
         }
       }
     },
-    draw(c) {
+    draw(c, oled) {
       const sx=surface.width/c.width, sy=surface.height/c.height;
       ctx.setTransform(sx,0,0,sy,0,0);
-      const gradient=ctx.createRadialGradient(c.width*.46,c.height*.38,0,c.width*.46,c.height*.38,Math.max(c.width,c.height)*.76);
-      gradient.addColorStop(0,'#18232a'); gradient.addColorStop(1,'#0a1015');
-      ctx.fillStyle=gradient; ctx.fillRect(0,0,c.width,c.height);
+      if (oled) ctx.fillStyle='#000';
+      else {
+        const gradient=ctx.createRadialGradient(c.width*.46,c.height*.38,0,c.width*.46,c.height*.38,Math.max(c.width,c.height)*.76);
+        gradient.addColorStop(0,'#18232a'); gradient.addColorStop(1,'#0a1015');
+        ctx.fillStyle=gradient;
+      }
+      ctx.fillRect(0,0,c.width,c.height);
       const ordered=[];
       for(const s of segments) {
         const a=project(s.a,c), b=project(s.b,c);
@@ -244,10 +279,15 @@ function createCanvasPainter(surface) {
   };
 }
 
+const isAssemblyPair = (from, to) =>
+  (from === 'unified' && to === 'unified/bare') || (from === 'unified/bare' && to === 'unified');
+const assemblySeconds = 2.4;
+
 export function createRenderer(canvas, {onPick, onView} = {}) {
   let surface=canvas, painter, geometry=null, mode='webgl';
   const dissolve=createSceneDissolve(canvas);
-  let activeScene, painted=false;
+  let activeScene, lastPaintedScene, painted=false, assembly=null, savedPlan=null;
+  const oled=()=>document.documentElement?.dataset?.theme==='dark';
   let frame=0, lastTime=0, disposed=false, auto=false, focused=-1;
   let defaultView=standardView;
   let fit=1, distance=1, yaw=defaultView.yaw, pitch=defaultView.pitch, target=[0,0,0];
@@ -280,13 +320,13 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
   function request() {
     if(!frame && !disposed && shown && !document.hidden) frame=requestAnimationFrame(draw);
   }
-  function fitDistance(angleY,angleP) {
-    if(!geometry || !geometry.positions.length) return bounds.radius*3;
+  function fitDistance(angleY,angleP,mesh=geometry,extent=bounds) {
+    if(!mesh || !mesh.positions.length) return extent.radius*3;
     const {right,up,back}=axes(angleY,angleP);
-    const aspect=width/height, p=geometry.positions, center=bounds.center;
-    const margin=geometry.stationBounds ? 1.17 : 1.27;
+    const aspect=width/height, p=mesh.positions, center=extent.center;
+    const margin=mesh.stationBounds ? 1.17 : 1.27;
     const stride=3*Math.max(1,Math.floor(p.length/3/12000));
-    let needed=bounds.radius*.25;
+    let needed=extent.radius*.25;
     for(let i=0;i<p.length;i+=stride) {
       const x=p[i]-center[0],y=p[i+1]-center[1],z=p[i+2]-center[2];
       const dx=Math.abs(x*right[0]+y*right[1]+z*right[2])/(fov*aspect);
@@ -295,6 +335,33 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
       needed=Math.max(needed,Math.max(dx,dy)*margin+dz);
     }
     return needed;
+  }
+  function endpoint(mesh) {
+    const bounds=measure(mesh.positions);
+    const view=mesh.defaultView ?? standardView;
+    return {mesh, bounds, view, fit:fitDistance(view.yaw,view.pitch,mesh,bounds)};
+  }
+  function assemblyFrame(t) {
+    const {open, closed}=assembly;
+    const u=t*t*(3-2*t);
+    return {
+      center:open.bounds.center.map((v,i)=>mix(v,closed.bounds.center[i],u)),
+      radius:mix(open.bounds.radius, closed.bounds.radius,u),
+      fit:Math.exp(mix(Math.log(open.fit),Math.log(closed.fit),u))
+    };
+  }
+  function applyAssemblyFrame(t) {
+    const next=assemblyFrame(t), delta=SUB(next.center,bounds.center), ratio=next.fit/fit;
+    // Transport the current camera as well as any live guide target. Orbit, pan,
+    // pinch and wheel all continue to operate in this moving coordinate frame.
+    target=target.map((v,i)=>v+delta[i]);
+    distance*=ratio;
+    for(const pose of [transition,transition?.start]) {
+      if(!pose) continue;
+      pose.target=pose.target.map((v,i)=>v+delta[i]);
+      pose.distance*=ratio;
+    }
+    bounds=next; fit=next.fit;
   }
   function resize() {
     const rect=canvas.getBoundingClientRect();
@@ -309,6 +376,14 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
       surface.style.width=width+'px';surface.style.height=height+'px';
     }
     dissolve.align();
+    if (assembly) {
+      for (const end of [assembly.open,assembly.closed]) {
+        end.fit=fitDistance(end.view.yaw,end.view.pitch,end.mesh,end.bounds);
+      }
+      applyAssemblyFrame(assembly.progress);
+      request();
+      return;
+    }
     fit=fitDistance(defaultView.yaw,defaultView.pitch);
     if(old && geometry) {
       const station=geometry.stationBounds?.[focused];
@@ -323,21 +398,26 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
   }
   function render() {
     const c=camera();
-    painter.draw(c);
+    painter.draw(c,oled());
     painted=true;
+    lastPaintedScene=activeScene;
     dissolve.reveal();
-    projected=(geometry?.anchors || []).map(p=>{
+    projected=(assembly ? [] : geometry?.anchors || []).map(p=>{
       const [x,y,z]=project(p,c);
       return [x,y,z>c.radius*.006 && x>=0 && x<=width && y>=0 && y<=height];
     });
-    onView?.({anchors:projected,renderer:mode,yaw,pitch,zoom:fit/distance,focused,auto,width,height});
+    onView?.({anchors:projected,renderer:mode,yaw,pitch,zoom:fit/distance,focused,auto,width,height,assemblyProgress:assembly?.progress ?? null});
   }
   function draw(time) {
     frame=0;
     if(disposed || document.hidden || !shown) {lastTime=0;return;}
+    // Sampling the moving surface at display-independent intervals bounds
+    // vertex uploads on high-refresh screens and stroke sorting on the 2D path.
+    if(assembly && lastTime && time-lastTime < (mode==='canvas' ? 32 : 15)) {request();return;}
     const elapsed=lastTime ? Math.max(0,(time-lastTime)/1000) : 1/60;
     const dt=Math.min(elapsed,.06);
     lastTime=time;
+    if(assembly) advanceAssembly(elapsed);
     if(transition?.start) {
       // Tour moves ease between fixed poses. Taps and drags can cancel at the
       // current interpolated pose without returning to either endpoint.
@@ -363,13 +443,14 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
       yaw=(yaw+dt*.15)%(Math.PI*2);
     }
     render();
-    if(transition || (auto && !pointers.size)) request(); else lastTime=0;
+    if(assembly || transition || (auto && !pointers.size)) request(); else lastTime=0;
   }
   function go(next) {
     transition=next;
     request();
   }
   function reset() {
+    if(assembly) assembly.guide=null;
     focused=-1;
     go({...defaultView,target:[...bounds.center],distance:fit});
   }
@@ -378,12 +459,13 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
     const v=views[name];
     if(!v) return;
     focused=-1;
-    go({...v,target:[...bounds.center],distance:fitDistance(v.yaw,v.pitch)});
+    if(assembly) assembly.guide=null;
+    go({...v,target:[...bounds.center],distance:assembly ? fit : fitDistance(v.yaw,v.pitch)});
   }
   function zoomBy(factor) {
     if(!Number.isFinite(factor) || factor<=0) return;
     dissolve.finish();
-    transition=null;
+    cancelGuide(); transition=null;
     distance=clamp(distance/factor,bounds.radius*.13,fit*5);
     request();
   }
@@ -403,11 +485,16 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
   }
   function focus(index) {
     if(!geometry?.anchors[index]) return;
+    if(assembly) {assembly.guide={site:index}; return;}
     focused=index;
     go(siteView(index));
   }
   function guideTo(pose={}) {
     if(!geometry) return;
+    if(assembly && Number.isInteger(pose.site)) {
+      assembly.guide=pose;
+      return;
+    }
     const anchor=geometry.anchors?.[pose.site];
     const next=anchor?siteView(pose.site):{...defaultView,target:[...bounds.center]};
     if(Number.isFinite(pose.yaw)) next.yaw=pose.yaw;
@@ -415,9 +502,9 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
     const delta=next.yaw-yaw;
     next.yaw=yaw+Math.atan2(Math.sin(delta),Math.cos(delta));
     if(Number.isFinite(pose.zoom) && pose.zoom>0) {
-      next.distance=clamp(fitDistance(next.yaw,next.pitch)/pose.zoom,bounds.radius*.13,fit*5);
+      next.distance=clamp((assembly ? fit : fitDistance(next.yaw,next.pitch))/pose.zoom,bounds.radius*.13,fit*5);
     } else if(!anchor) {
-      next.distance=fitDistance(next.yaw,next.pitch);
+      next.distance=assembly ? fit : fitDistance(next.yaw,next.pitch);
     }
     auto=false;
     focused=geometry.stationBounds?.[pose.site]?pose.site:-1;
@@ -428,14 +515,74 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
     go({...next,start:{yaw,pitch,distance,target:[...target]},elapsed:0,duration});
   }
   function cancelGuide() {
+    if(assembly) assembly.guide=null;
     if(transition?.start) transition=null;
   }
-  function setGeometry(g, {keepCamera=false,sceneKey} = {}) {
+  function planFor(open, closed) {
+    if(savedPlan?.open!==open || savedPlan?.closed!==closed) {
+      savedPlan={open,closed,plan:createAssemblyGeometry(open,closed)};
+    }
+    return savedPlan.plan;
+  }
+  function updateAssemblyPair(open, closed) {
+    if(assembly.open.mesh!==open) assembly.open=endpoint(open);
+    if(assembly.closed.mesh!==closed) assembly.closed=endpoint(closed);
+    assembly.plan=planFor(open,closed);
+  }
+  function finishAssembly() {
+    if(!assembly) return;
+    const {goal,guide}=assembly;
+    applyAssemblyFrame(goal);
+    assembly=null;
+    painter.load(geometry);
+    if(guide) guideTo(guide);
+    request();
+  }
+  function advanceAssembly(elapsed) {
+    const a=assembly, direction=Math.sign(a.goal-a.progress);
+    const step=Math.min(Math.abs(a.goal-a.progress),elapsed/assemblySeconds);
+    if(reduced.matches || step >= Math.abs(a.goal-a.progress)) {finishAssembly();return;}
+    a.progress+=direction*step;
+    applyAssemblyFrame(a.progress);
+    a.visible=a.plan.sample(a.progress);
+    painter.load(a.visible,true);
+  }
+  function setGeometry(g, {keepCamera=false,sceneKey,motion=true} = {}) {
     const initial=!geometry, oldFit=fit, oldCenter=bounds.center;
     const changed=sceneKey!==undefined && activeScene!==undefined && activeScene!==sceneKey;
-    if(changed && painted && shown && !document.hidden && !reduced.matches) {
-      dissolve.capture(surface,()=>painter.draw(camera()));
+    const animate=motion && painted && shown && !document.hidden && !reduced.matches;
+    const closing=sceneKey==='unified/bare';
+    const source=closing ? geometry : g, destination=closing ? g : geometry;
+    // An already open tab can briefly have a mesh from an older cached worker.
+    const paired=isAssemblyPair(activeScene,sceneKey) && source?.assemblyParts && destination?.bandOffsets;
+    if(animate && paired && (assembly || activeScene===lastPaintedScene)) {
+      if(!assembly) {
+        const open=endpoint(source), closed=endpoint(destination);
+        assembly={open,closed,plan:planFor(open.mesh,closed.mesh),
+          progress:closing ? 0 : 1, visible:geometry};
+        lastTime=0; transition=null;
+      } else updateAssemblyPair(source,destination);
+      projected=[];
+      dissolve.finish();
+      assembly.goal=closing ? 1 : 0;
+      assembly.guide=null;
+      const reframe=focused>=0;
+      activeScene=sceneKey; geometry=g; defaultView=g.defaultView ?? standardView; focused=-1;
+      if(reframe) guideTo({yaw,pitch});
+      request();
+      return;
     }
+    if(assembly && !changed && geometry!==g) {
+      // A visitor can select a different station or turn the fiber while the
+      // cutaway opens. Keep the timeline and take the new endpoint literally.
+      updateAssemblyPair(closing ? assembly.open.mesh : g, closing ? g : assembly.closed.mesh);
+      geometry=g; defaultView=g.defaultView ?? standardView;
+    }
+    if(assembly && !changed) {request();return;}
+    if((closing && g!==savedPlan?.closed) || (sceneKey==='unified' && g!==savedPlan?.open) ||
+       (sceneKey!=='unified' && !closing)) savedPlan=null;
+    if(changed && animate) dissolve.capture(surface,()=>painter.draw(camera(),oled()));
+    assembly=null;
     if(sceneKey!==undefined)activeScene=sceneKey;
     geometry=g;
     defaultView=g.defaultView ?? standardView;
@@ -472,7 +619,7 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
   function pointerDown(e) {
     if(e.button>2) return;
     dissolve.finish();
-    transition=null;
+    cancelGuide(); transition=null;
     const p={x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY,moved:false,pan:e.button===1||e.button===2||e.shiftKey};
     pointers.set(e.pointerId,p);
     if(pointers.size>1) for(const value of pointers.values()) value.moved=true;
@@ -526,7 +673,7 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
   },{...opts,passive:false});
   canvas.addEventListener('webglcontextlost',e=>{
     e.preventDefault(); dissolve.finish(); painter=fallback(); canvas.dataset.renderer=mode;
-    if(geometry) painter.load(geometry);
+    if(geometry) painter.load(assembly?.visible ?? geometry, Boolean(assembly));
     resize();
   },opts);
   canvas.addEventListener('webglcontextrestored',()=>{
@@ -537,12 +684,14 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
       painter.dispose();painter=restored;
       if(surface!==canvas) surface.remove();
       surface=canvas; mode='webgl';canvas.dataset.renderer=mode;
-      if(geometry) painter.load(geometry);
+      if(geometry) painter.load(assembly?.visible ?? geometry, Boolean(assembly));
       resize();
     } catch { /* Keep drawing the 2D projection after an unsuccessful recovery. */ }
   },opts);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)dissolve.finish();lastTime=0;request();},opts);
-  reduced.addEventListener?.('change',()=>{if(reduced.matches)dissolve.finish();request();},opts);
+  function finishSceneTransition() { dissolve.finish(); finishAssembly(); savedPlan=null; }
+  document.addEventListener('themechange',()=>{dissolve.finish();request();},opts);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)finishSceneTransition();lastTime=0;request();},opts);
+  reduced.addEventListener?.('change',()=>{if(reduced.matches)finishSceneTransition();request();},opts);
   const observer=new ResizeObserver(resize);
   observer.observe(canvas);
   const intersection=typeof IntersectionObserver==='function' ? new IntersectionObserver(entries=>{
@@ -550,10 +699,11 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
   }) : null;
   intersection?.observe(canvas);
   resize();
-  return {setGeometry,reset,zoomBy,focus,setAuto,setView,guideTo,cancelGuide,finishSceneTransition:dissolve.finish,
-    orbit(dx,dy){dissolve.finish();transition=null;yaw=(yaw+dx)%(Math.PI*2);pitch=clamp(pitch+dy,-1.55,1.55);request();},
+  return {setGeometry,reset,zoomBy,focus,setAuto,setView,guideTo,cancelGuide,finishSceneTransition,
+    get assembling(){return !!assembly;},
+    orbit(dx,dy){dissolve.finish();cancelGuide();transition=null;yaw=(yaw+dx)%(Math.PI*2);pitch=clamp(pitch+dy,-1.55,1.55);request();},
     snapshot(){render();return surface.toDataURL('image/png');},
-    dispose(){disposed=true;dissolve.finish();listeners.abort();observer.disconnect();intersection?.disconnect();
+    dispose(){disposed=true;assembly=null;savedPlan=null;dissolve.finish();listeners.abort();observer.disconnect();intersection?.disconnect();
       cancelAnimationFrame(frame);painter.dispose();if(surface!==canvas) surface.remove();}
   };
 }

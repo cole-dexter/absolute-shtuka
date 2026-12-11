@@ -20,7 +20,7 @@ function receive({geometry, strokes, coordinates}) {
 // A prepared scene uses a single slot, shared by a speculative warm-up and a
 // visible request. Advancing to another heavy model retires superseded work.
 export function createScenePreparation(createWorker = () =>
-  new Worker(new URL('./scene-worker.js', import.meta.url), {type:'module'})) {
+  new Worker(new URL('./scene-worker.js?v=assembly-1', import.meta.url), {type:'module'})) {
   let current = null;
   let enabled = true;
 

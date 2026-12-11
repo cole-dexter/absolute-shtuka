@@ -1,12 +1,16 @@
 // Resolve geometry and its camera move together. A slow or superseded worker
 // result must never replace a newer chapter, even when the visitor clicks Back.
 export function createScenePresenter(renderer, preparation, describe) {
-  let revision = 0, frame = 0, pending = false;
+  let revision = 0, frame = 0, pending = false, resuming = false;
   let activeKey, activeFamily, activeKind, activeMesh;
   let loadingKind = null, nextKind = null, guide = null;
+  // Keep both visited assembly endpoints while viewing this pair. Reversing a
+  // partially assembled surface should never wait for the worker to rebuild it.
+  const endpoints = new Map();
+  const unifiedKey = key => key === 'unified' || key === 'unified/bare';
 
   function warmNext() {
-    if (!pending && nextKind && nextKind !== activeKind) preparation.warm(nextKind);
+    if (!pending && nextKind && nextKind !== activeKind && !endpoints.has(nextKind)) preparation.warm(nextKind);
   }
 
   function redraw(resetCamera = false, keepCamera = false) {
@@ -16,6 +20,7 @@ export function createScenePresenter(renderer, preparation, describe) {
     frame = requestAnimationFrame(() => {
       frame = 0;
       const scene = describe();
+      if (!unifiedKey(scene.key)) endpoints.clear();
       if (loadingKind && loadingKind !== scene.kind) preparation.dispose();
       loadingKind = null;
       function commit(prepared) {
@@ -27,8 +32,10 @@ export function createScenePresenter(renderer, preparation, describe) {
         activeFamily = scene.family;
         activeKind = scene.kind;
         activeMesh = scene.kind ? mesh : null;
-        if (!reuse) renderer.setGeometry(mesh, {sceneKey:scene.key, keepCamera:keepCamera && sameFrame});
-        if (resetCamera === true) renderer.reset();
+        if (scene.kind && unifiedKey(scene.key)) endpoints.set(scene.kind, mesh);
+        if (!reuse) renderer.setGeometry(mesh, {sceneKey:scene.key, keepCamera:keepCamera && sameFrame, motion:!resuming});
+        resuming = false;
+        if (resetCamera === true && !renderer.assembling) renderer.reset();
         pending = false;
         loadingKind = null;
         if (guide) {
@@ -38,7 +45,7 @@ export function createScenePresenter(renderer, preparation, describe) {
         warmNext();
       }
       const prepared = scene.kind === activeKind && activeMesh ? activeMesh
-        : scene.kind ? preparation.get(scene.kind) : null;
+        : scene.kind ? endpoints.get(scene.kind) ?? preparation.get(scene.kind) : null;
       if (prepared && typeof prepared.then === 'function') {
         loadingKind = scene.kind;
         prepared.then(commit, () => commit(null));
@@ -52,11 +59,13 @@ export function createScenePresenter(renderer, preparation, describe) {
   }
   function suspend() {
     ++revision;
+    resuming = true;
     cancelAnimationFrame(frame);
     frame = 0;
     pending = false;
     loadingKind = nextKind = null;
     preparation.dispose();
+    endpoints.clear();
     cancelGuide();
     renderer.finishSceneTransition();
   }

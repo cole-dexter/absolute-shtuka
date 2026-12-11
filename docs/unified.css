@@ -198,3 +198,16 @@
   #viewport.expanded #unified-panel:not(.is-bare) { width: min(44%, 440px); max-height: 100%; }
   #viewport.expanded:has(#tour-panel:not([hidden])) #unified-panel { grid-area: rulers; width: auto; }
 }
+
+/* Retain the desktop inspector's track as it closes, so the camera gains its
+   full width gradually. The inspector slides in at its normal reading width. */
+@media (min-width: 821px) {
+  .workbench:has(#unified-panel.is-bare) { grid-template-columns: minmax(0, 1fr) 0px; }
+  .workbench:has(#unified-panel.is-bare) > aside { grid-column: 1 / -1; grid-row: 2; }
+  .workbench.unified-handoff:has(#unified-panel:not([hidden], .is-bare)) > aside {
+    width: clamp(268px, 25vw, 365px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .workbench.unified-handoff { transition: grid-template-columns 720ms cubic-bezier(.36,0,.2,1); }
+  }
+}

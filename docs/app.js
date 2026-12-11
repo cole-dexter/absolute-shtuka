@@ -2,21 +2,21 @@ import {buildGeometry} from './geometry.js';
 import {createBaseView} from './base-view.js?v=unified-1';
 import {createPrimeView, withPrimeLabels} from './prime-view.js?v=shell-2';
 import {createComparison} from './comparison.js?v=shell-2';
-import {createRenderer} from './renderer.js?v=motion-1';
-import {createTour, compactTourQuery} from './tour.js?v=desktop-1';
+import {createRenderer} from './renderer.js?v=assembly-1';
+import {createTour, compactTourQuery} from './tour.js?v=assembly-1';
 import {createTourActions} from './tour-actions.js?v=motion-1';
 import {createNavigationMotion} from './navigation-motion.js';
-import {createScenePreparation} from './scene-preparation.js';
-import {createScenePresenter} from './scene-presenter.js';
+import {createScenePreparation} from './scene-preparation.js?v=assembly-1';
+import {createScenePresenter} from './scene-presenter.js?v=assembly-1';
 import {createUnifiedView} from './unified-view.js?v=bare-1';
-import {buildBareGeometry} from './bare-geometry.js';
-import {buildUnifiedGeometry} from './unified-geometry.js?v=unified-2';
+import {buildBareGeometry} from './bare-geometry.js?v=assembly-1';
+import {buildUnifiedGeometry} from './unified-geometry.js?v=assembly-1';
 import {unifiedOverview, unifiedStations} from './unified-model.js?v=unified-2';
 import {readUnifiedRoute, unifiedHash} from './unified-route.js?v=bare-1';
 import {createTangentRulers} from './tangent-rulers.js?v=shell-2';
 import {modes,arithmeticModel,triples,sources} from './models.js?v=shell-2';
 const $=id=>document.getElementById(id);
-const stage=$('viewport'), buttons=$('sites'), markers=$('markers');
+const stage=$('viewport'), workbench=stage.parentElement, buttons=$('sites'), markers=$('markers');
 let mode='absolute', model=modes.absolute, selected=-1, variant=0, auto=false, cameraState=null;
 let bareForm=false;
 const defaultCanvasDescription=$('scene').getAttribute('aria-label');
@@ -279,6 +279,8 @@ function loadModel(resetCamera=true,keepCamera=false){
 function changeMode(v,tripleIndex=0,bare=false){
  if(v!=='base'&&v!=='principles'&&v!=='unified'&&!Object.hasOwn(modes,v))return;
  presenter.cancelGuide();
+ // Move the inspector rail with the sculpture only when crossing between its two views.
+ workbench.classList.toggle('unified-handoff',mode==='unified' && v==='unified' && bareForm!==bare);
  mode=v;bareForm=v==='unified'&&bare;variant=tripleIndex;$('mode').value=mode;
  $('variants').hidden=mode==='absolute'||mode==='base'||mode==='unified';$('variant-title').textContent=mode==='classical'?'Comparison map':'Coprime triple';
  $('variant').replaceChildren();
@@ -292,7 +294,7 @@ function showRoute(hash){const research=hash==='#research',wasResearch=$('observ
  for(const id of ['observatory','research']){const a=$('nav-'+id);if((id==='research')===research)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
  $('nav-observatory').href=research?currentModelHash():'#observatory';
  navigation.update();
- if(research){setAuto(false);baseView.stop();presenter.suspend();return;}
+ if(research){workbench.classList.remove('unified-handoff');setAuto(false);baseView.stop();presenter.suspend();return;}
  if(wasResearch)redraw(false,true);
  const [path,query]=hash.slice(1).split('?');
  const [destination,perspective]=path.split('/');

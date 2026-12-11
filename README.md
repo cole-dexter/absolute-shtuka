@@ -16,7 +16,7 @@ The **4D rotation** control lets you see a higher-dimensional construction at wo
 
 [![One ribbed surface twists around a central opening and flares into three mouths.](docs/media/bare-form.jpg)](https://cole-dexter.github.io/absolute-shtuka/#unified/bare)
 
-Choose **Bare form** to see the sculpture on its own. The grain runs from the body into the lips of the three openings. Drag to see how they join from the back. The shape and the number of openings are choices made for this portrait. **Exploded view** returns to the examples behind it.
+From the exploded model, choose **Bare form** to watch the pieces fold together into a continuous surface. Choose **Exploded view** to follow the assembly in reverse. Watch the two rings at the far right draw into the right-hand collar. Five sections of the body meet the three collars, and the grain runs across their seams into the lips of the openings. Drag to see how they join from the back. The shape, the way the pieces meet, and the number of openings are choices made for this portrait.
 
 ## How to read the shell
 
@@ -59,6 +59,8 @@ Add 7 in the last scene. It divides none of the three integers, yet it supplies 
 ## Tour and controls
 
 The 18-stop tour finishes with the exploded view and the bare form. On desktop the guide sits below the sculpture, the model inspector sits to its right, and the final bare form opens across the full workbench. On a phone, **Back** and **Next** stay directly below it. Use **Chapters** to jump to any experiment, including during a demonstration. **Pause** stops the demonstration in place. **Exit tour** or **Escape** returns to manual viewing. With reduced motion enabled, the tour starts paused and scene changes appear immediately.
+
+The **Dark mode** switch in the header changes the page and the 3D background to OLED black. The viewer follows your system theme until you use the switch, then remembers your choice on this browser.
 
 Drag to orbit and pinch or scroll to zoom. Tap a mark or choose it from the list to inspect it. With the canvas focused, use the arrow keys to orbit and **+** or **−** to zoom. **Save image** exports the scene as a PNG.
 

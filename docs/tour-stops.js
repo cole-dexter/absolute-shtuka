@@ -122,7 +122,7 @@ export const tourStops = [
   {
     id: 'bare-form', chapter: 'The connected model', route: '#unified/bare', action: 'bare',
     title: 'See the bare form',
-    text: 'Follow the weave around the twist and into the mouth of a leg. The body and its openings belong to one continuous surface. Its silhouette is an artistic interpretation of the proposed absolute shtuka.',
+    text: 'Look at the rings on the far right of the cutaway. As the pieces draw together, those rings become the collar of one opening. Follow a ridge from its lip back into the twist. The shape and the way the pieces join are choices made for this portrait.',
     cue: 'Inspect the surface',
     result: 'Each rim flows back into the same body. Finish the tour to explore the bare form freely.'
   }
