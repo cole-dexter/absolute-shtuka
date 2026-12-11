@@ -50,11 +50,13 @@ function bezier(p0,p1,p2,p3,t) {
   const s=1-t;
   return p0.map((v,i)=>s*s*s*v+3*s*s*t*p1[i]+3*s*t*t*p2[i]+t*t*t*p3[i]);
 }
-function connect(mesh,points,kind,selected,from,to) {
+function connect(mesh,points,kind,selected,from,to,lo=0,hi=1) {
   const color=shaded(paint[kind],selected,from,to);
   const active=selected===from || selected===to;
   const width=(active ? .030 : .022)*(kind==='copper'?.88:1);
+  const first=mesh.positions.length/3, path=mesh.paths.length;
   mesh.wire(points,color,width);
+  (mesh.assemblyLeads ??= []).push({first,end:mesh.positions.length/3,path,from,to,lo,hi});
 }
 
 // Space dashes by distance so the same material reads at both long and short contacts.
@@ -70,7 +72,7 @@ function proposed(mesh,controls,selected,from,to) {
   }
   for(let i=0;i<count;i++){
     const lo=(i+(i===0?0:.17))/count, hi=(i+(i===count-1?1:.83))/count;
-    connect(mesh,sample(3,t=>pointAt(length*(lo+(hi-lo)*t))),'copper',selected,from,to);
+    connect(mesh,sample(3,t=>pointAt(length*(lo+(hi-lo)*t))),'copper',selected,from,to,lo,hi);
   }
 }
 
@@ -281,7 +283,7 @@ function stationBounds(positions,start) {
 }
 function stationary(selected,showConjecture) {
   const mesh=new SceneMesh(), bounds={}, assemblyParts=[];
-  const markPart=id=>assemblyParts.push({id,end:mesh.positions.length/3});
+  const markPart=id=>assemblyParts.push({id,end:mesh.positions.length/3,pathEnd:mesh.paths.length});
   function draw(id,builder) {
     const start=mesh.positions.length;
     const result=builder(mesh,selected);
@@ -307,7 +309,7 @@ function stationary(selected,showConjecture) {
     proposed(mesh,[pads[1],[-1.80,-1.21,.14],[-1.75,-1.31,.15],contacts.entry],selected,'shell','primes');
   }
   if(showConjecture)markPart('leads');
-  return {geometry:mesh.finish(),assemblyParts,bounds:unifiedStationIds.map(id=>bounds[id]),anchor,pads,cls,prime,q,frob,bob,u};
+  return {geometry:mesh.finish(),assemblyParts,assemblyLeads:mesh.assemblyLeads || [],bounds:unifiedStationIds.map(id=>bounds[id]),anchor,pads,cls,prime,q,frob,bob,u};
 }
 
 let cache;
@@ -317,7 +319,7 @@ export function buildUnifiedGeometry({angle=0,selected='whole',showConjecture=tr
   if(!cache || cache.selected!==selected || cache.showConjecture!==showConjecture) {
     cache={selected,showConjecture,...stationary(selected,showConjecture)};
   }
-  const {geometry,assemblyParts,bounds,anchor,pads,cls,prime,q,frob,bob,u}=cache;
+  const {geometry,assemblyParts,assemblyLeads,bounds,anchor,pads,cls,prime,q,frob,bob,u}=cache;
   const fiber=createUnifiedFiber({angle,center:fiberCenter,scale:fiberScale,tau});
   const moving=new SceneMesh();
   drawUnifiedFiber(moving,fiber,{highlighted:selected==='fiber',muted:selected!=='whole' && selected!=='fiber'});
@@ -330,7 +332,6 @@ export function buildUnifiedGeometry({angle=0,selected='whole',showConjecture=tr
   }),energyColor,.012,true);
   const energyPoint=fiber.point(u,.5);
   moving.ball(energyPoint,.031,energyColor);
-  const fiberEnd=(geometry.positions.length+moving.positions.length)/3;
   // (λ,0) is the half-period (1+τ)/2. The reduction thread leaves the
   // identity at (0,0), which specializes to the point at infinity mod 7.
   const quotientSource=fiber.point(.25,.25);
@@ -371,6 +372,8 @@ export function buildUnifiedGeometry({angle=0,selected='whole',showConjecture=tr
   moving.wire(intake,shaded(paint.amber,selected,'primes','fiber'),.009);
   moving.wire(drain,shaded(paint.amber,selected,'frobenius','fiber'),.009);
   moving.wire(energy,energyColor,.010);
+  const offset=geometry.positions.length/3, pathOffset=geometry.paths.length;
+  const fiberEnd=offset+moving.positions.length/3, fiberPathEnd=pathOffset+moving.paths.length;
   connect(moving,goldIn,'amber',selected,'primes','fiber');
   connect(moving,goldUp,'amber',selected,'fiber','quotient');
   connect(moving,goldOut,'amber',selected,'fiber','frobenius');
@@ -378,6 +381,9 @@ export function buildUnifiedGeometry({angle=0,selected='whole',showConjecture=tr
   const targets=[anchor,pads[0],cls,prime,fiber.point(.24,.37),q,frob,bob];
   const result=merge(geometry,moving.finish(),targets);
   result.stationBounds=bounds;
-  result.assemblyParts=[...assemblyParts,{id:'fiber',end:fiberEnd},{id:'leads',end:result.positions.length/3}];
+  result.assemblyParts=[...assemblyParts,{id:'fiber',end:fiberEnd,pathEnd:fiberPathEnd},
+    {id:'leads',end:result.positions.length/3,pathEnd:result.paths.length}];
+  result.assemblyLeads=[...assemblyLeads,...moving.assemblyLeads.map(run=>({...run,
+    first:offset+run.first,end:offset+run.end,path:pathOffset+run.path}))];
   return result;
 }

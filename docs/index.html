@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="./tangent-rulers.css?v=guide-1">
 <link rel="stylesheet" href="./navigation-motion.css?v=motion-1">
 <link rel="stylesheet" href="./tour-motion.css?v=desktop-1">
+<link rel="stylesheet" href="./assembly-controls.css?v=scrub-1">
 <link rel="stylesheet" href="./theme.css?v=oled-1"></head>
 <body>
 <header class="mast"><a href="#observatory" class="wordmark" aria-label="Shtuka Observatory home"><span class="brandmark" aria-hidden="true">∮</span><span>Shtuka Observatory</span></a>
@@ -92,6 +93,14 @@
     <li class="unified-dashed">Proposed connection</li>
     <li class="unified-physical">Physical model</li>
   </ul>
+  </div>
+  <div class="assembly-controls" id="assembly-controls">
+    <label for="assembly-position">Assembly</label>
+    <input id="assembly-position" type="range" min="0" max="100" step="0.1" value="0" aria-describedby="assembly-help">
+    <output id="assembly-percent" for="assembly-position" aria-live="off">0%</output>
+    <button type="button" id="assembly-play" title="Play toward bare form" aria-label="Play toward bare form">Play</button>
+    <div class="assembly-ends" aria-hidden="true"><span>Exploded</span><span>Bare form</span></div>
+    <span id="assembly-help" class="sr-only">0% is exploded. 100% is the bare form. Move the slider to hold a position, then drag the sculpture to orbit.</span>
   </div>
   <div id="unified-inspector">
     <div class="unified-picker">
@@ -231,4 +240,4 @@
 <a class="jump" href="#arithmetic">Inspect the prime contacts</a></article><section class="sources"><h2>Sources</h2><div id="sources"></div></section></div></main>
 <footer><span>Shtuka Observatory</span><a href="#research">Evidence &amp; sources</a><a href="https://github.com/cole-dexter/absolute-shtuka">Project on GitHub</a></footer>
 <noscript><p>This interactive guide uses JavaScript to draw and move its models. <a href="https://github.com/cole-dexter/absolute-shtuka#readme">Read the illustrated introduction on GitHub.</a></p></noscript>
-<script type="module" src="./app.js?v=assembly-1"></script></body></html>
+<script type="module" src="./app.js?v=scrub-1"></script></body></html>

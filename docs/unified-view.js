@@ -1,7 +1,7 @@
 import {unifiedOverview, unifiedStations} from './unified-model.js?v=unified-2';
-import {unifiedHash} from './unified-route.js?v=bare-1';
+import {unifiedHash} from './unified-route.js?v=scrub-1';
 
-export function createUnifiedView({onSelect, onChange, onReset}) {
+export function createUnifiedView({onSelect, onChange, onReset, onCurrentView}) {
   const byId = id => document.getElementById(id);
   const panel = byId('unified-panel');
   const inspector = byId('unified-inspector');
@@ -75,16 +75,25 @@ export function createUnifiedView({onSelect, onChange, onReset}) {
     sidebar.hidden = inline;
   }
 
+  // A held cutaway can be between the two links even while its layout and URL
+  // stay put. Only mark an endpoint when the surface actually reaches it.
+  let marked = explodedLink;
+  function markAssemblyPosition(position) {
+    const current = position === 0 ? explodedLink : position === 1 ? bareLink : null;
+    if (current === marked) return;
+    marked?.removeAttribute('aria-current');
+    if (current) current.setAttribute('aria-current', 'true');
+    marked = current;
+  }
+
   function show(visible, bare = false) {
+    const entering = visible && panel.hidden;
     panel.hidden = !visible;
     panel.classList.toggle('is-bare', visible && bare);
     inspector.hidden = bare;
     byId('unified-legend').hidden = bare;
     syncExplodedLink();
-    const current = bare ? bareLink : explodedLink;
-    const other = bare ? explodedLink : bareLink;
-    current.setAttribute('aria-current', 'page');
-    other.removeAttribute('aria-current');
+    if (entering) markAssemblyPosition(bare ? 1 : 0);
     dockInspector();
   }
 
@@ -92,8 +101,9 @@ export function createUnifiedView({onSelect, onChange, onReset}) {
   // and station. In a tour, either link deliberately returns to manual viewing.
   for (const link of [explodedLink, bareLink]) {
     link.addEventListener('click', event => {
-      if (link.hasAttribute('aria-current') && location.hash.startsWith('#unified') &&
-          !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) event.preventDefault();
+      if (link.getAttribute('href') !== location.hash || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      onCurrentView?.(link === bareLink ? 1 : 0);
     });
   }
   picker.addEventListener('change', () => {
@@ -110,5 +120,5 @@ export function createUnifiedView({onSelect, onChange, onReset}) {
   new MutationObserver(dockInspector).observe(viewport, {attributes: true, attributeFilter: ['class']});
 
   reset();
-  return {show, settings, setSettings, setStation, setAngle, reset};
+  return {show, markAssemblyPosition, settings, setSettings, setStation, setAngle, reset};
 }

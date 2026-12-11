@@ -1,5 +1,5 @@
 import {createSceneDissolve} from './scene-dissolve.js';
-import {createAssemblyGeometry} from './assembly-geometry.js';
+import {createAssemblyGeometry} from './assembly-geometry.js?v=scrub-1';
 
 // A perspective camera shared by the lit mesh, the canvas fallback and annotation hit tests.
 const DOT = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -142,8 +142,6 @@ function createGlPainter(canvas) {
       const reuse = streaming && streamedIndices === g.indices;
       for (const [b, array] of [[pos, g.positions], [normal, g.normals], [color, g.colors]]) {
         gl.bindBuffer(gl.ARRAY_BUFFER,b);
-        // Lighting normals are shared across the interior assembly samples.
-        if (reuse && b===normal) continue;
         if (reuse) gl.bufferSubData(gl.ARRAY_BUFFER,0,array);
         else gl.bufferData(gl.ARRAY_BUFFER,array,streaming ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
       }
@@ -207,22 +205,46 @@ function createCanvasPainter(surface) {
   const ctx = surface.getContext('2d',{alpha:false});
   if (!ctx) throw new Error('A canvas drawing context is required.');
   let segments = [], edges = null;
+  function strokeColor(r,g,b,light) {
+    return 'rgb('+Math.round(255*Math.min(1,r*light+.05))+','+
+      Math.round(255*Math.min(1,g*light+.05))+','+Math.round(255*Math.min(1,b*light+.05))+')';
+  }
+  function strokeLight(a,b) {
+    const x=b[0]-a[0], y=b[1]-a[1], z=b[2]-a[2];
+    return .77+.25*(1-Math.abs((y*.85-x*.35+z*.4)/(Math.hypot(x,y,z)||1)));
+  }
+  // Reuse projection storage while sorting thousands of overlapping strokes.
+  const ordered=[], screenA=[0,0,0,0], screenB=[0,0,0,0];
+  function projectEnd(p,c,out) {
+    const x=p[0]-c.target[0], y=p[1]-c.target[1], z=p[2]-c.target[2];
+    const depth=c.distance-(x*c.back[0]+y*c.back[1]+z*c.back[2]);
+    if(depth<=.01) return false;
+    const scale=c.height/(2*fov*depth);
+    out[0]=c.width*.5+scale*(x*c.right[0]+y*c.right[1]+z*c.right[2]);
+    out[1]=c.height*.5-scale*(x*c.up[0]+y*c.up[1]+z*c.up[2]);
+    out[2]=depth; out[3]=scale;
+    return true;
+  }
   return {
     load(g, streaming = false) {
-      if (streaming && g.assemblyEdges) {
-        const pairs = g.assemblyEdges;
-        if (edges !== pairs) {
-          segments = Array.from({length:pairs.length/2}, () => ({a:[0,0,0],b:[0,0,0],radius:.008,color:''}));
-          edges = pairs;
+      const wire=streaming && g.assemblyWire;
+      if (wire) {
+        if (edges !== wire) {
+          segments = Array.from({length:wire.radii.length}, () => ({a:[0,0,0],b:[0,0,0],radius:0,color:''}));
+          edges=wire;
         }
         for (let i=0; i<segments.length; i++) {
-          const segment=segments[i], a=3*pairs[2*i], b=3*pairs[2*i+1];
+          const segment=segments[i];
+          segment.coverage=wire.coverage[i];
+          if(segment.coverage<=0) continue;
+          const xyz=wire.positions, p=6*i, q=p+3;
           for (let axis=0; axis<3; axis++) {
-            segment.a[axis]=g.positions[a+axis];
-            segment.b[axis]=g.positions[b+axis];
+            segment.a[axis]=xyz[p+axis];
+            segment.b[axis]=xyz[q+axis];
           }
-          const r=Math.round(255*g.colors[a]), green=Math.round(255*g.colors[a+1]), blue=Math.round(255*g.colors[a+2]);
-          segment.color='rgb('+r+','+green+','+blue+')';
+          segment.radius=wire.radii[i];
+          const rgb=wire.colors, c=3*i;
+          segment.color=strokeColor(rgb[c],rgb[c+1],rgb[c+2],strokeLight(segment.a,segment.b));
         }
         return;
       }
@@ -234,10 +256,8 @@ function createCanvasPainter(surface) {
         const stride = Math.max(1,Math.ceil(points.length/160));
         for(let i=0;i<points.length-1;i+=stride) {
           const a = points[i], b = points[Math.min(i+stride,points.length-1)];
-          const dir = SUB(b,a), len = Math.hypot(...dir) || 1;
-          const light = .77 + .25*(1-Math.abs((dir[1]*.85-dir[0]*.35+dir[2]*.4)/len));
-          const rgb = color.map(v => Math.round(255*Math.min(1,v*light+.05)));
-          segments.push({a,b,radius,color:`rgb(${rgb.join(',')})`});
+          const tint=strokeColor(color[0],color[1],color[2],strokeLight(a,b));
+          segments.push({a,b,radius,color:tint});
         }
       }
       // Imported indexed geometry can still render even without the optional strand centrelines.
@@ -261,18 +281,19 @@ function createCanvasPainter(surface) {
         ctx.fillStyle=gradient;
       }
       ctx.fillRect(0,0,c.width,c.height);
-      const ordered=[];
+      ordered.length=0;
       for(const s of segments) {
-        const a=project(s.a,c), b=project(s.b,c);
-        if(a[2]<=.01 || b[2]<=.01) continue;
-        ordered.push({a,b,z:a[2]+b[2],s});
+        if(s.coverage<=0 || !projectEnd(s.a,c,screenA) || !projectEnd(s.b,c,screenB)) continue;
+        s.ax=screenA[0]; s.ay=screenA[1]; s.bx=screenB[0]; s.by=screenB[1];
+        s.z=screenA[2]+screenB[2];
+        s.stroke=Math.max(.55*(s.coverage ?? 1),s.radius*(screenA[3]+screenB[3]));
+        ordered.push(s);
       }
       ordered.sort((a,b)=>b.z-a.z);
       ctx.lineCap='round';
-      for(const {a,b,s} of ordered) {
-        ctx.strokeStyle=s.color;
-        ctx.lineWidth=Math.max(.55,s.radius*(a[3]+b[3]));
-        ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+      for(const s of ordered) {
+        ctx.strokeStyle=s.color; ctx.lineWidth=s.stroke;
+        ctx.beginPath();ctx.moveTo(s.ax,s.ay);ctx.lineTo(s.bx,s.by);ctx.stroke();
       }
     },
     dispose() {}
@@ -282,6 +303,7 @@ function createCanvasPainter(surface) {
 const isAssemblyPair = (from, to) =>
   (from === 'unified' && to === 'unified/bare') || (from === 'unified/bare' && to === 'unified');
 const assemblySeconds = 2.4;
+const endpointValue = key => key==='unified' ? 0 : key==='unified/bare' ? 1 : null;
 
 export function createRenderer(canvas, {onPick, onView} = {}) {
   let surface=canvas, painter, geometry=null, mode='webgl';
@@ -402,22 +424,30 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
     painted=true;
     lastPaintedScene=activeScene;
     dissolve.reveal();
-    projected=(assembly ? [] : geometry?.anchors || []).map(p=>{
+    const progress=assembly?.progress ?? endpointValue(activeScene);
+    const atRoute=!assembly || (!assembly.playing && progress===endpointValue(activeScene));
+    projected=(atRoute ? geometry?.anchors || [] : []).map(p=>{
       const [x,y,z]=project(p,c);
       return [x,y,z>c.radius*.006 && x>=0 && x<=width && y>=0 && y<=height];
     });
-    onView?.({anchors:projected,renderer:mode,yaw,pitch,zoom:fit/distance,focused,auto,width,height,assemblyProgress:assembly?.progress ?? null});
+    onView?.({anchors:projected,renderer:mode,yaw,pitch,zoom:fit/distance,focused,auto,width,height,
+      assemblyProgress:progress, assemblyHeld:assembly?.held ?? false, assemblyPlaying:assembly?.playing ?? false,
+      assemblyGoal:assembly?.goal ?? (progress===null ? null : 1-progress)});
   }
   function draw(time) {
     frame=0;
     if(disposed || document.hidden || !shown) {lastTime=0;return;}
     // Sampling the moving surface at display-independent intervals bounds
     // vertex uploads on high-refresh screens and stroke sorting on the 2D path.
-    if(assembly && lastTime && time-lastTime < (mode==='canvas' ? 32 : 15)) {request();return;}
+    if(assembly?.playing && lastTime && time-lastTime < (mode==='canvas' ? 32 : 15)) {request();return;}
     const elapsed=lastTime ? Math.max(0,(time-lastTime)/1000) : 1/60;
     const dt=Math.min(elapsed,.06);
     lastTime=time;
-    if(assembly) advanceAssembly(elapsed);
+    if(assembly?.seek!=null) {
+      const position=assembly.seek;
+      assembly.seek=null;
+      displayAssembly(position);
+    } else if(assembly?.playing) advanceAssembly(elapsed);
     if(transition?.start) {
       // Tour moves ease between fixed poses. Taps and drags can cancel at the
       // current interpolated pose without returning to either endpoint.
@@ -443,7 +473,7 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
       yaw=(yaw+dt*.15)%(Math.PI*2);
     }
     render();
-    if(assembly || transition || (auto && !pointers.size)) request(); else lastTime=0;
+    if(assembly?.playing || transition || (auto && !pointers.size)) request(); else lastTime=0;
   }
   function go(next) {
     transition=next;
@@ -485,15 +515,18 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
   }
   function focus(index) {
     if(!geometry?.anchors[index]) return;
-    if(assembly) {assembly.guide={site:index}; return;}
+    if(assembly && (assembly.playing || assembly.progress!==0)) {
+      if(!assembly.playing) playAssemblyTo(0);
+      if(assembly) {assembly.guide={site:index}; return;}
+    }
     focused=index;
     go(siteView(index));
   }
   function guideTo(pose={}) {
     if(!geometry) return;
-    if(assembly && Number.isInteger(pose.site)) {
-      assembly.guide=pose;
-      return;
+    if(assembly && Number.isInteger(pose.site) && (assembly.playing || assembly.progress!==0)) {
+      if(!assembly.playing) playAssemblyTo(0);
+      if(assembly) {assembly.guide=pose; return;}
     }
     const anchor=geometry.anchors?.[pose.site];
     const next=anchor?siteView(pose.site):{...defaultView,target:[...bounds.center]};
@@ -529,23 +562,77 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
     if(assembly.closed.mesh!==closed) assembly.closed=endpoint(closed);
     assembly.plan=planFor(open,closed);
   }
-  function finishAssembly() {
+  function beginAssembly(open=savedPlan?.open, closed=savedPlan?.closed) {
+    if(assembly) {
+      if(open && closed) updateAssemblyPair(open,closed);
+      return true;
+    }
+    const progress=endpointValue(activeScene);
+    if(progress===null || !open?.assemblyParts || !closed?.bandOffsets) return false;
+    assembly={open:endpoint(open), closed:endpoint(closed), plan:planFor(open,closed), progress,
+      visible:geometry, held:false, playing:false, goal:1-progress, guide:null, seek:null};
+    dissolve.finish();
+    lastTime=0;
+    return true;
+  }
+  function displayAssembly(progress) {
+    const a=assembly;
+    a.progress=progress;
+    applyAssemblyFrame(progress);
+    const visible=a.plan.sample(progress);
+    const streaming=progress>0 && progress<1;
+    if(streaming || visible!==a.visible) painter.load(visible,streaming);
+    a.visible=visible;
+  }
+  function finishAssembly(goal=assembly?.goal,repaint=true) {
     if(!assembly) return;
-    const {goal,guide}=assembly;
-    applyAssemblyFrame(goal);
-    assembly=null;
-    painter.load(geometry);
+    const a=assembly, guide=a.guide;
+    a.seek=a.guide=null;
+    a.playing=false;
+    displayAssembly(goal);
+    if(goal===endpointValue(activeScene)) assembly=null;
+    else {
+      // A manual play or seek can show the opposite endpoint without a route change.
+      a.held=true;
+      a.goal=1-goal;
+    }
     if(guide) guideTo(guide);
-    request();
+    if(repaint) request();
   }
   function advanceAssembly(elapsed) {
-    const a=assembly, direction=Math.sign(a.goal-a.progress);
-    const step=Math.min(Math.abs(a.goal-a.progress),elapsed/assemblySeconds);
-    if(reduced.matches || step >= Math.abs(a.goal-a.progress)) {finishAssembly();return;}
-    a.progress+=direction*step;
-    applyAssemblyFrame(a.progress);
-    a.visible=a.plan.sample(a.progress);
-    painter.load(a.visible,true);
+    const a=assembly, left=Math.abs(a.goal-a.progress), step=elapsed/assemblySeconds;
+    if(reduced.matches || step>=left) {finishAssembly(a.goal,false);return;}
+    displayAssembly(a.progress+Math.sign(a.goal-a.progress)*step);
+  }
+  function scrubAssembly(fraction, open, closed) {
+    if(!Number.isFinite(fraction) || !beginAssembly(open,closed)) return false;
+    const a=assembly, seek=clamp(fraction,0,1);
+    if(seek!==(a.seek ?? a.progress)) {
+      a.goal=seek>(a.seek ?? a.progress) ? 1 : 0;
+    }
+    if(seek===0 || seek===1) a.goal=1-seek;
+    a.seek=seek; a.held=true; a.playing=false;
+    a.guide=null; transition=null; focused=-1;
+    request();
+    return true;
+  }
+  function pauseAssembly() {
+    if(!assembly) return false;
+    // Use the last actual sample. Rounding the range input back into the model
+    // here causes a visible judder when the user interrupts automatic assembly.
+    assembly.held=true; assembly.playing=false;
+    assembly.guide=null; transition=null;
+    request();
+    return true;
+  }
+  function playAssemblyTo(goal, open, closed) {
+    if(goal!==0 && goal!==1) return false;
+    if(!assembly && goal===endpointValue(activeScene)) {request();return true;}
+    if(!beginAssembly(open,closed)) return false;
+    assembly.goal=goal; assembly.playing=true; assembly.held=false;
+    if(reduced.matches || (assembly.seek ?? assembly.progress)===goal) finishAssembly(goal);
+    else {lastTime=0;request();}
+    return true;
   }
   function setGeometry(g, {keepCamera=false,sceneKey,motion=true} = {}) {
     const initial=!geometry, oldFit=fit, oldCenter=bounds.center;
@@ -555,17 +642,11 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
     const source=closing ? geometry : g, destination=closing ? g : geometry;
     // An already open tab can briefly have a mesh from an older cached worker.
     const paired=isAssemblyPair(activeScene,sceneKey) && source?.assemblyParts && destination?.bandOffsets;
-    if(animate && paired && (assembly || activeScene===lastPaintedScene)) {
-      if(!assembly) {
-        const open=endpoint(source), closed=endpoint(destination);
-        assembly={open,closed,plan:planFor(open.mesh,closed.mesh),
-          progress:closing ? 0 : 1, visible:geometry};
-        lastTime=0; transition=null;
-      } else updateAssemblyPair(source,destination);
-      projected=[];
-      dissolve.finish();
-      assembly.goal=closing ? 1 : 0;
-      assembly.guide=null;
+    if(paired && ((assembly && motion) || (animate && activeScene===lastPaintedScene))) {
+      beginAssembly(source,destination);
+      projected=[]; transition=null;
+      assembly.seek=null; assembly.held=false; assembly.playing=true;
+      assembly.goal=closing ? 1 : 0; assembly.guide=null;
       const reframe=focused>=0;
       activeScene=sceneKey; geometry=g; defaultView=g.defaultView ?? standardView; focused=-1;
       if(reframe) guideTo({yaw,pitch});
@@ -576,9 +657,12 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
       // A visitor can select a different station or turn the fiber while the
       // cutaway opens. Keep the timeline and take the new endpoint literally.
       updateAssemblyPair(closing ? assembly.open.mesh : g, closing ? g : assembly.closed.mesh);
+      if(!assembly.playing) assembly.seek ??= assembly.progress;
       geometry=g; defaultView=g.defaultView ?? standardView;
     }
-    if(assembly && !changed) {request();return;}
+    if(assembly && !changed) {
+      request();return;
+    }
     if((closing && g!==savedPlan?.closed) || (sceneKey==='unified' && g!==savedPlan?.open) ||
        (sceneKey!=='unified' && !closing)) savedPlan=null;
     if(changed && animate) dissolve.capture(surface,()=>painter.draw(camera(),oled()));
@@ -688,10 +772,11 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
       resize();
     } catch { /* Keep drawing the 2D projection after an unsuccessful recovery. */ }
   },opts);
-  function finishSceneTransition() { dissolve.finish(); finishAssembly(); savedPlan=null; }
+  function finishSceneTransition() { dissolve.finish(); finishAssembly(endpointValue(activeScene)); savedPlan=null; }
+  function settlePlayback() { dissolve.finish(); if(assembly?.playing) finishAssembly(); }
   document.addEventListener('themechange',()=>{dissolve.finish();request();},opts);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)finishSceneTransition();lastTime=0;request();},opts);
-  reduced.addEventListener?.('change',()=>{if(reduced.matches)finishSceneTransition();request();},opts);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)settlePlayback();lastTime=0;request();},opts);
+  reduced.addEventListener?.('change',()=>{if(reduced.matches)settlePlayback();request();},opts);
   const observer=new ResizeObserver(resize);
   observer.observe(canvas);
   const intersection=typeof IntersectionObserver==='function' ? new IntersectionObserver(entries=>{
@@ -701,6 +786,8 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
   resize();
   return {setGeometry,reset,zoomBy,focus,setAuto,setView,guideTo,cancelGuide,finishSceneTransition,
     get assembling(){return !!assembly;},
+    get holdingAssembly(){return !!assembly?.held;},
+    scrubAssembly, pauseAssembly, playAssemblyTo,
     orbit(dx,dy){dissolve.finish();cancelGuide();transition=null;yaw=(yaw+dx)%(Math.PI*2);pitch=clamp(pitch+dy,-1.55,1.55);request();},
     snapshot(){render();return surface.toDataURL('image/png');},
     dispose(){disposed=true;assembly=null;savedPlan=null;dissolve.finish();listeners.abort();observer.disconnect();intersection?.disconnect();

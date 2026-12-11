@@ -2,17 +2,18 @@ import {buildGeometry} from './geometry.js';
 import {createBaseView} from './base-view.js?v=unified-1';
 import {createPrimeView, withPrimeLabels} from './prime-view.js?v=shell-2';
 import {createComparison} from './comparison.js?v=shell-2';
-import {createRenderer} from './renderer.js?v=assembly-1';
+import {createRenderer} from './renderer.js?v=scrub-1';
+import {createAssemblyControls} from './assembly-controls.js?v=scrub-1';
 import {createTour, compactTourQuery} from './tour.js?v=assembly-1';
 import {createTourActions} from './tour-actions.js?v=motion-1';
 import {createNavigationMotion} from './navigation-motion.js';
-import {createScenePreparation} from './scene-preparation.js?v=assembly-1';
-import {createScenePresenter} from './scene-presenter.js?v=assembly-1';
-import {createUnifiedView} from './unified-view.js?v=bare-1';
+import {createScenePreparation} from './scene-preparation.js?v=scrub-1';
+import {createScenePresenter} from './scene-presenter.js?v=scrub-1';
+import {createUnifiedView} from './unified-view.js?v=scrub-1';
 import {buildBareGeometry} from './bare-geometry.js?v=assembly-1';
-import {buildUnifiedGeometry} from './unified-geometry.js?v=assembly-1';
+import {buildUnifiedGeometry} from './unified-geometry.js?v=scrub-1';
 import {unifiedOverview, unifiedStations} from './unified-model.js?v=unified-2';
-import {readUnifiedRoute, unifiedHash} from './unified-route.js?v=bare-1';
+import {readUnifiedRoute, unifiedHash} from './unified-route.js?v=scrub-1';
 import {createTangentRulers} from './tangent-rulers.js?v=shell-2';
 import {modes,arithmeticModel,triples,sources} from './models.js?v=shell-2';
 const $=id=>document.getElementById(id);
@@ -31,15 +32,33 @@ function retireArrival() {
  fade.onfinish=()=>{hide();fade.cancel()};
  fade.oncancel=hide;
 }
+const assemblyControls=createAssemblyControls({
+ onSeek:position=>{
+   if(auto)setAuto(false);
+   unified.markAssemblyPosition(position);
+   presenter.scrubAssembly(position);
+ },
+ onPause:()=>presenter.pauseAssembly(),
+ onPlay:end=>presenter.playAssemblyTo(end),
+ isPending:()=>presenter.assemblyPending
+});
 const renderer=createRenderer($('scene'),{
  onPick:i=>{if(presenter.key===markers.dataset.scene)selectSite(i)},
- onView:view=>{cameraState=view;placePins();retireArrival()}
+ onView:view=>{
+   cameraState=view;
+   if(mode==='unified' && Number.isFinite(view.assemblyProgress)){
+     assemblyControls.update(view);
+     if(!presenter.assemblyPending)unified.markAssemblyPosition(view.assemblyProgress);
+   }
+   placePins();
+   retireArrival();
+ }
 });
 const presenter=createScenePresenter(renderer,createScenePreparation(),()=>{
  const scene=describeScene();
  if(!arrival.hidden && arrival.dataset.scene!==scene.key)arrival.hidden=true;
  return scene;
-});
+},kind=>kind==='bare'?buildBareGeometry():buildUnifiedGeometry());
 const navigation=createNavigationMotion();
 const comparison = createComparison(()=>redraw(false));
 const baseView = createBaseView({repaint:()=>redraw(false),sceneChanged:()=>loadModel(true)});
@@ -56,10 +75,16 @@ const bareModel = {
  foot:'The silhouette, twist and three openings are artistic choices in this portrait of the proposed absolute shtuka.',
  labels:[], names:[], details:[]
 };
+function returnToEndpoint(end) {
+ const away=Number.isFinite(cameraState?.assemblyProgress) && cameraState.assemblyProgress!==end;
+ const movingAway=cameraState?.assemblyPlaying && cameraState.assemblyGoal!==end;
+ if(presenter.assemblyPending || cameraState?.assemblyHeld || away || movingAway)presenter.playAssemblyTo(end);
+}
 const unified = createUnifiedView({
+ onCurrentView:returnToEndpoint,
  onSelect: id => {
    if (id === 'whole') resetUnifiedCamera();
-   else selectSite(unifiedStations.findIndex(s=>s.id===id));
+   else {selectSite(unifiedStations.findIndex(s=>s.id===id));returnToEndpoint(0);}
  },
  onChange: () => {
    redraw(false,true);
@@ -95,6 +120,7 @@ function saveUnifiedHash() {
 }
 function resetUnifiedCamera() {
  presenter.cancelGuide();
+ if(renderer.assembling)renderer.reset();
  clearSelection();
  redraw(true);
  setAuto(false);
@@ -144,7 +170,7 @@ function drawnOrders(){
  return mode==='arithmetic' && $('defect').value==='j'
    ? model.jOrders.map(v=>Math.max(0,-v)) : [...model.orders];
 }
-function selectSite(i,focus=true){
+function selectSite(i,focus=true,saveRoute=true){
  if(i<0||i>=model.labels.length)return;
  if(mode==='base' && baseView.hash()==='#base') baseView.inspectShellSite(i);
  selected=i;
@@ -153,7 +179,7 @@ function selectSite(i,focus=true){
    $('stagelabel').textContent=model.names[i];
    redraw(false,true);
    if(focus)frameGuide({site:i});
-   saveUnifiedHash();
+   if(saveRoute)saveUnifiedHash();
  }else if(focus)presenter.focus(i);
  if(focus)setAuto(false);
  if(mode==='principles'){
@@ -281,6 +307,7 @@ function changeMode(v,tripleIndex=0,bare=false){
  presenter.cancelGuide();
  // Move the inspector rail with the sculpture only when crossing between its two views.
  workbench.classList.toggle('unified-handoff',mode==='unified' && v==='unified' && bareForm!==bare);
+ if(v==='unified' && mode!=='unified')assemblyControls.update({assemblyProgress:bare?1:0,assemblyPlaying:false,assemblyHeld:false});
  mode=v;bareForm=v==='unified'&&bare;variant=tripleIndex;$('mode').value=mode;
  $('variants').hidden=mode==='absolute'||mode==='base'||mode==='unified';$('variant-title').textContent=mode==='classical'?'Comparison map':'Coprime triple';
  $('variant').replaceChildren();
@@ -300,12 +327,20 @@ function showRoute(hash){const research=hash==='#research',wasResearch=$('observ
  const [destination,perspective]=path.split('/');
  if(destination==='unified'){
    const settings=readUnifiedRoute(perspective,query);
+   // Re-entering the same presentation (for example on leaving the tour)
+   // can still mean travelling from a hand-held intermediate pose.
+   const sameEndpoint=mode==='unified' && !wasResearch && bareForm===Boolean(settings.bare);
    changeMode('unified',0,settings.bare===true);
-   if(bareForm)return;
-   unified.setSettings(settings);
-   if(settings.selected!=='whole'){
-     selectSite(unifiedStations.findIndex(s=>s.id===settings.selected));
+   if(!bareForm){
+     unified.setSettings(settings);
+     if(settings.selected!=='whole')selectSite(unifiedStations.findIndex(s=>s.id===settings.selected), settings.assembly===undefined, false);
    }
+   if(settings.assembly!==undefined){
+     const position=settings.assembly/100;
+     unified.markAssemblyPosition(position);
+     assemblyControls.update({assemblyProgress:position,assemblyPlaying:false,assemblyHeld:true});
+     presenter.scrubAssembly(position);
+   }else if(sameEndpoint)returnToEndpoint(bareForm?1:0);
    return;
  }
  if(destination==='principles'){
@@ -435,7 +470,7 @@ function nav() {
 }
 compactLayout.addEventListener('change',()=>{if(tour.active)updateHeading()});
 window.addEventListener('hashchange',nav);
-window.addEventListener('pagehide',()=>presenter.suspend());
+window.addEventListener('pagehide',event=>presenter.suspend({keepHeld:event.persisted}));
 window.addEventListener('pageshow',event=>{if(event.persisted)redraw(false,true)});
 changeMode('absolute');
 nav();

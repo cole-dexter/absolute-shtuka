@@ -32,3 +32,16 @@ test('the bare form shares a presentation route independent of the exploded stat
   assert.equal(unifiedHash(state),'#unified/bare');
   assert.equal(unifiedHash({bare:true,selected:'pendulum',angle:80,showConjecture:false}),'#unified/bare');
 });
+
+test('an inspection link opens at a held percentage in either presentation', () => {
+  for (const percent of [0, 50, 58.3, 100]) {
+    for (const station of ['bare', 'fiber']) {
+      const state = readUnifiedRoute(station, 'assembly=' + percent);
+      assert.equal(state.assembly, percent);
+      assert.equal(unifiedHash(state), '#unified/' + station + '?assembly=' + percent);
+    }
+  }
+  for (const invalid of ['', 'NaN', '-1', '101', '1/2']) {
+    assert.deepEqual(readUnifiedRoute('bare', 'assembly=' + invalid), {bare:true});
+  }
+});

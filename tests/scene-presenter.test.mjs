@@ -20,7 +20,15 @@ function harness(t) {
     }
   });
   const log = [];
+  const renderCommand=(kind,value,open,closed)=>{
+    if(!open || !closed) return false;
+    log.push([kind,value,open,closed]);
+    return true;
+  };
   const renderer = {
+    scrubAssembly:(...args)=>renderCommand('seek',...args),
+    playAssemblyTo:(...args)=>renderCommand('play',...args),
+    pauseAssembly:()=>log.push(['hold']),
     setGeometry:(mesh, opts)=>log.push(['mesh',mesh,opts.keepCamera]),
     reset:()=>log.push(['reset']), guideTo:pose=>log.push(['guide',pose]),
     cancelGuide(){}, finishSceneTransition(){}
@@ -39,7 +47,7 @@ function harness(t) {
     frames.clear();
     batch.forEach(callback=>callback());
   }
-  return {presenter,request,log,workers};
+  return {presenter,request,log,workers,renderer};
 }
 
 test('rapid chapter navigation commits only the latest mesh and its camera', async t=>{
@@ -94,4 +102,55 @@ test('a visited default endpoint reverses immediately without another worker',as
   request('classical','classical');
   request('unified/bare','bare','bare');
   assert.ok(workers.has('bare'),'unrelated models release the pair of endpoints');
+});
+
+test('cold scrubbing from either endpoint commits only the latest requested fraction',async t=>{
+  const {presenter,request,workers,log}=harness(t);
+  request('unified/bare','bare','bare');
+  presenter.scrubAssembly(.2);
+  presenter.scrubAssembly(.713);
+  assert.equal(presenter.assemblyPending,true);
+  workers.get('bare')('actual bare');await Promise.resolve();
+  assert.ok(workers.has('unified'));
+  presenter.scrubAssembly(.625);
+  workers.get('unified')('default open');await Promise.resolve();
+  assert.deepEqual(log.at(-1),['seek',.625,'default open','actual bare']);
+  assert.equal(presenter.assemblyPending,false);
+  request('unified','unified',null); // a non-default rotation/lens
+  presenter.playAssemblyTo(1);
+  assert.deepEqual(log.at(-1),['play',1,'unified','actual bare']);
+});
+
+test('late preparation cannot resurrect a scrub after an unrelated chapter or research page',async t=>{
+  const {presenter,request,workers,log}=harness(t);
+  request('unified','unified','unified');
+  workers.get('unified')('open'); await Promise.resolve();
+  presenter.scrubAssembly(.5);
+  request('classical','classical');
+  workers.get('bare')('stale bare');await Promise.resolve();
+  assert.equal(presenter.assemblyPending,false);
+  assert.equal(log.some(entry=>entry[0]==='seek'),false);
+});
+
+test('Play and Pause during cold preparation keep the chosen starting position',async t=>{
+  const {presenter,request,workers,log}=harness(t);
+  request('unified','unified','unified');
+  workers.get('unified')('open');await Promise.resolve();
+  presenter.scrubAssembly(.253);
+  presenter.playAssemblyTo(1);
+  presenter.pauseAssembly();
+  workers.get('bare')('closed');await Promise.resolve();
+  assert.deepEqual(log.at(-1),['seek',.253,'open','closed']);
+  assert.equal(log.some(entry=>entry[0]==='play'),false);
+});
+
+test('a held frame survives a cached browser page and is released on leaving the observatory',t=>{
+  const {presenter,renderer}=harness(t);
+  let finishes=0;
+  renderer.holdingAssembly=true;
+  renderer.finishSceneTransition=()=>{finishes++;};
+  presenter.suspend({keepHeld:true});
+  assert.equal(finishes,0);
+  presenter.suspend();
+  assert.equal(finishes,1);
 });

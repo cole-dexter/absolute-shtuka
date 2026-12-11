@@ -1,0 +1,99 @@
+// The native range handles pointer, touch and keyboard input. Both controls
+// operate on the same progress clock that the renderer uses for automatic play.
+export function createAssemblyControls({onSeek, onPause, onPlay, isPending = () => false}) {
+  const position = document.getElementById('assembly-position');
+  const readout = document.getElementById('assembly-percent');
+  const play = document.getElementById('assembly-play');
+  let progress = 0;
+  let goal = 1;
+  let playing = false;
+  let pointer = null;
+
+  function showPosition(value) {
+    progress = Math.max(0, Math.min(1, value));
+    const percent = Math.round(progress * 1000) / 10;
+    const text = percent + '%';
+    if (readout.value !== text) readout.value = text;
+    if (Number(position.value) !== percent) position.value = String(percent);
+    const description = percent === 0 ? '0%, exploded view'
+      : percent === 100 ? '100%, bare form' : text + ' assembled';
+    if (position.getAttribute('aria-valuetext') !== description) {
+      position.setAttribute('aria-valuetext', description);
+    }
+  }
+
+  function nextGoal() {
+    if (progress === 1) return 0;
+    if (progress === 0) return 1;
+    return goal;
+  }
+
+  function showPlayback() {
+    const label = playing ? 'Pause assembly'
+      : nextGoal() ? 'Play toward bare form' : 'Play toward exploded view';
+    if (play.getAttribute('aria-label') === label) return;
+    play.setAttribute('aria-label', label);
+    play.title = label;
+    play.textContent = playing ? 'Pause' : 'Play';
+    play.dataset.playing = String(playing);
+  }
+
+  function pause() {
+    if (!playing) return;
+    playing = false;
+    showPlayback();
+    onPause();
+  }
+
+  function seek() {
+    const value = Number(position.value) / 100;
+    if (!Number.isFinite(value) || (!playing && value === progress)) return;
+    const wasPlaying = playing;
+    playing = false;
+    if (!wasPlaying && value !== progress) goal = value > progress ? 1 : 0;
+    showPosition(value);
+    showPlayback();
+    onSeek(progress);
+  }
+
+  position.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || pointer !== null) return;
+    pointer = event.pointerId;
+    pause();
+  });
+  function release(event) {
+    if (event.pointerId === pointer) pointer = null;
+  }
+  const owner = position.ownerDocument;
+  owner.addEventListener('pointerup', release, true);
+  owner.addEventListener('pointercancel', release, true);
+  position.addEventListener('lostpointercapture', release);
+  position.addEventListener('blur', () => { pointer = null; });
+  position.addEventListener('keydown', event => {
+    // Home or End at the current limit can pause playback without an input event.
+    if (['Home', 'End', 'PageUp', 'PageDown', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) pause();
+  });
+  position.addEventListener('input', seek);
+  position.addEventListener('change', seek);
+  play.addEventListener('click', () => {
+    if (playing) { pause(); return; }
+    goal = nextGoal();
+    playing = true;
+    showPlayback();
+    onPlay(goal);
+  });
+
+  showPosition(0);
+  showPlayback();
+  return {
+    update({assemblyProgress: value, assemblyPlaying, assemblyGoal}) {
+      // A frame painted before a requested mesh arrived must not pull the
+      // thumb back to its old position while the visitor is dragging.
+      if (!Number.isFinite(value) || isPending() || pointer !== null) return;
+      if (assemblyGoal === 0 || assemblyGoal === 1) goal = assemblyGoal;
+      playing = Boolean(assemblyPlaying);
+      showPosition(value);
+      showPlayback();
+    }
+  };
+}

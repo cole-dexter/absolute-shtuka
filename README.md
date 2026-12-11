@@ -16,7 +16,7 @@ The **4D rotation** control lets you see a higher-dimensional construction at wo
 
 [![One ribbed surface twists around a central opening and flares into three mouths.](docs/media/bare-form.jpg)](https://cole-dexter.github.io/absolute-shtuka/#unified/bare)
 
-From the exploded model, choose **Bare form** to watch the pieces fold together into a continuous surface. Choose **Exploded view** to follow the assembly in reverse. Watch the two rings at the far right draw into the right-hand collar. Five sections of the body meet the three collars, and the grain runs across their seams into the lips of the openings. Drag to see how they join from the back. The shape, the way the pieces meet, and the number of openings are choices made for this portrait.
+From the exploded model, choose **Bare form** to watch the pieces fold together into a continuous surface. Choose **Exploded view** to follow the assembly in reverse. Watch the two rings at the far right draw into the right-hand collar. Five sections of the body meet the three collars, and the grain runs across their seams into the lips of the openings. Move the **Assembly** slider to **50%** and let go, or [open the sculpture paused halfway](https://cole-dexter.github.io/absolute-shtuka/#unified/bare?assembly=50). Drag the sculpture to inspect the loose edges from behind, then move the slider toward **100%** to see those edges meet. **Play** resumes the motion and **Pause** holds the current pose. The shape, the way the pieces meet, and the number of openings are choices made for this portrait.
 
 ## How to read the shell
 

@@ -6,7 +6,7 @@ import {buildUnifiedGeometry} from '../docs/unified-geometry.js';
 
 function viewer(t) {
   const queued=new Map(), views=[], backdrops=[];
-  let seq=0;
+  let seq=0, resize;
   const document=new EventTarget();
   document.documentElement={dataset:{theme:'light'}};
   const motion=Object.assign(new EventTarget(), {matches:false});
@@ -27,7 +27,7 @@ function viewer(t) {
     window:{matchMedia:()=>motion}, document,
     requestAnimationFrame:fn=>{queued.set(++seq,fn);return seq;},
     cancelAnimationFrame:id=>queued.delete(id),
-    ResizeObserver:class {observe(){} disconnect(){}}
+    ResizeObserver:class {constructor(fn){resize=fn;} observe(){} disconnect(){}}
   })) {
     const saved=Object.getOwnPropertyDescriptor(globalThis,key);
     Object.defineProperty(globalThis,key,{value,configurable:true});
@@ -40,7 +40,7 @@ function viewer(t) {
     work.forEach(fn=>fn(time));
     return views.at(-1);
   }
-  return {renderer,paint,motion,document,backdrops};
+  return {renderer,paint,motion,document,backdrops,queued,rect,resize};
 }
 
 test('manual assembly moves in both directions from its current material position and accepts camera input', t=>{
@@ -66,14 +66,14 @@ test('manual assembly moves in both directions from its current material positio
   renderer.setGeometry(open,{sceneKey:'unified',keepCamera:true});
   assert.ok(renderer.assembling);
   const done=paint(2500);
-  assert.equal(done.assemblyProgress,null);
+  assert.equal(done.assemblyProgress,0);
   assert.equal(done.anchors.length,first.anchors.length);
   renderer.setGeometry(closed,{sceneKey:'unified/bare'});
   paint(2600);
   motion.matches=true;
   motion.dispatchEvent(new Event('change'));
   const direct=paint(2700);
-  assert.equal(direct.assemblyProgress,null);
+  assert.equal(direct.assemblyProgress,1);
   assert.equal(direct.anchors.length,0);
   renderer.setGeometry(open,{sceneKey:'unified'});
   assert.equal(renderer.assembling,false);
@@ -115,7 +115,54 @@ test('a station reading arrives after the correct rotated cutaway has unfolded',
   assert.ok(paint(4300).assemblyProgress>0);
   paint(5800);
   const final=paint(6800);
-  assert.equal(final.assemblyProgress,null);
+  assert.equal(final.assemblyProgress,0);
   assert.equal(final.focused,4);
   assert.ok(final.anchors[4][2],'incoming fiber station is framed and visible');
+});
+
+test('a held material sample preserves orbit, zoom and focus through idle frames and replays to either exact endpoint',t=>{
+  const {renderer,paint,queued,motion,rect,resize,document}=viewer(t), open=buildUnifiedGeometry(), closed=buildBareGeometry();
+  renderer.setGeometry(closed,{sceneKey:'unified/bare'}); paint(10);
+  assert.ok(renderer.scrubAssembly(.781,open,closed));
+  renderer.scrubAssembly(.4371);
+  const held=paint(30);
+  assert.equal(held.assemblyProgress,.4371);
+  assert.equal(held.assemblyPlaying,false);
+  assert.equal(held.assemblyHeld,true);
+  assert.equal(queued.size,0);
+  renderer.orbit(.27,-.14); renderer.zoomBy(1.18);
+  const camera=paint(400);
+  assert.equal(camera.assemblyProgress,.4371);
+  assert.ok(Math.abs(camera.yaw-held.yaw-.27)<1e-8);
+  assert.ok(Math.abs(camera.zoom/held.zoom-1.18)<1e-8);
+  Object.assign(rect,{width:380,height:720});
+  resize(); const resized=paint(420);
+  assert.equal(resized.assemblyProgress,.4371);
+  assert.ok(Math.abs(resized.zoom-camera.zoom)<1e-8);
+  document.hidden=true; document.dispatchEvent(new Event('visibilitychange'));
+  document.hidden=false; document.dispatchEvent(new Event('visibilitychange'));
+  assert.equal(paint(440).assemblyProgress,.4371);
+  renderer.playAssemblyTo(0);
+  const first=paint(460);
+  const moving=paint(850);
+  assert.ok(moving.assemblyProgress<first.assemblyProgress && moving.assemblyProgress>0);
+  renderer.pauseAssembly();
+  const paused=paint(1050);
+  assert.equal(paused.assemblyProgress,moving.assemblyProgress);
+  assert.equal(paused.assemblyGoal,0);
+  assert.equal(queued.size,0);
+  renderer.playAssemblyTo(0);
+  paint(2300); const exploded=paint(4300);
+  assert.equal(exploded.assemblyProgress,0);
+  assert.equal(exploded.assemblyPlaying,false);
+  assert.equal(exploded.assemblyGoal,1);
+  assert.equal(queued.size,0);
+  renderer.playAssemblyTo(1);
+  paint(4400);
+  motion.matches=true;motion.dispatchEvent(new Event('change'));
+  assert.equal(paint(4450).assemblyProgress,1);
+  renderer.scrubAssembly(.36,open,closed);
+  assert.equal(paint(4480).assemblyProgress,.36,'explicit scrubbing works under reduced motion');
+  renderer.finishSceneTransition();
+  assert.equal(paint(4500).assemblyProgress,1,'leaving discards a held off-route surface');
 });

@@ -1,0 +1,83 @@
+.assembly-controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 5.4ch 4.8em;
+  grid-template-areas: "label range value play" ". ends . .";
+  align-items: center;
+  gap: 0 12px;
+  padding: 5px 14px 8px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--paper);
+  font-size: 14px;
+  line-height: 1.25;
+}
+.assembly-controls label { grid-area: label; font-weight: 600; }
+#assembly-position {
+  grid-area: range;
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  margin: 0;
+  accent-color: var(--teal);
+  cursor: pointer;
+}
+#assembly-percent {
+  grid-area: value;
+  color: var(--teal);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+}
+#assembly-play {
+  grid-area: play;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 6px;
+  border: 1px solid var(--control-line, #84968a);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--teal);
+  font: inherit;
+  font-weight: 600;
+}
+#assembly-play::before {
+  content: '';
+  width: 0;
+  height: 0;
+  border-block: 4px solid transparent;
+  border-left: 6px solid currentColor;
+}
+#assembly-play[data-playing="true"]::before {
+  box-sizing: border-box;
+  width: 7px;
+  height: 9px;
+  border: 0;
+  border-inline: 2px solid currentColor;
+}
+#assembly-play:hover { background: var(--hover, #e6ece3); }
+.assembly-ends {
+  grid-area: ends;
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+@media (pointer: coarse) {
+  #assembly-position, #assembly-play { min-height: 44px; }
+}
+@media (max-width: 480px) {
+  .assembly-controls {
+    grid-template-columns: minmax(0, 1fr) auto 4.8em;
+    grid-template-areas: "label value play" "range range play" "ends ends .";
+    gap: 0 8px;
+    padding: 8px 10px;
+  }
+  #assembly-position { height: 32px; }
+  #assembly-play { min-height: 44px; }
+}
