@@ -1,4 +1,4 @@
-import {unifiedOverview, unifiedStations} from './unified-model.js';
+import {unifiedOverview, unifiedStations} from './unified-model.js?v=unified-2';
 
 export function createUnifiedView({onSelect, onChange, onReset}) {
   const byId = id => document.getElementById(id);
@@ -12,8 +12,8 @@ export function createUnifiedView({onSelect, onChange, onReset}) {
   const compact = window.matchMedia('(max-width: 720px)');
   const stations = new Map([unifiedOverview, ...unifiedStations].map(station => [station.id, station]));
 
-  for (const {name, id, pin} of stations.values()) {
-    picker.add(new Option(pin ? pin + ' · ' + name : name, id));
+  for (const {name, id} of stations.values()) {
+    picker.add(new Option(name, id));
   }
 
   function setStation(id) {

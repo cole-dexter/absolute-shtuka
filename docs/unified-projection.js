@@ -56,11 +56,12 @@ export function createUnifiedFiber({angle=0, center=[0,0,0], scale=1, tau=unifie
   return {sample, point:(u,v)=>sample(u,v).point, scale, tau};
 }
 
-export function drawUnifiedFiber(mesh, fiber, {highlighted=false,compact=false}={}) {
+export function drawUnifiedFiber(mesh, fiber, {highlighted=false,compact=false,muted=false}={}) {
   const resolution = compact ? 24 : 36;
-  const grid = highlighted ? [.36,.70,.62] : [.17,.46,.44];
+  const quiet=color=>muted ? color.map((s,i)=>.24*s+.76*[.060,.105,.125][i]) : color;
+  const grid = highlighted ? [.43,.74,.66] : [.28,.55,.50];
   const skin = highlighted ? [.12,.35,.34] : [.052,.22,.23];
-  mesh.surface(resolution,resolution,fiber.sample,skin);
+  mesh.surface(resolution,resolution,fiber.sample,quiet(skin));
   // A small offset along the surface normal keeps each thread legible in
   // the WebGL skin. The 2-D fallback reads the same periodic centerlines.
   function thread(varyU,fixed,color,radius) {
@@ -68,14 +69,14 @@ export function drawUnifiedFiber(mesh, fiber, {highlighted=false,compact=false}=
     const points = Array.from({length:count},(_,i)=>{
       const t=i/count;
       const {point,normal}=varyU ? fiber.sample(t,fixed) : fiber.sample(fixed,t);
-      return point.map((value,axis)=>value+radius*.45*normal[axis]);
+      return point.map((value,axis)=>value+radius*.8*normal[axis]);
     });
-    mesh.wire(points,color,radius,true);
+    mesh.wire(points,quiet(color),radius,true);
   }
   const lines = compact ? 4 : 8;
   for (let i=0;i<lines;i++) {
     const t=(i+.5)/lines;
-    thread(true,t,grid,.006*fiber.scale);
+    thread(true,t,grid,.009*fiber.scale);
     thread(false,t,grid,.006*fiber.scale);
   }
   thread(true,0,[.29,.88,.83],.017*fiber.scale);

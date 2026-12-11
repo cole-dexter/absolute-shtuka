@@ -6,7 +6,7 @@ import {periodRatio} from './legendre.js';
 import {pendulumSample} from './pendulum.js';
 import {principleModel} from './principles.js';
 import {frobeniusProbe} from './frobenius.js';
-import {createUnifiedFiber, drawUnifiedFiber} from './unified-projection.js';
+import {createUnifiedFiber, drawUnifiedFiber} from './unified-projection.js?v=unified-2';
 
 export const unifiedStationIds = [
   'weave', 'shell', 'classical', 'primes', 'fiber', 'quotient', 'frobenius', 'pendulum'
@@ -15,13 +15,14 @@ const stations = new Set(unifiedStationIds);
 const turn = 2 * Math.PI;
 const {sin, cos} = Math;
 const paint = {
-  shade: [.084,.122,.154], shell: [.105,.18,.27], grid: [.28,.46,.61], rim: [.62,.79,.91],
+  shade: [.060,.105,.125], shell: [.055,.115,.145], grid: [.19,.32,.37], rim: [.50,.63,.64],
   teal: [.20,.74,.67], aqua: [.34,.90,.80], ivory: [.80,.87,.80],
   copper: [.98,.51,.31], amber: [1,.77,.38], palm: [.14,.39,.37]
 };
-const coreCenter = [-.62,.06,.03];
-const shellCenter = [-.63,.04,-.04], radii = [1.73,1.27,1.20];
-const fiberCenter = [1.69,.56,.13], quotientCenter = [2.05,1.92,-.56];
+const coreCenter = [-.99,.04,-.07];
+const shellCenter = [-.06,.02,-.33], radii = [2.51,1.62,1.26];
+const fiberCenter = [1.24,.10,.68], quotientCenter = [1.03,1.59,-.06];
+const fiberScale = .82, quotientScale = .52;
 const {triple,places} = principleModel(0);
 const [a,,c] = triple;
 const lambda = a/c;
@@ -35,7 +36,7 @@ const cross = (p,q) => [p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q
 const sample = (n,fn) => Array.from({length:n+1},(_,i)=>fn(i/n));
 const dot = (p,q) => p.reduce((total,s,i)=>total+s*q[i],0);
 const framePoint = (origin,axis1,axis2,u,v) => add(origin,add(scale(axis1,u),scale(axis2,v)));
-function ring(mesh,center,x,y,r,color,width=.012,n=36) {
+function ring(mesh,center,x,y,r,color,width=.012,n=32) {
   mesh.wire(sample(n,t=>framePoint(center,x,y,r*cos(turn*t),r*sin(turn*t))),color,width,true);
 }
 function circle(mesh,center,normal,r,color,width) {
@@ -43,7 +44,7 @@ function circle(mesh,center,normal,r,color,width) {
   ring(mesh,center,side,unit(cross(normal,side)),r,color,width);
 }
 function shaded(color,selected,...ids) {
-  return selected==='whole'||ids.includes(selected) ? color : mix(color,paint.shade,.53);
+  return selected==='whole'||ids.includes(selected) ? color : mix(color,paint.shade,.77);
 }
 function bezier(p0,p1,p2,p3,t) {
   const s=1-t;
@@ -51,43 +52,66 @@ function bezier(p0,p1,p2,p3,t) {
 }
 function connect(mesh,points,kind,selected,from,to) {
   const color=shaded(paint[kind],selected,from,to);
-  const width=selected===from || selected===to ? .027 : .019;
-  const at=t=>bezier(...points,t);
-  if(kind==='copper') {
-    // Leave a contact at either end but cut the interiors into independent dashes.
-    for(let i=0;i<12;i++){
-      const start=i===0?0:(i+.14)/12, end=i===11?1:(i+.82)/12;
-      mesh.wire(sample(3,t=>at(start+(end-start)*t)),color,width);
-    }
-    return;
-  }
-  mesh.wire(sample(40,at),color,width);
+  const active=selected===from || selected===to;
+  const width=(active ? .030 : .022)*(kind==='copper'?.88:1);
+  mesh.wire(points,color,width);
 }
 
-function fabricSpace(p){return add(coreCenter,scale(p,.74));}
+// Space dashes by distance so the same material reads at both long and short contacts.
+function proposed(mesh,controls,selected,from,to) {
+  const points=sample(36,t=>bezier(...controls,t));
+  const lengths=[0];
+  for(let i=1;i<points.length;i++)lengths.push(lengths[i-1]+Math.hypot(...sub(points[i],points[i-1])));
+  const length=lengths.at(-1), count=Math.max(2,Math.round(length/.11));
+  function pointAt(distance) {
+    const i=lengths.findIndex(sum=>sum>=distance);
+    if(i<=0)return i===0?points[0]:points.at(-1);
+    return mix(points[i-1],points[i],(distance-lengths[i-1])/(lengths[i]-lengths[i-1]));
+  }
+  for(let i=0;i<count;i++){
+    const lo=(i+(i===0?0:.17))/count, hi=(i+(i===count-1?1:.83))/count;
+    connect(mesh,sample(3,t=>pointAt(length*(lo+(hi-lo)*t))),'copper',selected,from,to);
+  }
+}
+
+function fabricSpace(p){
+  const angle=-.14, k=.61;
+  return add(coreCenter,[k*(p[0]*cos(angle)-p[1]*sin(angle)),k*(p[0]*sin(angle)+p[1]*cos(angle)),k*p[2]]);
+}
 let sourcePaths;
 function fabric(mesh,selected) {
   if(!sourcePaths) {
-    // Reuse the sculpture's actual warp, weft and gold comparison trace. Keep
-    // only the centre lines for this smaller view; the full-resolution mesh is disposable.
-    sourcePaths=buildGeometry({orders:[1,1,1],sites:false}).paths;
+    // Use the warp coordinates of the same band as the introductory sculpture.
+    // Its local deformations are demonstrated separately in the classical view.
+    sourcePaths=buildGeometry({orders:[0,0,0],sites:false}).paths;
   }
+  const warps=sourcePaths.filter(p=>p.closed).slice(0,-1);
+  const steps=warps[0].points.length-1;
+  function warp(j,k){return fabricSpace(warps[j].points[(k+steps)%steps]);}
+  // A subdued textile underside makes the twist legible between the threads.
+  mesh.surface(warps.length-1,104,(s,t)=>{
+    const j=Math.round(s*(warps.length-1)), k=Math.round(t*steps);
+    const across=sub(warp(Math.min(j+1,warps.length-1),k),warp(Math.max(0,j-1),k));
+    const along=sub(warp(j,k+1),warp(j,k-1));
+    const normal=unit(cross(across,along));
+    return {point:add(warp(j,k),scale(normal,-.012)),normal};
+  },shaded([.095,.29,.27],selected,'weave'));
+  const trace=sourcePaths.at(-1);
   let anchor;
-  const tips=[null,null];
-  const directions=[[-.82,.63,-.2],[-.9,-.54,.15]];
-  let best=[-Infinity,-Infinity];
-  const max= Math.max(...sourcePaths.map(path=>path.radius));
-  for (const [i,path] of sourcePaths.entries()) {
-    const isTrace=path.radius===max;
-    if(!path.closed && i%2===0)continue;
-    const stride=path.closed?5:4;
+  const tips=[null,null], directions=[[-.64,.96,.1],[-.73,-.82,.50]];
+  const best=[-Infinity,-Infinity];
+  let crossIndex=0;
+  for(const [i,path] of sourcePaths.entries()) {
+    if(path.closed && i%2 && path!==trace)continue;
+    if(!path.closed && crossIndex++%3)continue;
+    const stride=path.closed?5:6;
     const points=path.points.filter((_,j)=>j%stride===0||j===path.points.length-1).map(fabricSpace);
-    const color=shaded(path.color,selected,'weave');
-    mesh.wire(points,color,Math.max(.006,path.radius*.92),path.closed);
-    if(isTrace)anchor=points[Math.round(points.length*.63)];
+    const color=path===trace ? [.91,.65,.33] : path.closed ? [.30,.56,.52] : [.41,.65,.59];
+    mesh.wire(points,shaded(color,selected,'weave'),path===trace?.013:path.closed?.010:.011,path.closed);
+    if(path===trace)anchor=points[Math.round(points.length*.54)];
     for(const p of points)for(let k=0;k<2;k++){
       const score=dot(sub(p,coreCenter),directions[k]);
-      if(score>best[k]){tips[k]=p; best[k]=score;}
+      if(score>best[k]){tips[k]=p;best[k]=score;}
     }
   }
   return {anchor,tips};
@@ -101,24 +125,26 @@ function shellPoint(phi,theta) {
   return add(shellCenter,p);
 }
 function shell(mesh,selected) {
-  const back=.91*Math.PI, opening=1.40;
+  const back=.85*Math.PI, opening=1.38;
+  const start=1.49, end=4.54;
   const grid=shaded(paint.grid,selected,'shell'), rim=shaded(paint.rim,selected,'shell');
-  // A lattice of split gores, rather than an opaque globe, reveals the
-  // inner braid from oblique viewpoints as well as from the cut face.
-  for(let j=0;j<12;j++){
-    const phi=turn*j/12;
-    mesh.wire(sample(19,t=>shellPoint(phi,opening+(back-opening)*t)),grid,.010);
-    mesh.surface(12,3,(u,v)=>{
-      const theta=opening+(back-opening)*u;
-      const point=shellPoint(phi+v*.065,theta);
-      return {point,normal:unit(sub(point,shellCenter))};
-    },shaded(paint.shell,selected,'shell'));
+  const arc=(fraction,theta)=>shellPoint(start+(end-start)*fraction,theta);
+  const face=(phi,theta)=>{
+    const point=shellPoint(phi,theta);
+    return {point,normal:unit(cross(sub(shellPoint(phi+.001,theta),point),sub(point,shellPoint(phi,theta+.001))))};
+  };
+  // Lay open one sector of the bowl. Its continuous rolled lip frames the weave;
+  // narrow separated gores let its thread endpoints be seen through the back.
+  mesh.surface(72,4,(u,v)=>face(start+(end-start)*u,opening+.080*v),shaded([.26,.37,.39],selected,'shell'));
+  for(const theta of [opening,opening+.08])mesh.wire(sample(78,t=>arc(t,theta)),rim,theta===opening?.019:.011);
+  for(let i=0;i<=8;i++){
+    const f=i/8,phi=start+(end-start)*f;
+    const width=(i===0||i===8)?.036:.018;
+    mesh.surface(24,3,(u,v)=>face(phi+(v-.5)*width,opening+(back-opening)*u),shaded(paint.shell,selected,'shell'));
+    mesh.wire(sample(24,t=>shellPoint(phi,opening+(back-opening)*t)),grid,.011);
   }
-  for(let j=0;j<=5;j++){
-    const theta=opening+(back-opening)*j/5;
-    mesh.wire(sample(80,t=>shellPoint(turn*t,theta)),j?grid:rim,j?.009:.023,true);
-  }
-  const patches=[shellPoint(2.48,opening),shellPoint(3.72,opening)];
+  for(const theta of [1.88,2.34,back])mesh.wire(sample(72,t=>arc(t,theta)),grid,.010);
+  const patches=[shellPoint(2.28,opening),shellPoint(3.97,opening)];
   for(const p of patches){
     const n=unit(sub(p,shellCenter));
     circle(mesh,p,n,.093,rim,.018);
@@ -127,32 +153,48 @@ function shell(mesh,selected) {
   return patches;
 }
 
+// Each set of three orders sits in its own curved measuring strip. Its rolled
+// edge shares the profile of the shell's lip while leaving the dashed gap visible.
+function mountingStrip(mesh,bases,selected,id) {
+  const [a,b,c]=bases, middle=sub(scale(b,2),scale(add(a,c),.5));
+  const at=t=>add(add(scale(a,(1-t)**2),scale(middle,2*t*(1-t))),scale(c,t*t));
+  const color=shaded([.29,.40,.39],selected,id);
+  mesh.surface(25,12,(u,v)=>{
+    const t=u*1.16-.08, axis=unit(sub(at(t+.001),at(t-.001)));
+    const up=unit(cross([0,0,1],axis)), forward=cross(axis,up);
+    const normal=add(scale(up,cos(turn*v)),scale(forward,sin(turn*v)));
+    return {point:add(at(t),add(scale(up,.027*cos(turn*v)),scale(forward,.105*sin(turn*v)))),normal};
+  },color);
+  mesh.wire(sample(32,t=>add(at(t*1.16-.08),[0,0,.098])),shaded(paint.rim,selected,id),.009);
+}
 function classical(mesh,selected) {
   const metal=shaded(paint.ivory,selected,'classical');
-  const bases=[[-3.04,1.27,-.48],[-2.65,1.38,-.58],[-2.24,1.49,-.68]];
-  const axis=unit([-.14,1,.06]);
-  mesh.wire(bases,metal,.016);
+  const bases=[[-1.73,1.75,-.07],[-1.28,1.94,-.01],[-.80,2.03,.03]];
+  mountingStrip(mesh,bases,selected,'classical');
   [1,1,-2].forEach((order,i)=>{
-    const p=bases[i];
+    const p=bases[i], axis=unit([-.62+.18*i,.90,.16]);
     const color=shaded(order>0?paint.teal:paint.copper,selected,'classical');
-    const top=add(p,scale(axis,.23*order));
+    const top=add(p,scale(axis,.20*order));
     circle(mesh,p,axis,.113,metal,.013);
     for(let j=1;j<=Math.abs(order);j++)circle(mesh,mix(p,top,j/Math.abs(order)),axis,.078,color,.018);
-    for(let k=0;k<5;k++){
-      const th=turn*k/5;
-      const radial=[.11*cos(th),.016*cos(th)-.006*sin(th),.11*sin(th)];
-      mesh.wire([add(p,radial),add(top,scale(radial,.70))],color,.010);
+    const side=unit([axis[1],-axis[0],0]), forward=cross(axis,side);
+    mesh.surface(6,23,(u,v)=>{
+      const normal=add(scale(side,cos(turn*v)),scale(forward,sin(turn*v)));
+      return {point:add(mix(p,top,u),scale(normal,.065+.025*cos(.5*Math.PI*u))),normal};
+    },shaded(mix(order>0?paint.teal:paint.copper,paint.shade,.48),selected,'classical'));
+    for(let k=0;k<3;k++){
+      const normal=add(scale(side,cos(k*turn/3)),scale(forward,sin(k*turn/3)));
+      mesh.wire([add(p,scale(normal,.09)),add(top,scale(normal,.065))],color,.008);
     }
   });
   return bases[1];
 }
 
 function primeContacts(mesh,selected) {
-  const bases=[[-2.92,-1.48,.35],[-2.56,-1.55,.48],[-2.14,-1.59,.62]];
-  const n=unit([-.12,.96,.21]);
-  mesh.wire(bases,shaded(paint.ivory,selected,'primes'),.018);
+  const bases=[[-1.58,-1.42,.18],[-1.20,-1.62,.25],[-.79,-1.74,.32]];
+  mountingStrip(mesh,bases,selected,'primes');
   places.forEach((place,i)=>{
-    const base=bases[i], length=.18+.054*place.depth;
+    const base=bases[i], n=unit([-.57+.15*i,-.92,.35]), length=.19+.048*place.depth;
     const color=shaded(paint.teal,selected,'primes');
     const tip=add(base,scale(n,length));
     mesh.wire([base,tip],color,.016);
@@ -161,13 +203,13 @@ function primeContacts(mesh,selected) {
     }
     circle(mesh,base,n,.128,shaded(paint.amber,selected,'primes'),.021);
   });
-  return bases[2];
+  return {entry:bases[0],exit:bases[2]};
 }
 
 function probe(mesh,selected) {
   // A bead stands for a point, including the point at infinity, on each
   // finite-field curve. Their positions around the two loops only give a tally.
-  const centers=[[2.70,-.66,.46],[3.13,-.73,.32]];
+  const centers=[[2.48,.11,.48],[2.57,-.35,.55]];
   const x=[.96,.11,-.25], y=[-.04,.96,.26];
   for (const [i,d] of [1,-1].entries()) {
     const current=frobeniusProbe(a,c,7,d);
@@ -180,18 +222,19 @@ function probe(mesh,selected) {
     }
   }
   const outer=framePoint(centers[0],x,y,-.24,0);
-  const inner=framePoint(centers[1],x,y,-.16,0);
-  mesh.wire([framePoint(centers[0],x,y,.24,0),inner],shaded(paint.ivory,selected,'frobenius'),.014);
+  const inner=framePoint(centers[1],x,y,0,.16);
+  mesh.wire([framePoint(centers[0],x,y,0,-.24),inner],shaded(paint.ivory,selected,'frobenius'),.014);
   return outer;
 }
 function physical(mesh,selected) {
-  const pivot=[.86,-1.20,1.04], length=.83;
+  const pivot=[1.22,-1.02,.53], length=.74;
   const phase=32*Math.PI/180;
   const s=pendulumSample(lambda,32);
   const bobAt=angle=>add(pivot,[length*sin(angle),-length*cos(angle),0]);
   const bob=bobAt(s.angle), color=shaded(paint.aqua,selected,'pendulum');
-  mesh.wire([[-.02,-2.15,.63],[.71,-1.12,.63],[1.08,-2.15,.63]],shaded(paint.palm,selected,'pendulum'),.030);
-  mesh.wire([[.71,-1.12,.63],pivot],color,.026);
+  const foot=[.59,-1.78,.26];
+  mesh.wire(sample(32,t=>bezier(foot,[.60,-1.38,.15],[.70,-.98,.21],[1.20,-1.01,.23],t)),shaded([.37,.51,.48],selected,'pendulum'),.024);
+  mesh.wire([[1.20,-1.01,.23],pivot],shaded(paint.rim,selected,'pendulum'),.023);
   mesh.wire([pivot,bob],color,.025);
   mesh.wire(sample(29,t=>bobAt(s.maxAngle*(2*t-1))),shaded(paint.teal,selected,'pendulum'),.012);
   mesh.ball(pivot,.045,color); mesh.ball(bob,.09,color);
@@ -221,23 +264,46 @@ function merge(fixed,moving,anchors) {
   return out;
 }
 
+function stationBounds(positions,start) {
+  const lo=[Infinity,Infinity,Infinity], hi=[-Infinity,-Infinity,-Infinity];
+  for(let i=start;i<positions.length;i+=3){
+    for(let k=0;k<3;k++){
+      lo[k]=Math.min(lo[k],positions[i+k]);
+      hi[k]=Math.max(hi[k],positions[i+k]);
+    }
+  }
+  const center=mix(lo,hi,.5);
+  let radius=0;
+  for(let i=start;i<positions.length;i+=3){
+    radius=Math.max(radius,Math.hypot(positions[i]-center[0],positions[i+1]-center[1],positions[i+2]-center[2]));
+  }
+  return {center,radius};
+}
 function stationary(selected,showConjecture) {
-  const mesh=new SceneMesh();
-  const {anchor,tips}=fabric(mesh,selected),pads=shell(mesh,selected);
-  const cls=classical(mesh,selected), prime=primeContacts(mesh,selected);
-  const frob=probe(mesh,selected), {bob,u}=physical(mesh,selected);
-  const quotient=createUnifiedFiber({angle:0,center:quotientCenter,scale:.52,tau:tau/3});
-  drawUnifiedFiber(mesh,quotient,{highlighted:selected==='quotient',compact:true});
+  const mesh=new SceneMesh(), bounds={};
+  function draw(id,builder) {
+    const start=mesh.positions.length;
+    const result=builder(mesh,selected);
+    bounds[id]=stationBounds(mesh.positions,start);
+    return result;
+  }
+  const {anchor,tips}=draw('weave',fabric), pads=draw('shell',shell);
+  const cls=draw('classical',classical), contacts=draw('primes',primeContacts), prime=contacts.exit;
+  const frob=draw('frobenius',probe), {bob,u}=draw('pendulum',physical);
+  const quotient=createUnifiedFiber({angle:0,center:quotientCenter,scale:quotientScale,tau:tau/3});
+  drawUnifiedFiber(mesh,quotient,{highlighted:selected==='quotient',muted:selected!=='whole' && selected!=='quotient',compact:true});
+  bounds.quotient={center:quotientCenter,radius:quotientScale*1.03};
+  bounds.fiber={center:fiberCenter,radius:fiberScale*1.05};
   // In marked coordinates the imaginary-axis quotient carries (u,v) to (u,3v).
-  const q=quotient.point(.15,3*.27);
+  const q=quotient.point(.25,3*.25);
   if(showConjecture) {
     for(let k=0;k<2;k++){
-      connect(mesh,[tips[k],mix(tips[k],pads[k],.4),mix(tips[k],pads[k],.7),pads[k]],'copper',selected,'weave','shell');
+      proposed(mesh,[tips[k],add(mix(tips[k],pads[k],.35),[0,0,.045]),mix(tips[k],pads[k],.72),pads[k]],selected,'weave','shell');
     }
-    connect(mesh,[pads[0],[-2.12,1.15,-.02],[-2.1,1.86,-.5],cls],'copper',selected,'shell','classical');
-    connect(mesh,[pads[1],[-2.18,-1.01,.34],[-2.21,-1.03,.80],prime],'copper',selected,'shell','primes');
+    proposed(mesh,[pads[0],[-1.61,1.43,.01],[-1.60,1.85,-.05],cls],selected,'shell','classical');
+    proposed(mesh,[pads[1],[-1.80,-1.21,.14],[-1.75,-1.31,.15],contacts.entry],selected,'shell','primes');
   }
-  return {geometry:mesh.finish(),anchor,pads,cls,prime,q,frob,bob,u};
+  return {geometry:mesh.finish(),bounds:unifiedStationIds.map(id=>bounds[id]),anchor,pads,cls,prime,q,frob,bob,u};
 }
 
 let cache;
@@ -247,10 +313,10 @@ export function buildUnifiedGeometry({angle=0,selected='whole',showConjecture=tr
   if(!cache || cache.selected!==selected || cache.showConjecture!==showConjecture) {
     cache={selected,showConjecture,...stationary(selected,showConjecture)};
   }
-  const {geometry,anchor,pads,cls,prime,q,frob,bob,u}=cache;
-  const fiber=createUnifiedFiber({angle,center:fiberCenter,scale:.91,tau});
+  const {geometry,bounds,anchor,pads,cls,prime,q,frob,bob,u}=cache;
+  const fiber=createUnifiedFiber({angle,center:fiberCenter,scale:fiberScale,tau});
   const moving=new SceneMesh();
-  drawUnifiedFiber(moving,fiber,{highlighted:selected==='fiber'});
+  drawUnifiedFiber(moving,fiber,{highlighted:selected==='fiber',muted:selected!=='whole' && selected!=='fiber'});
   // The bounded real oval is the real-period loop translated by τ/2.
   // Raise its centre line just enough to keep it visible on the skin.
   const energyColor=shaded(paint.aqua,selected,'fiber','pendulum');
@@ -262,11 +328,50 @@ export function buildUnifiedGeometry({angle=0,selected='whole',showConjecture=tr
   moving.ball(energyPoint,.031,energyColor);
   // (λ,0) is the half-period (1+τ)/2. The reduction thread leaves the
   // identity at (0,0), which specializes to the point at infinity mod 7.
-  const input=fiber.point(.5,.5), quotientSource=fiber.point(.15,.27);
-  connect(moving,[prime,[-1.64,-1.27,.65],[.40,-.96,.38],input],'amber',selected,'primes','fiber');
-  connect(moving,[quotientSource,[1.30,1.65,-.10],[1.54,1.91,-.65],q],'amber',selected,'fiber','quotient');
-  connect(moving,[fiber.point(0,0),[2.63,.43,.34],[2.28,-.26,.46],frob],'amber',selected,'fiber','frobenius');
-  connect(moving,[bob,[1.54,-1.96,1.19],[1.19,-.32,.99],energyPoint],'aqua',selected,'pendulum','fiber');
-  const targets=[anchor,pads[0],cls,prime,fiber.point(.28,.03),q,frob,bob];
-  return merge(geometry,moving.finish(),targets);
+  const quotientSource=fiber.point(.25,.25);
+  // Seat each lead on the nearest outer lip and continue over the surface to
+  // its true algebraic endpoint. Otherwise a lead to an inner half-period
+  // could disappear through the solid torus when read from the side.
+  function port(gate,handle,endpoint) {
+    return sample(24,t=>{
+      const uv=gate.map((g,i)=>(1-t)**2*g+2*t*(1-t)*handle[i]+t*t*endpoint[i]);
+      const {point,normal}=fiber.sample(...uv);
+      return add(point,scale(normal,.012*(1-t)));
+    });
+  }
+  const intake=port([.23,.63],[.13,.66],[-.5,.5]);
+  const drain=port([.22,.014],[.11,.008],[0,0]);
+  const energy=port([.23,.80],[.11,.76],[u-1,.5]);
+  const lead=(start,c1,c2,end)=>sample(32,t=>bezier(start,c1,c2,end,t));
+  function outside(trace,length) {
+    return add(trace[0],scale(unit(sub(trace[0],trace[1])),length));
+  }
+  const goldIn=lead(prime,[.10,-2.03,.50],outside(intake,.64),intake[0]);
+  const goldUp=lead(quotientSource,add(quotientSource,[0,.22,.04]),add(q,[.08,-.22,.02]),q);
+  const goldOut=lead(drain[0],outside(drain,.15),[frob[0]-.07,frob[1]-.010,frob[2]+.019],frob);
+  const aquaIn=lead(bob,[2.00,-1.57,.83],outside(energy,.48),energy[0]);
+  // Ferrules at the three inlays mark the transition from the free lead to
+  // its surface trace. Their colors follow the same evidence key as the lead.
+  function ferrule(points,end,kind,station) {
+    const at=end?points.length-3:2, tangent=unit(sub(points[at+1],points[at-1]));
+    const color=shaded(paint[kind],selected,station,'fiber');
+    const half=scale(tangent,.028);
+    moving.wire([sub(points[at],half),add(points[at],half)],color,.036);
+    circle(moving,points[at],tangent,.034,shaded(paint.rim,selected,station,'fiber'),.006);
+  }
+  ferrule(goldIn,true,'amber','primes'); ferrule(goldOut,false,'amber','frobenius');
+  ferrule(aquaIn,true,'aqua','pendulum');
+  // Keep the mathematical inlays finer than the external cabling. Their last
+  // points remain the exact half-period, identity and real energy point.
+  moving.wire(intake,shaded(paint.amber,selected,'primes','fiber'),.009);
+  moving.wire(drain,shaded(paint.amber,selected,'frobenius','fiber'),.009);
+  moving.wire(energy,energyColor,.010);
+  connect(moving,goldIn,'amber',selected,'primes','fiber');
+  connect(moving,goldUp,'amber',selected,'fiber','quotient');
+  connect(moving,goldOut,'amber',selected,'fiber','frobenius');
+  connect(moving,aquaIn,'aqua',selected,'pendulum','fiber');
+  const targets=[anchor,pads[0],cls,prime,fiber.point(.24,.37),q,frob,bob];
+  const result=merge(geometry,moving.finish(),targets);
+  result.stationBounds=bounds;
+  return result;
 }

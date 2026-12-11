@@ -6,7 +6,7 @@ function station(id, pin, name, status, text, links) {
 }
 
 export const unifiedOverview = station('whole', '', 'The whole model', 'Conceptual synthesis',
-  'Read from the inside out. The weave pictures a proposed whole. Follow a dashed thread to a place where you might inspect it. The solid paths show how a worked example with λ = 3/128 connects several measurements. Select a part to find the rule or choice behind its connection.',
+  'Start at the weave. Follow a dashed thread to a place on the rim where you could inspect the proposed object. The solid paths carry one example, λ = 3/128, into different calculations. Tap a small ring or choose a part from the list to move closer.',
   [['#tour', 'Take the guided tour'], ['#research', 'Read the evidence']]);
 
 export const unifiedStations = [

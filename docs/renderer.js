@@ -30,6 +30,13 @@ function project(point, camera) {
   return [camera.width / 2 + scale * DOT(delta, camera.right), camera.height / 2 - scale * DOT(delta, camera.up), depth, scale];
 }
 
+// Leave room around a station for its incoming threads. The tangent to a
+// bounding sphere gives the true perspective fit, even on a narrow canvas.
+function stationDistance(radius, aspect) {
+  const aperture = fov * Math.min(1, aspect) * .68;
+  return radius * Math.hypot(1, 1 / aperture);
+}
+
 function createGlPainter(canvas) {
   const options = { antialias: true, alpha: false, powerPreference: 'low-power', preserveDrawingBuffer: false };
   let gl = canvas.getContext('webgl2', options);
@@ -272,6 +279,7 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
     if(!geometry || !geometry.positions.length) return bounds.radius*3;
     const {right,up,back}=axes(angleY,angleP);
     const aspect=width/height, p=geometry.positions, center=bounds.center;
+    const margin=geometry.stationBounds ? 1.17 : 1.27;
     const stride=3*Math.max(1,Math.floor(p.length/3/12000));
     let needed=bounds.radius*.25;
     for(let i=0;i<p.length;i+=stride) {
@@ -279,14 +287,14 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
       const dx=Math.abs(x*right[0]+y*right[1]+z*right[2])/(fov*aspect);
       const dy=Math.abs(x*up[0]+y*up[1]+z*up[2])/fov;
       const dz=x*back[0]+y*back[1]+z*back[2];
-      needed=Math.max(needed,Math.max(dx,dy)*1.27+dz);
+      needed=Math.max(needed,Math.max(dx,dy)*margin+dz);
     }
     return needed;
   }
   function resize() {
     const rect=canvas.getBoundingClientRect();
     if (rect.width<1 || rect.height<1) return;
-    const old=fit;
+    const old=fit, oldAspect=width/height;
     width=rect.width; height=rect.height;
     const ratio=Math.min(mode==='canvas'?1.6:2,window.devicePixelRatio||1,2800/Math.max(width,height));
     const w=Math.max(1,Math.round(width*ratio)), h=Math.max(1,Math.round(height*ratio));
@@ -297,7 +305,10 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
     }
     fit=fitDistance(defaultView.yaw,defaultView.pitch);
     if(old && geometry) {
-      const ratio=fit/old;
+      const station=geometry.stationBounds?.[focused];
+      const ratio=station
+        ? stationDistance(station.radius,width/height)/stationDistance(station.radius,oldAspect)
+        : fit/old;
       distance*=ratio;
       if(transition) transition.distance*=ratio;
       if(transition?.start) transition.start.distance*=ratio;
@@ -367,7 +378,14 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
     distance=clamp(distance/factor,bounds.radius*.13,fit*5);
     request();
   }
-  function siteView(p) {
+  function siteView(index) {
+    const station=geometry.stationBounds?.[index];
+    if(station) {
+      // Stay on the cutaway side when moving from one part of an assembly
+      // to another. The pin is a mathematical point and can lie on its rim.
+      return {...defaultView,target:[...station.center],distance:stationDistance(station.radius,width/height)};
+    }
+    const p=geometry.anchors[index];
     const outward=SUB(p,bounds.center), len=Math.hypot(...outward);
     const v = len>bounds.radius*.10
       ? {yaw:Math.atan2(outward[0],outward[2]),pitch:Math.asin(clamp(outward[1]/len,-.94,.94))}
@@ -375,15 +393,14 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
     return {...v,target:[...p],distance:clamp(fit*.40,bounds.radius*.65,bounds.radius*2.4)};
   }
   function focus(index) {
-    const p=geometry?.anchors[index];
-    if(!p) return;
+    if(!geometry?.anchors[index]) return;
     focused=index;
-    go(siteView(p));
+    go(siteView(index));
   }
   function guideTo(pose={}) {
     if(!geometry) return;
     const anchor=geometry.anchors?.[pose.site];
-    const next=anchor?siteView(anchor):{...defaultView,target:[...bounds.center]};
+    const next=anchor?siteView(pose.site):{...defaultView,target:[...bounds.center]};
     if(Number.isFinite(pose.yaw)) next.yaw=pose.yaw;
     if(Number.isFinite(pose.pitch)) next.pitch=clamp(pose.pitch,-1.55,1.55);
     const delta=next.yaw-yaw;
@@ -394,7 +411,7 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
       next.distance=fitDistance(next.yaw,next.pitch);
     }
     auto=false;
-    focused=-1;
+    focused=geometry.stationBounds?.[pose.site]?pose.site:-1;
     go({...next,start:{yaw,pitch,distance,target:[...target]},elapsed:0});
   }
   function cancelGuide() {

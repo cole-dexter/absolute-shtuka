@@ -2,12 +2,12 @@ import {buildGeometry} from './geometry.js';
 import {createBaseView} from './base-view.js?v=unified-1';
 import {createPrimeView, withPrimeLabels} from './prime-view.js?v=shell-2';
 import {createComparison} from './comparison.js?v=shell-2';
-import {createRenderer} from './renderer.js?v=guide-1';
+import {createRenderer} from './renderer.js?v=unified-2';
 import {createTour} from './tour.js?v=unified-1';
 import {createTourActions} from './tour-actions.js?v=unified-1';
-import {createUnifiedView} from './unified-view.js';
-import {buildUnifiedGeometry} from './unified-geometry.js';
-import {unifiedOverview, unifiedStations} from './unified-model.js';
+import {createUnifiedView} from './unified-view.js?v=unified-2';
+import {buildUnifiedGeometry} from './unified-geometry.js?v=unified-2';
+import {unifiedOverview, unifiedStations} from './unified-model.js?v=unified-2';
 import {readUnifiedRoute, unifiedHash} from './unified-route.js';
 import {createTangentRulers} from './tangent-rulers.js?v=shell-2';
 import {modes,arithmeticModel,triples,sources} from './models.js?v=shell-2';
@@ -73,7 +73,14 @@ function resetUnifiedCamera() {
 function el(tag,cls,body){const n=document.createElement(tag);if(cls)n.className=cls;if(body)n.textContent=body;return n}
 function placePins(){
  if(!cameraState)return;
- Array.from(markers.children).forEach((pin,i)=>{const a=cameraState.anchors[i];pin.hidden=!a||!a[2];if(!pin.hidden){pin.style.left=a[0]+'px';pin.style.top=a[1]+'px'}});
+ Array.from(markers.children).forEach((pin,i)=>{
+   const a=cameraState.anchors[i];
+   pin.hidden=!a||!a[2];
+   if(pin.hidden)return;
+   pin.style.left=a[0]+'px';
+   pin.style.top=a[1]+'px';
+   if(mode==='unified')pin.classList.toggle('point-left',a[0]>cameraState.width/2);
+ });
 }
 function redraw(resetCamera=false,keepCamera=false){
  cancelAnimationFrame(frame);
@@ -102,6 +109,7 @@ function selectSite(i,focus=true){
  selected=i;
  if(mode==='unified'){
    unified.setStation(unifiedStations[i].id);
+   $('stagelabel').textContent=model.names[i];
    redraw(false,true);
    if(focus)frameGuide({site:i});
    saveUnifiedHash();
@@ -117,16 +125,25 @@ function selectSite(i,focus=true){
  }
  $('detail').hidden=false;$('detail').textContent=model.details[i]+(mode==='arithmetic'?' The elliptic j-invariant has valuation '+model.jOrders[i]+' here.':'');
  [...buttons.children].forEach((b,j)=>{b.classList.toggle('active',j===i);b.setAttribute('aria-pressed',String(i===j))});
- [...markers.children].forEach((b,j)=>b.classList.toggle('selected',j===i));
+ [...markers.children].forEach((b,j)=>{
+   b.classList.toggle('selected',j===i);
+   if(mode==='unified')b.setAttribute('aria-pressed',String(j===i));
+ });
 }
 function clearSelection(){
  selected=-1;$('detail').hidden=true;
- if(mode==='unified')unified.setStation('whole');
+ if(mode==='unified'){
+   unified.setStation('whole');
+   $('stagelabel').textContent=model.status;
+ }
  if(mode==='principles')primeView.highlight(-1);
  $('principles-link').textContent='Follow a marked prime into abc, Vojta, and GRH';
  $('principles-link').href=mode==='arithmetic'?primeHash('abc',variant,null,false):'#principles';
  [...buttons.children].forEach(b=>{b.classList.remove('active');b.setAttribute('aria-pressed','false')});
- [...markers.children].forEach(b=>b.classList.remove('selected'));
+ [...markers.children].forEach(b=>{
+   b.classList.remove('selected');
+   if(mode==='unified')b.setAttribute('aria-pressed','false');
+ });
 }
 function setAuto(v){auto=v;renderer.setAuto(v);$('rotate').setAttribute('aria-pressed',v)}
 function loadModel(resetCamera=true,keepCamera=false){
@@ -180,7 +197,15 @@ function loadModel(resetCamera=true,keepCamera=false){
  if(!inUnified){
  const b=el('button','site-row');b.type='button';b.setAttribute('aria-pressed','false');b.append(el('span','sigil',s),el('span','',model.names[i]),el('span','order',inPrime?model.tags[i]:inBase||mode==='absolute'?'inspect':(mode==='classical'&&model.orders[i]>0?'+':'')+drawnOrders()[i]));b.onclick=()=>selectSite(i);buttons.append(b);
  }
- const p=el('button','sitepin',s);p.setAttribute('aria-label',inPrime||usingPrimeLabels?'Inspect prime '+s:'Inspect '+model.names[i]);p.hidden=true;p.onclick=()=>selectSite(i);markers.append(p);
+ const p=el('button',inUnified?'sitepin station-pin':'sitepin',inUnified?'':s);
+ p.setAttribute('aria-label',inPrime||usingPrimeLabels?'Inspect prime '+s:'Inspect '+model.names[i]);
+ if(inUnified){
+   p.setAttribute('aria-pressed','false');
+   const label=el('span','station-name',model.names[i]);
+   label.setAttribute('aria-hidden','true');
+   p.append(label);
+ }
+ p.hidden=true;p.onclick=()=>selectSite(i);markers.append(p);
  });
  if(inPrime){
    const index=model.labels.indexOf(String(rememberedPrime));

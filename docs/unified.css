@@ -56,11 +56,67 @@
 .unified-options { display: flex; justify-content: space-between; align-items: center; gap: 4px 8px; flex-wrap: wrap; }
 .unified-options label { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; }
 #unified-reset { background: transparent; color: var(--teal); border: 0; padding: 5px 0; text-decoration: underline; text-underline-offset: 3px; font-size: 13px; }
-#viewport:has(#unified-panel:not([hidden])) .sitepin {
-  min-width: 24px;
-  height: 24px;
-  padding-inline: 4px;
-  font-size: 12px;
+.sitepin.station-pin {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: translate(-50%, -50%);
+}
+.station-pin::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, -50%);
+  border: 1.5px solid #eee9cf;
+  border-radius: 50%;
+  background: #162a2c99;
+  box-shadow: 0 0 0 2px #112124aa;
+}
+.sitepin.station-pin::after { content: none; }
+.station-pin.selected::before, .station-pin:focus-visible::before {
+  border-color: #ffda93;
+  background: #edc67b;
+}
+#markers:has(.station-pin.selected) .station-pin:not(.selected, :focus-visible, :hover)::before {
+  opacity: .55;
+}
+.station-name {
+  position: absolute;
+  pointer-events: none;
+  left: calc(50% + 9px);
+  top: 50%;
+  transform: translateY(-50%);
+  visibility: hidden;
+  padding: 2px 7px;
+  background: #14252bf2;
+  border: 1px solid #688079;
+  border-radius: 4px;
+  color: #eef1e4;
+  white-space: nowrap;
+  font: 500 12px/1.5 var(--sans);
+}
+.point-left .station-name { left: auto; right: calc(50% + 9px); }
+.station-pin:focus-visible, .station-pin:hover { z-index: 1; }
+.station-pin:focus-visible .station-name { visibility: visible; }
+@media (hover: hover) {
+  .station-pin:hover::before { background: #edc67b; }
+  .station-pin:hover .station-name { visibility: visible; }
+}
+.station-pin.selected .station-name { visibility: hidden; }
+@media (pointer: coarse), (max-width: 720px) {
+  .sitepin.station-pin { width: 44px; height: 44px; }
+  .station-pin::before {
+    width: 11px;
+    height: 11px;
+    border: 2px solid #fff4d8;
+    box-shadow: 0 0 0 2px #112124;
+  }
 }
 
 @media (max-width: 1000px) { .head-intro { font-size: 14px; } }
