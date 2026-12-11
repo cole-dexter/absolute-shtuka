@@ -1,0 +1,74 @@
+#observatory, #research { scroll-margin-top: 74px; }
+/* Keep the path control next to both curves, including in the expanded view. */
+#cover-key {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr minmax(130px, 36%) 1fr;
+  align-items: center;
+  gap: 10px;
+  background: #16292c;
+  border-top: 1px solid #364a4b;
+  padding: 9px 10px;
+  text-align: center;
+  font-size: 14px;
+  color: #b4cdc5;
+}
+#cover-key input { display: block; margin: 0; accent-color: #edc17d; }
+#cover-key label, #cover-key output { font-size: 13px; color: #fff1ce; }
+:root[data-theme="dark"] #cover-key { background: #000; }
+#cover-key b {
+  font: 21px var(--serif);
+  margin-left: 4px;
+  color: #fff1ce;
+}
+#cover-controls {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--muted);
+}
+#cover-controls select { margin: 4px 0 6px; }
+#cover-controls p { margin: 6px 0 14px; }
+#cover-controls strong { color: var(--ink); }
+#cover-controls dl { margin: 10px 0; }
+#cover-controls dl div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+#cover-controls dd {
+  margin: 0;
+  color: var(--ink);
+  font: 24px/1.1 var(--serif);
+}
+#cover-controls a { color: var(--teal); }
+#cover-controls details { margin-bottom: 12px; }
+#cover-controls summary { font-weight: 600; }
+#node-heading { scroll-margin-top: 22px; }
+@media (max-width: 1170px) {
+  #mode { font-size: 20px; }
+  #cover-key { font-size: 12px; }
+  #cover-key b { font-size: 17px; }
+  #cover-branch { font-size: 13px; }
+}
+@media (min-width: 721px) and (max-width: 900px) {
+  .workbench:has(#cover-controls:not([hidden])):has(#tour-panel[hidden]) {
+    grid-template-columns: 1fr;
+  }
+  #viewport:has(#cover-key:not([hidden])):has(#tour-panel[hidden]):not(.expanded) {
+    min-height: 440px;
+    height: 60vw;
+  }
+}
+@media (max-width: 820px) {
+  #cover-key b { display: block; margin: 0; }
+  #cover-controls select { font-size: 16px; }
+}
+@media (max-height: 500px) and (min-width: 600px) {
+  #viewport:has(#tour-panel:not([hidden])) #cover-key { display: none; }
+}
+@media (max-width: 372px) {
+  #cover-controls select { font-size: 14px; }
+}

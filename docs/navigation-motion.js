@@ -14,7 +14,7 @@ export function createNavigationMotion() {
     const link = event.target.closest?.('a[href^="#"]');
     if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
     const hash = link.getAttribute('href');
-    if (!/^#(research|observatory|base|principles|classical|arithmetic|comparison|unified)(?:$|[/?])/.test(hash)) return;
+    if (!/^#(research|observatory|base|principles|classical|arithmetic|comparison|correspondence|unified)(?:$|[/?])/.test(hash)) return;
     const page = /^#research(?:$|[/?])/.test(hash) ? 'research' : 'observatory';
     if (!byId(page).hidden) return;
     const intent = {hash, page, link, focus:document.activeElement};
@@ -35,6 +35,7 @@ export function createNavigationMotion() {
     if (active && active !== document.body && active !== main && active !== intent.link && active !== intent.focus) return;
     const experiment = {
       '#research/height': '#height-window > details > summary',
+      '#research/nodes': '#node-heading',
       '#observatory/local': '#local-leg > summary',
       '#comparison/hodge': '.hodge-tilt > summary',
       '#comparison/norms': '.isogeny-comparison > summary'

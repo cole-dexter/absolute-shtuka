@@ -113,6 +113,13 @@ export const tourStops = [
     result: 'With integral units the pullback factor and the target-to-source area ratio are both 3. In the equation coordinates they are 3/2 and 3/4. In either frame, dividing the squared pullback factor by the covering degree gives the area ratio.'
   },
   {
+    id: 'three-to-one', chapter: 'A known global comparison', route: '#correspondence', action: 'cover',
+    title: 'Follow three points to one',
+    text: 'Each bead on the source torus maps to the same gold point on the target. Follow the gold bead on the source as the target point makes one circuit.',
+    cue: 'Make one circuit',
+    result: 'The target returns home. Each source bead reaches its neighbor’s starting position. It takes three circuits to get all the beads back. You can also change the pair of curves to compare their tangent and area ratios.'
+  },
+  {
     id: 'arithmetic-twist', chapter: 'A known global comparison', route: '#comparison', action: 'frobenius',
     title: 'Distinguish two identical complex views',
     text: 'These two equations differ by a sign. Over the complex numbers, multiplying the vertical coordinate by i turns one curve into the other. Modulo 7 there is no square root of −1. Count the points to see what changes.',

@@ -1,7 +1,7 @@
-import {portraitSites} from './portrait-sites.js?v=identity-1';
+import {portraitSites} from './portrait-sites.js?v=cover-1';
 // The three diagrams use Y up. Only the parameter points on the family sphere
 // have a canonical coordinate here; the spacing of separate objects is for reading.
-import {buildWovenPortrait} from './geometry.js?v=identity-1';
+import {buildWovenPortrait} from './geometry.js?v=cover-1';
 import {buildPeriodGeometry} from './period-geometry.js?v=callouts-1';
 import {periodRatio} from './legendre.js';
 

@@ -1,6 +1,6 @@
 // Each dock carries one visible prime. The belt is a drawing surface, so distances
 // between docks do not represent distances between primes.
-import {SceneMesh} from './base-geometry.js?v=identity-1';
+import {SceneMesh} from './base-geometry.js?v=cover-1';
 
 const turn = 2 * Math.PI;
 const {sin, cos} = Math;

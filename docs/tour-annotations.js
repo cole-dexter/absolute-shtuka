@@ -60,6 +60,12 @@ export function createTourAnnotations({stage,overlay,toggle,jump}) {
   card.className='tour-scene-note';
   card.id='tour-scene-note';
   card.innerHTML='<strong></strong><span class="tour-note-text"></span>';
+  const compactDetail=document.createElement('div');
+  compactDetail.className='tour-compact-detail';
+  compactDetail.id='tour-compact-detail';
+  compactDetail.hidden=true;
+  const lesson=document.getElementById('tour-copy');
+  lesson?.after(compactDetail);
   overlay.classList.add('tour-annotation-layer');
   overlay.replaceChildren(svg,card);
 
@@ -162,8 +168,14 @@ export function createTourAnnotations({stage,overlay,toggle,jump}) {
     overlay.style.left=(view.left-area.left-stage.clientLeft)+'px';
     overlay.style.top=(view.top-area.top-stage.clientTop)+'px';
     overlay.style.width=view.width+'px'; overlay.style.height=view.height+'px';
-    overlay.classList.toggle('tour-annotation-compact',view.height<160 || view.width<340);
+    const compact=view.height<160 || view.width<500;
+    overlay.classList.toggle('tour-annotation-compact',compact);
+    compactDetail.hidden=!compact || !enabled || !annotation?.target;
     obstacles=[];
+    // A compact card can fit above or below the subject on portrait phones.
+    if (compact && view.height > 230) {
+      obstacles.push({x:0,y:view.height*.24,w:view.width,h:view.height*.52});
+    }
     for (const item of chrome) {
       if (!item.getClientRects().length) continue;
       const box=item.getBoundingClientRect();
@@ -202,13 +214,17 @@ export function createTourAnnotations({stage,overlay,toggle,jump}) {
   function present() {
     detachReading();
     describe(canvas,card.id,false);
+    describe(canvas,compactDetail.id,false);
     overlay.hidden=true;
+    compactDetail.hidden=true;
     dirty=true; lastDrawing='';
     if (enabled && annotation) {
       if (annotation.selector) attachReading();
       else {
         copyInto(card,annotation);
+        compactDetail.textContent=annotation.text;
         describe(canvas,card.id,true);
+        describe(canvas,compactDetail.id,true);
         draw();
       }
     }

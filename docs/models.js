@@ -1,4 +1,6 @@
 export const sources = [
+  ['Our two comparison tests', 'Shtuka Observatory · worked derivation and assumptions · December 11', 'https://github.com/cole-dexter/absolute-shtuka/blob/main/RESEARCH.md#when-two-tests-force-one-count-per-prime'],
+  ['Semistable Hodge extension', 'José Brox’s independent reconstruction · December 11 snapshot', 'https://github.com/JoseBrox/Absolute-shtukas-reverse-engineering/blob/a8adec04d058dcc97df31891845b288eeced5bef/checkpoints/CP-HM1-reviewed-semistable-hodge-extension.md'],
   ['What is meant by a shtuka over Spec ℤ?', 'Peter Scholze · first-hand clarification · December 10, 2026', 'https://mathoverflow.net/a/519575'],
   ['The Legendre connection', 'Kiran S. Kedlaya · IPAM lecture · slide 18', 'https://helper.ipam.ucla.edu/publications/scws1/scws1_6220.pdf#page=35'],
   ['abc and truncated boundary counts', 'Paul Vojta · A more general abc conjecture · §2', 'https://arxiv.org/abs/math/9806171'],
@@ -18,10 +20,17 @@ export const modes = {
   absolute: {
     title:'Absolute shtuka', status:'Illustration of a proposed object',
     text:'The weave pictures data that a global comparison might relate. The dashed gold thread marks the missing rule. Following any one strand gives you a question to ask about the construction.',
-    labels:['A','B','C'], names:['A · Where is the base?','B · What changes at a place?','C · How do the places fit together?'],
+    labels:['A','B','C'], names:['Where is the base?','What changes at a place?','How do the places fit together?'],
     details:['A base gives the data an address. Scholze suggests a richer arithmetic base over which one could measure how a family changes. The punctured parameter sphere in the Legendre experiment is a base where we can already do this calculation.', 'A marked point is where a comparison may change a lattice. In the p-adic leg experiment, one more power of a local parameter adds one order of vanishing. The proposed absolute construction has no published list of such points.', 'A global rule must say how the local data fit together. For the specific degree-three map in the Legendre model, we can compare measurements at finite primes with the complex area. Extending that calculation to the proposed object is open.'],
     formula:'Base → local data → global comparison?',
     foot:'A, B and C are three questions pinned to the drawing. Their positions, the twist and the number of branches are design choices. The public announcement assigns them no numerical orders.'
+  },
+  correspondence: {
+    title:'Three to one', status:'Degree-three map',
+    text:'Move the gold point on the target. Three points on the source follow it. One full circuit moves each of them to its neighbor’s starting position.',
+    labels:[], names:[], details:[],
+    formula:'(u, v) → (u, 3v) modulo 1',
+    foot:'This map triples the B coordinate around a torus. The tangent ruler measures a change in the curve’s parameter. Area here means the squared norm of an integral differential. Each torus is scaled to fit the screen.'
   },
   comparison: {
     title:'Legendre comparison', status:'Complex elliptic curve · conformal model',
@@ -42,11 +51,20 @@ export const modes = {
   arithmetic: {
     title:'Arithmetic contacts',status:'Computed example',
     text:'Write x = a/c with a + b = c. A prime divisor of a sends x to 0 when you reduce modulo that prime. A divisor of b sends x to 1, and a divisor of c sends x to ∞ on the projective line.',
-    foot:'Each prime contributes once to the radical. Depth measures contact multiplicity. Treating these contacts as absolute legs is a hypothesis.'
+    foot:'Each prime keeps its position as you switch triples. Its boundary point and depth can change. Treating these contacts as absolute legs is a hypothesis.'
   }
 };
 function valuation(n,p){let v=0;while(n%p===0){n/=p;v++}return v}
-function primeFactors(n){const primes=[];for(let p=2;p*p<=n;p++){if(n%p)continue;primes.push(p);while(n%p===0)n/=p}if(n>1)primes.push(n);return primes}
+export function primeFactors(n) {
+  const primes = [];
+  for (let p=2; p*p<=n; p++) {
+    if (n%p) continue;
+    primes.push(p);
+    while (n%p === 0) n /= p;
+  }
+  if (n>1) primes.push(n);
+  return primes;
+}
 export const triples=[[3,125,128],[1,8,9],[1,80,81]];
 export function arithmeticModel(id){
  const [a,b,c]=triples[id];

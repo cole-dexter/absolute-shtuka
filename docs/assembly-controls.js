@@ -1,6 +1,6 @@
 // The native range handles pointer, touch and keyboard input. Both controls
 // operate on the same progress clock that the renderer uses for automatic play.
-export function createAssemblyControls({onSeek, onPause, onPlay, isPending = () => false}) {
+export function createAssemblyControls({onSeek, onPause, onPlay, onCommit, isPending = () => false}) {
   const position = document.getElementById('assembly-position');
   const readout = document.getElementById('assembly-percent');
   const play = document.getElementById('assembly-play');
@@ -43,6 +43,7 @@ export function createAssemblyControls({onSeek, onPause, onPlay, isPending = () 
     playing = false;
     showPlayback();
     onPause();
+    onCommit?.();
   }
 
   function seek() {
@@ -54,6 +55,9 @@ export function createAssemblyControls({onSeek, onPause, onPlay, isPending = () 
     showPosition(value);
     showPlayback();
     onSeek(progress);
+    // A pointer drag may paint hundreds of frames. Commit the link once on
+    // release. Keyboard and assistive inputs can arrive without a pointer.
+    if (pointer === null) onCommit?.();
   }
 
   position.addEventListener('pointerdown', event => {
@@ -62,13 +66,15 @@ export function createAssemblyControls({onSeek, onPause, onPlay, isPending = () 
     pause();
   });
   function release(event) {
-    if (event.pointerId === pointer) pointer = null;
+    if (pointer === null || (event.type !== 'blur' && event.pointerId !== pointer)) return;
+    pointer = null;
+    onCommit?.();
   }
   const owner = position.ownerDocument;
   owner.addEventListener('pointerup', release, true);
   owner.addEventListener('pointercancel', release, true);
   position.addEventListener('lostpointercapture', release);
-  position.addEventListener('blur', () => { pointer = null; });
+  position.addEventListener('blur', release);
   position.addEventListener('keydown', event => {
     // Home or End at the current limit can pause playback without an input event.
     if (['Home', 'End', 'PageUp', 'PageDown', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) pause();
@@ -86,14 +92,19 @@ export function createAssemblyControls({onSeek, onPause, onPlay, isPending = () 
   showPosition(0);
   showPlayback();
   return {
+    // A link made during playback follows the destination. A paused view
+    // uses the same tenth of a percent the visitor sees on the slider.
+    get percent() { return playing ? 100 * goal : Number(position.value); },
     update({assemblyProgress: value, assemblyPlaying, assemblyGoal}) {
       // A frame painted before a requested mesh arrived must not pull the
       // thumb back to its old position while the visitor is dragging.
       if (!Number.isFinite(value) || isPending() || pointer !== null) return;
+      const finished = playing && !assemblyPlaying;
       if (assemblyGoal === 0 || assemblyGoal === 1) goal = assemblyGoal;
       playing = Boolean(assemblyPlaying);
       showPosition(value);
       showPlayback();
+      if (finished) onCommit?.();
     }
   };
 }

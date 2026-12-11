@@ -4,6 +4,9 @@ import {buildBaseGeometry} from '../docs/base-geometry.js';
 import {buildGeometry,buildWovenPortrait} from '../docs/geometry.js';
 import {buildPendulumGeometry} from '../docs/pendulum.js';
 import {buildPrimeGeometry} from '../docs/prime-geometry.js';
+import {arithmeticModel, modes, triples} from '../docs/models.js';
+import {withPrimeLabels} from '../docs/prime-view.js';
+import {annotationFor} from '../docs/tour-callouts.js';
 
 const midpoint = (a,b) => a.map((v,i)=>(v+b[i])/2);
 const near = (a,b) => a.every((v,i)=>Math.abs(v-b[i])<1e-10);
@@ -49,6 +52,33 @@ test('changing chart, swing phase or visual twist updates labels on their own ge
   assert.ok(hits(a.paths.filter(p=>p.role==='proposed-comparison'),a.tourTargets.comparisonTrace));
   assert.ok(hits(b.paths.filter(p=>p.role==='weave'),b.tourTargets.weave));
   assert.notDeepEqual(a.tourTargets.weave,b.tourTargets.weave);
-  const arithmetic=buildGeometry({orders:[7,1,3]});
-  assert.ok(hits(arithmetic.paths,arithmetic.tourTargets.site0));
+});
+
+test('arithmetic anchors and arrows follow the overlay primes as contacts move or disappear',()=>{
+  const overlay = withPrimeLabels(modes.absolute);
+  for (const i of triples.keys()) {
+    const {contacts, orders, jOrders} = arithmeticModel(i);
+    for (const values of [orders, jOrders.map(v=>Math.max(0,-v))]) {
+      const scene = buildGeometry({contacts, orders:values});
+      const inOverlayOrder = overlay.labels.map(label=>{
+        const index = contacts.findIndex(place=>place.p===Number(label));
+        return values[index] ?? 0;
+      });
+      const reference = buildGeometry({orders:inOverlayOrder});
+      assert.equal(scene.anchors.length, contacts.length);
+      for (const [index, {p}] of contacts.entries()) {
+        const slot = overlay.labels.indexOf(String(p));
+        assert.deepEqual(scene.anchors[index], reference.anchors[slot]);
+        const tip = scene.tourTargets['prime'+p];
+        assert.deepEqual(tip, reference.tourTargets['site'+slot]);
+        if (values[index]) assert.ok(hits(scene.paths,tip));
+        else assert.equal(tip, undefined);
+      }
+      if (i===0) {
+        const phase = values===orders ? 'start' : 'pole';
+        const target = annotationFor('contacts',phase).target;
+        assert.deepEqual(scene.tourTargets[target], reference.tourTargets.site2);
+      }
+    }
+  }
 });

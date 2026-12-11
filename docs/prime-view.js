@@ -1,6 +1,7 @@
 // A place is an input to a global formula. The three readings keep that identity fixed.
-import {principleModel} from './principles.js?v=accuracy-1';
-import {buildPrimeGeometry} from './prime-geometry.js?v=identity-1';
+import {principleModel} from './principles.js?v=cover-1';
+import {buildPrimeGeometry} from './prime-geometry.js?v=cover-1';
+import {portraitPrimeOrder} from './portrait-sites.js?v=cover-1';
 
 const $ = id => document.getElementById(id);
 const readings = {
@@ -61,7 +62,7 @@ function values(lens, data) {
 // Assign the three drawing contacts to a fully specified arithmetic example.
 export function withPrimeLabels(model) {
   const {places} = principleModel(0);
-  const ordered = ['0','1','∞'].map(boundary=>places.find(place=>place.boundary===boundary));
+  const ordered = portraitPrimeOrder.map(prime=>places.find(place=>place.p===prime));
   return {...model,labels:ordered.map(place=>String(place.p)),
     names:ordered.map(place=>'Boundary '+place.boundary+' · depth '+place.depth),
     details:ordered.map(place=>'In the arithmetic overlay, this mark shows prime '+place.p+'. The rational point x = 3/128 meets '+place.boundary+' with depth '+place.depth+' there. Its local coordinate '+place.local+' has valuation '+place.depth+'.'),

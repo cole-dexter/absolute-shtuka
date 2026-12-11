@@ -33,8 +33,8 @@ const callouts = {
     changed: at('site2', 'The same pole', 'Doubling the multiplier preserves the order and location of this pole.')
   },
   contacts: {
-    start: at('site0', 'At the prime 2', 'The denominator 128 contains seven factors of 2, giving contact depth seven.'),
-    pole: at('site0', 'A second measurement at 2', 'The branch now encodes the pole order of the elliptic j-invariant. It is six here.')
+    start: at('prime2', 'At the prime 2', 'The denominator 128 contains seven factors of 2, giving contact depth seven.'),
+    pole: at('prime2', 'A second measurement at 2', 'The branch now encodes the pole order of the elliptic j-invariant. It is six here.')
   },
   radical: {
     start: at('prime5Collar', 'One collar for 5', 'Even though 125 = 5³, the radical includes a single factor of 5.')
@@ -68,6 +68,11 @@ const callouts = {
   norms: {
     start: beside('.isogeny-comparison .ic-readings', 'Integral units', 'The upper bar measures pullback of a differential. The lower bar measures complex area.'),
     equation: beside('.isogeny-comparison .ic-readings', 'Equation units', 'In these coordinates the pullback factor is 3/2 and the area ratio is 3/4.')
+  },
+  cover: {
+    start: at('preimage', 'One of three points', 'The two pale beads and this gold one are separated by a third of a period.'),
+    turning: at('image', 'One common image', 'All three points map here. Watch the gold point complete one circuit.'),
+    returned: at('preimage', 'One third of a turn', 'The gold bead now occupies a pale bead’s starting position.')
   },
   frobenius: {
     start: beside('#point-count', 'Count the original curve', 'Include the point at infinity. The original curve has 12 points modulo 7.'),

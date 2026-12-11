@@ -1,0 +1,85 @@
+#node-sieve {
+  margin: 1rem 0 2rem;
+  padding: clamp(.7rem, 3vw, 1.25rem);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--teal);
+  border-radius: 4px;
+  font-size: .95rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 1.5rem;
+  container-type: inline-size;
+}
+.ns-curve {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem .8rem;
+  font-weight: 600;
+}
+.ns-curve select {
+  appearance: auto;
+  width: auto;
+  max-width: 100%;
+  padding: .5rem;
+  font-size: 1rem;
+}
+.ns-tests {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .5rem;
+  border: 0;
+  padding: 0;
+  margin: 1rem 0;
+  min-width: 0;
+}
+.ns-tests label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: .2rem .45rem;
+  padding: .6rem;
+  border: 1px solid var(--control-line, #89988f);
+  border-radius: 4px;
+  font-size: .9rem;
+  cursor: pointer;
+}
+.ns-tests label:has(:checked) { border-color: var(--teal); }
+.ns-tests :is(span, strong) { grid-column: 1 / -1; }
+.ns-tests span { color: var(--muted); }
+.ns-tests strong { font-weight: 600; }
+.ns-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: .25rem;
+  color: var(--muted);
+  font-size: .9rem;
+  text-align: center;
+}
+.ns-grid span {
+  padding: .28rem 0;
+  border-radius: 3px;
+  text-decoration: line-through;
+}
+.ns-grid .ns-pass {
+  background: var(--teal);
+  color: var(--accent-ink, white);
+  text-decoration: none;
+  font-weight: 600;
+}
+#node-sieve output { display: block; margin: .8rem 0; }
+#node-sieve details { padding-top: .6rem; border-top: 1px solid var(--line); }
+#node-sieve details + details { margin-top: .6rem; }
+#node-sieve table { width: 100%; border-collapse: collapse; text-align: right; }
+#node-sieve :is(th, td) { padding: .35rem; border-bottom: 1px solid var(--line); }
+#node-sieve th:first-child { text-align: left; }
+#node-sieve a { color: var(--teal); }
+@media (prefers-reduced-motion: no-preference) {
+  .ns-grid span { transition: background-color .18s, color .18s; }
+}
+@container (max-width: 27rem) {
+  .ns-tests { grid-template-columns: 1fr; }
+  .ns-tests label { grid-template-columns: auto 1fr auto auto; font-size: .83rem; }
+  .ns-tests :is(span, strong) { grid-column: auto; }
+  .ns-grid { grid-template-columns: repeat(6, 1fr); }
+}

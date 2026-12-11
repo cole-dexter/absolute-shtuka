@@ -27,10 +27,12 @@ function harness(t) {
   });
   let pending = false;
   const calls = [];
+  const commits = [];
   const control = createAssemblyControls({
     onSeek:position => calls.push(['seek', position]),
     onPause:() => calls.push(['pause']),
     onPlay:goal => calls.push(['play', goal]),
+    onCommit:() => commits.push(control.percent),
     isPending:() => pending
   });
   function input(value, type = 'input') {
@@ -38,9 +40,35 @@ function harness(t) {
     position.dispatchEvent(new Event(type));
   }
   const pointer = (type, id) => Object.assign(new Event(type), {pointerId:id, button:0});
-  return {calls, position, readout, play, document, pointer, input,
+  return {calls, commits, position, readout, play, document, pointer, input,
     update:control.update, setPending:value => { pending = value; }};
 }
+
+test('shareable positions commit on release, pause and arrival without tracking every frame', t => {
+  const {commits, position, play, document, pointer, input, update} = harness(t);
+  update({assemblyProgress:0.5, assemblyPlaying:false});
+  position.dispatchEvent(pointer('pointerdown', 2));
+  input(45);
+  input(35.4);
+  input(30);
+  document.dispatchEvent(pointer('pointerup', 1));
+  assert.deepEqual(commits, []);
+  document.dispatchEvent(pointer('pointerup', 2));
+  input(30, 'change');
+  assert.deepEqual(commits, [30]);
+  play.dispatchEvent(new Event('click'));
+  update({assemblyProgress:0.24, assemblyGoal:0, assemblyPlaying:true});
+  update({assemblyProgress:0.17631, assemblyGoal:0, assemblyPlaying:true});
+  assert.deepEqual(commits, [30]);
+  play.dispatchEvent(new Event('click'));
+  update({assemblyProgress:0.17631, assemblyGoal:0, assemblyPlaying:false});
+  assert.deepEqual(commits, [30, 17.6]);
+  play.dispatchEvent(new Event('click'));
+  update({assemblyProgress:0, assemblyGoal:1, assemblyPlaying:false});
+  update({assemblyProgress:0, assemblyGoal:1, assemblyPlaying:false});
+  input(65.1, 'change');
+  assert.deepEqual(commits, [30, 17.6, 0, 65.1]);
+});
 
 test('automatic assembly updates the range and supports pausing and resuming the current direction', t => {
   const {update, play, position, readout, calls} = harness(t);

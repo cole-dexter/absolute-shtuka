@@ -1,5 +1,5 @@
 import {createSceneDissolve} from './scene-dissolve.js?v=callouts-1';
-import {assemblyPhases,createAssemblyGeometry} from './assembly-geometry.js?v=identity-1';
+import {assemblyPhases,createAssemblyGeometry} from './assembly-geometry.js?v=cover-1';
 
 // A perspective camera shared by the lit mesh, the canvas fallback and annotation hit tests.
 const DOT = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -139,6 +139,17 @@ function createGlPainter(canvas) {
 
   return {
     load(g, streaming = false) {
+      // A translated marker only changes the tail of the position buffer.
+      // The surface, normals, colors and topology stay on the GPU.
+      if (g.movingPositionStart !== undefined) {
+        streaming = true;
+        if (streamedIndices === g.indices) {
+          const first = g.movingPositionStart;
+          gl.bindBuffer(gl.ARRAY_BUFFER,pos);
+          gl.bufferSubData(gl.ARRAY_BUFFER, first * g.positions.BYTES_PER_ELEMENT, g.positions.subarray(first));
+          return;
+        }
+      }
       const reuse = streaming && streamedIndices === g.indices;
       for (const [b, array] of [[pos, g.positions], [normal, g.normals], [color, g.colors]]) {
         gl.bindBuffer(gl.ARRAY_BUFFER,b);

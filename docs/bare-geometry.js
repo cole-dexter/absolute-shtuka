@@ -1,4 +1,4 @@
-import {portraitSites} from './portrait-sites.js?v=identity-1';
+import {portraitSites} from './portrait-sites.js?v=cover-1';
 
 // One possible three-dimensional portrait: a turning annular skin with three
 // tubular openings. All visible relief belongs to the same indexed surface.

@@ -12,6 +12,12 @@ Start at the strip carrying the whole triple on the lower rim and follow its gol
 
 The **4D rotation** control lets you see a higher-dimensional construction at work. The torus is intrinsically a surface. We place it in four real coordinates, turn it there, then project the result into three dimensions. Its outline can change while its period ratio and arithmetic stay fixed. Dragging the camera lets you orbit the resulting 3D scene.
 
+## Three points, one image
+
+On the left torus, the gold bead and its two pale neighbors map to one point on the right. Drag **Target path** through a full turn. The gold bead on the right comes home. The one on the left reaches its neighbor’s starting position. [Move the three points](https://cole-dexter.github.io/absolute-shtuka/#correspondence) · [Watch the guided demonstration](https://cole-dexter.github.io/absolute-shtuka/#tour/three-to-one)
+
+Try counting every contact prime twice. The tangent and area ratios still agree, since the same primes occur on both sides. Now choose **Full contact depth**. For the original pair, the tangent ratio becomes 27/100 while the area ratio stays 3. Across the rational degree-three family, adding a second test involving pullback and field trace singles out counting once among positive integer weights that depend only on the prime and depth and use the same rule after extension. This conditional calculation leaves the absolute comparison and the global height estimate open. [Derivation and hypotheses](RESEARCH.md#when-two-tests-force-one-count-per-prime)
+
 ## The bare form
 
 [![One ribbed body with three marked rims. Gold A is at upper left, copper B at lower left, and silver C at right.](docs/media/bare-form.jpg)](https://cole-dexter.github.io/absolute-shtuka/#unified/bare)
@@ -51,6 +57,7 @@ The absolute-shtuka sculpture is an independent interpretation inspired by Leven
 | [Tangent rulers at 3](https://cole-dexter.github.io/absolute-shtuka/#comparison/rulers) | Measure a change **along the parameter line**. On the selected branch, one unit at 3/128 maps to three at 27/32. Reverse the map and one unit goes to a third. Open **Check the arithmetic** to see how each ruler is calibrated. |
 | [The Hodge line](https://cole-dexter.github.io/absolute-shtuka/#comparison/hodge) | Change an infinitesimal direction in the base. Compare how the line of holomorphic differentials responds at the two marked elliptic curves. |
 | [Differentials across the quotient](https://cole-dexter.github.io/absolute-shtuka/#comparison/norms) | Read what the degree-three map does to an integral differential at 3, then see how the same map changes its squared norm on the complex torus. |
+| [One condition per prime](https://cole-dexter.github.io/absolute-shtuka/#research/nodes) | Switch 2, 3 and 5 on and off. Watch 30 possible remainders narrow to one, then check whether the closest choices on the two curves correspond. |
 | [Fixed primes, growing height](https://cole-dexter.github.io/absolute-shtuka/#research/height) | Change the triple while keeping the same four prime readings. Track how close the real point is to the boundary and how large its numerator and denominator become. |
 
 ### One prime through three questions
@@ -67,7 +74,9 @@ Add 7 in the last scene. It divides none of the three integers, yet it supplies 
 
 ## Tour and controls
 
-The 20-stop tour includes the Hodge-line and differential-unit experiments, then finishes with the exploded view and the bare form. On desktop the guide sits below the sculpture, the model inspector sits to its right, and the final bare form opens across the full workbench. On a phone, **Back** and **Next** stay directly below it. Use **Chapters** to jump to any experiment, including during a demonstration. **Pause** stops the demonstration in place. **Exit tour** or **Escape** returns to manual viewing. With reduced motion enabled, the tour starts paused and scene changes appear immediately.
+The 21-stop tour includes the Hodge line, differential units and three-to-one map, then finishes with the exploded view and the bare form. On desktop the guide sits below the sculpture, the model inspector sits to its right, and the final bare form opens across the full workbench. On a phone, **Back** and **Next** stay directly below it. Use **Chapters** to jump to any experiment, including during a demonstration. **Pause** stops the demonstration in place. **Exit tour** or **Escape** returns to manual viewing. With reduced motion enabled, the tour starts paused and scene changes appear immediately.
+
+In manual view, scrubbing or pausing the assembly updates the link to the displayed percentage. You can share the exact step you are inspecting.
 
 During the tour, an arrow points to the feature being discussed and follows it as you rotate the model. In the shell lesson, choose **Follow the weave to a marked place** to trace a copper thread from the fabric to ring A. In the Vojta lesson, the arrow moves from three fine hoops to the single gold collar counted at prime 5. Lessons about numerical readings point to the relevant result in its panel. Use **Annotations** to hide or restore these guides. [Follow the copper thread](https://cole-dexter.github.io/absolute-shtuka/#tour/shell-contacts) · [Compare the two counts](https://cole-dexter.github.io/absolute-shtuka/#tour/vojta-truncation)
 

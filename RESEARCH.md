@@ -4,6 +4,8 @@ Picture a single rule that works across a curve. At a few marked points it can b
 
 “Absolute shtuka” here refers to the candidate in Levent Alpöge’s December 2026 announcement. The shell is this project's interpretation. The classical example, the arithmetic of a rational point, and the elliptic-curve experiments each have their own definitions. You can check their calculations independently. [Guided tour](https://cole-dexter.github.io/absolute-shtuka/#tour) · [Public sources](#what-is-public)
 
+**December 11, 2026.** Three calculations sharpen the question. The two measurements in our [degree-three family](#why-the-tangent-and-area-ratios-agree-for-a-whole-family) agree even when we count every prime twice. A [second, conditional test](#when-two-tests-force-one-count-per-prime) singles out counting once for a class of tangent lattices. A [separate calculation with nodes](#one-condition-per-prime) recovers an index of 30 and shows how a map can miss the nearest integral choice. These are checks on known elliptic curves and on our hypotheses about a possible comparison. The proposed absolute base, comparison operator and uniform height bound remain open.
+
 ## Which connections in the unified model can be calculated?
 
 The [unified scene](https://cole-dexter.github.io/absolute-shtuka/#unified) is a conjectural portrait of the whole assembled around one explicit example. A dashed strand takes you from the proposed comparison to an analogy. Each solid mathematical connection identifies a shared input or a specific operation. The turquoise branch follows the pendulum's energy equation.
@@ -219,3 +221,153 @@ $$\mathrm{KS}_E(v)(q^*\omega')=\tfrac32\!\left(-\tfrac{32}{15}\right)[\eta]=-\tf
 Here differentiating a moving scalar multiplier adds a multiple of $\omega$, which disappears in the quotient. The equality tests the chosen isogeny and the deformation of its two Legendre fibers in a common frame.
 
 **Where arithmetic Frobenius appears in the formula.** Reduce the two rational functions on this chart modulo 3. Since $2t+1=1-t$ there, cancellation gives $\alpha(t)=(1+t)^{-3}$ and $\beta(t)=(1+t)^{-1}$. Thus $\alpha=\beta^3$ as functions in $\mathbf F_3(t)$. On the open set where both parameters give smooth fibers this is the transpose of the Frobenius graph in the parameter line. The reversed correspondence exchanges the two projections. This computation on one chart does not describe the full integral model. In particular, the displayed rational example $3/128\mapsto27/32$ specializes to the puncture 0 at 3. Its separate ordinary Frobenius experiment uses the good prime 7. [Milne, *Modular Functions and Modular Forms*, §10](https://www.jmilne.org/math/CourseNotes/MF.pdf#page=105)
+
+### Why the tangent and area ratios agree for a whole family
+
+[Compare the two measurements](https://cole-dexter.github.io/absolute-shtuka/#correspondence) · [Try full contact depth](https://cole-dexter.github.io/absolute-shtuka/#correspondence?rule=depth)
+
+The agreement at $3/128$ extends to **every rational point of the degree-three chart away from its six cusps**. Write $t=m/n$ in lowest terms with $n>0$. Let $\alpha,\beta$ be the source and target parameters above, and put $d=\gcd(2m+n,n-m)\in\{1,3\}$. Write each parameter $x=a_x/c_x$ in lowest terms with $c_x>0$, set $b_x=c_x-a_x$ and $R_x=\operatorname{rad}(|a_x b_x c_x|)$. Allow signed numerators outside the interval $(0,1)$.
+
+The two triples have the same radical. With the tangent unit $u_x=x(1-x)c_x/R_x$ and integral Néron differentials $\nu_x$, we get
+
+$$
+\frac{\beta'(t)}{\alpha'(t)}\frac{u_\alpha}{u_\beta}
+=\frac{A_{E_\beta}(\nu_\beta)}{A_{E_\alpha}(\nu_\alpha)}
+=\frac{d^2}{3}.
+$$
+
+| $t$ | Source | Target | Common radical | Target ticks per source tick and target / source squared norm |
+| --- | --- | --- | ---: | ---: |
+| $-5$ | $3/128$ | $27/32$ | 30 | $3$ |
+| $-1/3$ | $27/32$ | $3/128$ | 30 | $1/3$ |
+| $-4$ | $7/135$ | $343/375$ | 210 | $1/3$ |
+
+**Where the ruler comes from.** On the parameter line with boundary $D=\{0,1,\infty\}$, a logarithmic tangent field preserves the ideal of each boundary point. On the finite chart the field $x(1-x)\partial_x$ generates this lattice. Near infinity, in $y=1/x$, it becomes $(1-y)\partial_y$. To be logarithmic there it needs a factor of $y$. Along the section $[a_x:c_x]$, this costs exactly $v_p(c_x)$ powers of each denominator prime $p$. The pulled-back logarithmic tangent lattice therefore has generator $c_x x(1-x)\partial_x$ up to sign. Allowing one extra denominator factor at each distinct contact prime gives the viewer’s $u_x\partial_x$. This is the four-marked-point case of the reduced motion construction. [Brox, Chapter 53, LT1–LT2](https://github.com/JoseBrox/Absolute-shtukas-reverse-engineering/blob/a8adec04d058dcc97df31891845b288eeced5bef/manuscript/53-log-tangent-modification.md)
+
+**Which primes survive reduction?** Before cancellation the two triples are
+
+$$
+\begin{aligned}
+&\big(n^3(2m+n),\ -m^3(2n+m),\ (n-m)(n+m)^3\big),\\
+&\big(n(2m+n)^3,\ -m(2n+m)^3,\ (n-m)^3(n+m)\big).
+\end{aligned}
+$$
+
+Coprimality of $m,n$ leaves only the pair $2m+n,n-m$ as a possible common factor of numerator and denominator. Their gcd divides $3n$ and is coprime to $n$. The two cancellation factors are therefore $d$ and $d^3$. All primes other than 3 occur in the same support. If $d=3$, write $m=n+3k$. Then $(2m+n,2n+m,n-m)/3=(n+2k,n+k,-k)$. Exactly one entry vanishes modulo 3 because $3\nmid n$. Thus 3 survives in both reduced triples as well. This proves $R_\alpha=R_\beta$.
+
+**Comparing tangents.** Put $s=(t-1)/(t+1)$. The reduced denominators and the derivatives of the two displayed maps give
+
+$$
+\frac{c_\alpha}{c_\beta}=\frac{d^2}{s^2},
+\qquad
+\frac{\beta'\alpha(1-\alpha)}{\alpha'\beta(1-\beta)}=\frac{s^2}{3}.
+$$
+
+Multiplying these identities gives the tangent ratio. In the four displayed examples $t<-2$, both parameters belong to $(0,1)$. The kernel abscissa $1/(1-t^2)$ is negative, giving the purely imaginary kernel pair on the complex torus with its real period normalized to one. In unit-square coordinates the quotient is $(u,v)\mapsto(u,3v)$ modulo one. A target circuit has three lifts, each advancing by one third of a period. This topological degree is always three even when the tangent ratio is $1/3$.
+
+**Checking the area independently.** Substitution in Vélu’s formula above gives $f(1)-f(0)=s^2$. Thus the quotient is defined over $\mathbf Q$ with $q^*\omega_\beta=\pm s\omega_\alpha$ in the Legendre frames. At 3 put $r_x=v_3(c_x)$ and $k_x=\lceil r_x/2\rceil$. The change $(X,Y)=(3^{2k_x}z,3^{3k_x}y)$ gives an integral minimal equation. For $r_x>0$ its invariant $c_4=16\cdot3^{4k_x}(1-x+x^2)$ has valuation $4k_x-2r_x\in\{0,2\}$. For $r_x=0$ either the discriminant or $c_4$ is a unit. A local minimal differential is therefore $3^{-k_x}\omega_x$ up to a unit. [Silverman, VII.1, Remark 1.1 and Proposition 1.3](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/silverman.pdf#page=205)
+
+The ratio $c_\alpha/c_\beta$ is a square, so the two $r_x$ have the same parity. Hence
+
+$$
+v_3(s)+k_\alpha-k_\beta
+=v_3(s)+\tfrac12v_3(c_\alpha/c_\beta)=v_3(d).
+$$
+
+At all other primes the integral pullbacks for the isogeny and its dual compose to multiplication by the unit 3. Thus $q^*\nu_\beta=\pm d\nu_\alpha$ globally. Integrating over the degree-three cover gives the claimed squared norm ratio $d^2/3$. [Dokchitser and Dokchitser, Lemma 4.2](https://arxiv.org/pdf/1208.5519#page=8)
+
+**What the agreement leaves undetermined.** Replacing $R_x$ by $R_x^j$ in both rulers gives the same ratio for *every* integer $j$, including zero. A test restricted to these isogenies cannot tell whether to count each contact prime once, twice or at all. The missing arithmetic construction would need an independent reason for the level-one count and a uniform bound across different supports.
+
+### When two tests force one count per prime
+
+Can a second test distinguish the radical from other ways of weighting a contact? Here is a conditional result for rank-one rulers. At a prime $p$ and depth $k\ge1$ let $w_p(k)$ be a **positive integer**, with $w_p(0)=0$. Allow any dependence on $p$ and $k$, using the same rule over finite extensions of $\mathbf Q_p$. For rational $x$ put
+
+$$
+W_x=\prod_p p^{w_p(v_p(a_x b_x c_x))},\qquad u_x^{(w)}=x(1-x)c_x/W_x.
+$$
+
+Consider two requirements on this rule.
+
+1. **Isogeny comparison.** For every rational branch above, the tangent ratio computed with $u^{(w)}$ equals the ratio of the squared Néron norms.
+2. **Pullback and trace.** At depth $k$ enlarge the pulled-back logarithmic tangent lattice $L$ over $\mathbf Z_p$ to $M=p^{-w_p(k)}L$. For any finite extension $F/\mathbf Q_p$ with uniformizer $\pi$ and ramification index $e$, the contact now has depth $ek$. Recompute $M_F=\pi^{-w_p(ek)}(L\otimes_{\mathbf Z_p}\mathcal O_F)$. For the dual cotangent lattices $N=M^\vee$ and $N_F=M_F^\vee$, require that pullback sends $N$ into $N_F$ and that coefficientwise field trace sends $N_F$ back into $N$.
+
+The trace dual of $\mathcal O_F$ is the inverse different $\mathfrak D^{-1}$, where $\mathfrak D=(\pi^\delta)$. Since $N_F$ is an $\mathcal O_F$-module, the second test says exactly that
+$N\otimes\mathcal O_F\subseteq N_F\subseteq\mathfrak D^{-1}(N\otimes\mathcal O_F)$. In a basis of $L^\vee$ the exponents in these three lattices are $e w_p(k)$, $w_p(ek)$ and $e w_p(k)-\delta$. Thus the test becomes the following pair of inequalities. [Sutherland, Definition 12.2](https://math.mit.edu/classes/18.785/2017fa/LectureNotes12.pdf#page=1)
+
+$$
+0\le e w_p(k)-w_p(ek)\le\delta .
+$$
+
+The second requirement models the ramified pullback comparison in [Brox, LT2](https://github.com/JoseBrox/Absolute-shtukas-reverse-engineering/blob/a8adec04d058dcc97df31891845b288eeced5bef/manuscript/53-log-tangent-modification.md). We impose it here as a hypothesis.
+
+**Within this class the unique rule passing both tests is $w_p(k)=1$ at every positive depth.** This rule works because the two radicals agree and $e-1\le\delta$.
+
+To prove uniqueness, the first test forces $W_\alpha=W_\beta$ by the derivative and denominator identities above. Unique prime factorization gives equality of the weights at each prime separately. For odd $p$, take $t=-p^k$. Only the factor $m$ in the two triples is divisible by $p$, giving depths $3k$ and $k$. At $p=2$, take $t=-2^k$ with $k\ge2$. The additional factor $2n+m$ has valuation one, giving depths $3k+1$ and $k+3$. Consequently, for each fixed prime there is a sequence of arbitrarily large depths $r$ with constant weight,
+
+$$
+w_p(3^j)=w_p(1)\quad(p\text{ odd}),\qquad
+w_2(4+3^j)=w_2(5)\quad(j\ge0).
+$$
+
+For any index $e\ge2$ we can choose a totally ramified extension with $\delta\le e$. Take a root $\pi$ of the Eisenstein polynomial $T^e+pT+p$. It generates the ring of integers and is a uniformizer. The different is generated by $e\pi^{e-1}+p$. With $v_F(\pi)=1$ the two terms have unequal valuations $e v_p(e)+e-1$ and $e$, giving $\delta=e-1$ or $e$. [Sutherland, Theorem 11.5](https://math.mit.edu/classes/18.785/2017fa/LectureNotes11.pdf#page=1) · [Proposition 12.22 and Theorem 12.25](https://math.mit.edu/classes/18.785/2017fa/LectureNotes12.pdf#page=8)
+
+Now fix any $k\ge1$. Apply the second test at depth $k$ with index $r$ from the sequence, then at depth $r$ with index $k$ (using the identity extension when $k=1$). We obtain
+
+$$
+r\big(w_p(k)-1\big)\le w_p(rk)\le k\,w_p(r).
+$$
+
+The right side stays fixed as $r$ grows, so $w_p(k)\le1$. Positive integrality gives equality.
+
+**Where the hypotheses matter.** If zero weights are allowed, the argument still gives the upper bound. One can ignore any fixed set of primes and count all others once, passing both tests. Conversely the full-depth rule $w_p(k)=k$ passes the ramification test with zero loss but fails the isogeny test. A constant weight of two at every contact passes the isogeny test but fails under tame ramification. These tests select a truncation under stated assumptions. They supply neither an arithmetic Kodaira–Spencer map for the proposed absolute base nor a bound on heights.
+
+**The next estimate.** For a positive primitive triple, evaluate $d\log x$, $d\log(1-x)$ and $d\log(x/(1-x))$ on the selected tangent $u_x\partial_x$. The three outputs are $b_x/R_x$, $-a_x/R_x$ and $c_x/R_x$. Their maximum absolute value is exactly $c_x/R_x$. The six permutations of the punctures permute the three forms up to signs. Bounding this maximum by $C_\varepsilon R_x^\varepsilon$ uniformly over triples is precisely the rational abc estimate. The two tests recover the denominator within our class of rulers. Controlling the size of this evaluated tangent independently is the remaining difficulty.
+
+### One condition per prime
+
+[Try the node experiment](https://cole-dexter.github.io/absolute-shtuka/#research/nodes)
+
+The two triples $3+125=128$ and $27+5=32$ have the same radical, 30. We can recover that number as an index, then ask whether the degree-three map carries the best integral choice on one curve to the best choice on the other.
+
+**Two twisted curves.** Write the triples as $a+b=c$. Use $y^2=x(x-a)(x-c)$, a common quadratic twist by 2 of the displayed Legendre pair since both denominators represent 2 modulo squares. Substituting $x=4X,\ y=8Y+4X$ gives
+
+$$
+Y^2+XY=X^3-\frac{a+c+1}{4}X^2+\frac{ac}{16}X.
+$$
+
+For the equation $F=0$, solve $F=F_X=F_Y=0$ modulo each bad prime. The invariant $c_4$ is a unit there, so both equations are minimal with multiplicative reduction.
+
+| $a/c$ | $c_4$ | Minimal discriminant | Node at 2 | At 3 | At 5 |
+| --- | ---: | --- | --- | --- | --- |
+| $3/128$ | 16009 | $2^6 3^2 5^6$ | $(0,0)$ | $(0,0)$ | $(2,4)$ |
+| $27/32$ | 889 | $2^2 3^6 5^2$ | $(0,0)$ | $(0,0)$ | $(3,1)$ |
+
+Set $\omega=dX/(2Y+X)$ and $v=[X\omega]$. On the minimal regular model compare the two-term complexes from functions to dualizing or ordinary differentials. In the dualizing lattice $L=\mathbb Z\omega+\mathbb Zv$, the truncated ordinary lattice $U$ selects lifts $v+m\omega$ with
+
+$$
+m\equiv-X_{\mathrm{node}}\pmod p.
+$$
+
+Indeed, at a regular-model node with local equation $rs=p$ after étale localization, ordinary differentials map to $(r,s)$ times a dualizing generator. All geometric nodes over the same prime map to the same plane singular point. Thus the coefficient $X+m$ must vanish there only modulo $p$, regardless of discriminant depth. This is the semistable calculation in [Brox’s independent reconstruction, AHE1–2](https://github.com/JoseBrox/Absolute-shtukas-reverse-engineering/blob/a8adec04d058dcc97df31891845b288eeced5bef/research/arithmetic-hodge-extension/01-integral-weierstrass-lift-and-certified-size.md), with the conductor comparison in [Cais, Theorem 6.7](https://arxiv.org/pdf/0806.2688#page=28).
+
+The Chinese remainder theorem gives $m\in-12+30\mathbb Z$ on the source and $m'\in12+30\mathbb Z$ on the target. In each case the ordinary lattice is generated by $30\omega$ and one allowed lift, hence has index 30.
+
+**Pulling back the lifts.** The Legendre coordinates are $z=X/32$ and $z'=X'/8$. For the same kernel as above, $X(P)=-4/3$. In these new coordinates the [Vélu formula](https://www.ams.org/mcom/2008-77-263/S0025-5718-08-02066-8/S0025-5718-08-02066-8.pdf#page=9) gives
+
+$$
+X_V(Q)=X(Q)+X(Q+P)+X(Q-P)-2X(P),\qquad X'=(X_V+100/3)/9.
+$$
+
+Here $\omega$ is the Legendre coordinate form $dz/y_{\rm Leg}$ divided by $\sqrt c$. The multiplier becomes $(3/2)\sqrt{128/32}=3$. Translations are homotopic to the identity on the complex torus, so $[X_V\omega]=3v+(8/3)\omega$. Hence
+
+$$
+q^*\omega'=3\omega,\qquad q^*v'=v+12\omega,\qquad m=12+3m'.
+$$
+
+This hits $48+90\mathbb Z$, every third allowed source lift.
+
+**Which lift is closest?** Put $A=\frac i2\int\omega\wedge\bar\omega$. Write $v=\gamma\omega-(\pi/A)\bar\omega$ in complex cohomology, using $\gamma$ for the coefficient denoted by $\alpha$ in the experiment. To verify the normalization, the local parameter $h=-X/Y$ gives $\omega=(1+O(h))\,dh$ and $X\omega=(h^{-2}+O(1))\,dh$. The latter principal part is $d(-1/h)$, giving a primitive lift by the integral Čech correction at infinity. The residue pairing of $\omega$ with $v$ is 1. Thus the complex cup product is $2\pi i$, whereas the product with $\bar\omega$ is $-2iA$, giving the stated antiholomorphic coefficient. The same normalization follows from the [Legendre period relation](https://dlmf.nist.gov/23.2.E14). Minimizing the Hodge norm of $v+m\omega$ amounts to minimizing $|\gamma+m|$. On the source’s compact real oval, the weighted average $\int X\omega/\int\omega=\gamma-\pi/A$ lies strictly between 0 and $3/4$, so $\gamma$ is real.
+
+To bound the source area, let $M=\operatorname{AGM}(1,\sqrt{125/128})$ and $D=\operatorname{AGM}(1,\sqrt{3/128})$. The [period formula](https://dlmf.nist.gov/19.8.E5) gives $A=(\pi/(\sqrt{32}M))^2 M/D$. We have $M>0.98$ and $D<0.49$ by two arithmetic-mean iterations starting with $\sqrt{3/128}<0.16$. Thus $A>\pi^2/16$ and $0<\gamma<3/4+16/\pi<6$. Comparing the holomorphic coefficients under pullback gives $\gamma'=(\gamma+12)/3\in(4,6)$.
+
+The nearest lifts are therefore $-12$ and $-18$. Pulling back $-18$ gives $-42$, exactly **one step of 30** from $-12$. Since $\gamma+12+3m'=3(\gamma'+m')$, the pulled-back choice minimizes the distance among reachable source lifts. The spacing of that subset is 90. Its closest point is at most 45 from the ideal real shift, and the unrestricted closest source lift is strictly less than 15 away. Their separation is a multiple of 30 strictly below 60. Thus this example attains the largest possible separation under these spacing and uniqueness conditions. A uniform estimate over varying arithmetic points, and a link to Alpöge’s unpublished definition, remain open.

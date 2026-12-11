@@ -56,8 +56,8 @@ export function createUnifiedFiber({angle=0, center=[0,0,0], scale=1, tau=unifie
   return {sample, point:(u,v)=>sample(u,v).point, scale, tau};
 }
 
-export function drawUnifiedFiber(mesh, fiber, {highlighted=false,compact=false,muted=false}={}) {
-  const resolution = compact ? 24 : 36;
+export function drawUnifiedFiber(mesh, fiber, {highlighted=false,compact=false,muted=false,detailed=false}={}) {
+  const resolution = detailed ? 72 : compact ? 24 : 36;
   const quiet=color=>muted ? color.map((s,i)=>.24*s+.76*[.060,.105,.125][i]) : color;
   const grid = highlighted ? [.43,.74,.66] : [.28,.55,.50];
   const skin = highlighted ? [.12,.35,.34] : [.052,.22,.23];
@@ -73,7 +73,7 @@ export function drawUnifiedFiber(mesh, fiber, {highlighted=false,compact=false,m
     });
     mesh.wire(points,quiet(color),radius,true);
   }
-  const lines = compact ? 4 : 8;
+  const lines = detailed ? 16 : compact ? 4 : 8;
   for (let i=0;i<lines;i++) {
     const t=(i+.5)/lines;
     thread(true,t,grid,.009*fiber.scale);

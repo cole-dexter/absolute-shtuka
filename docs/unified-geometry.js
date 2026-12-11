@@ -1,13 +1,13 @@
 // The wire paths are a spatial index of worked examples. A solid connection has
 // an explicit common parameter or calculation. Dashed bridges are analogies.
-import {portraitSites} from './portrait-sites.js?v=identity-1';
-import {SceneMesh} from './base-geometry.js?v=identity-1';
-import {buildGeometry} from './geometry.js?v=identity-1';
+import {portraitSites} from './portrait-sites.js?v=cover-1';
+import {SceneMesh} from './base-geometry.js?v=cover-1';
+import {buildGeometry} from './geometry.js?v=cover-1';
 import {periodRatio} from './legendre.js';
-import {pendulumSample} from './pendulum.js?v=identity-1';
-import {principleModel} from './principles.js?v=accuracy-1';
+import {pendulumSample} from './pendulum.js?v=cover-1';
+import {principleModel} from './principles.js?v=cover-1';
 import {frobeniusProbe} from './frobenius.js';
-import {createUnifiedFiber, drawUnifiedFiber} from './unified-projection.js?v=unified-2';
+import {createUnifiedFiber, drawUnifiedFiber} from './unified-projection.js?v=cover-1';
 
 export const unifiedStationIds = [
   'weave', 'shell', 'classical', 'primes', 'fiber', 'quotient', 'frobenius', 'pendulum'

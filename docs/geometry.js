@@ -1,4 +1,4 @@
-import {portraitSites} from './portrait-sites.js?v=identity-1';
+import {portraitSites, portraitPrimeOrder} from './portrait-sites.js?v=cover-1';
 
 // The band is a drawing surface. Its coordinates and Euclidean embedding carry
 // no arithmetic meaning. Every strand uses this same map, including at a leg.
@@ -39,10 +39,17 @@ export function buildWovenPortrait({twist=1, trace=true}={}) {
  * "twist" is an illustration parameter, not an arithmetic or topological invariant.
  */
 export function buildGeometry({
-  orders = [1, 1, -2], twist = 1, strands = true, trace = true, sites = true, unassignedSites = false,
+  orders = [1, 1, -2], contacts, twist = 1, strands = true, trace = true, sites = true, unassignedSites = false,
 } = {}) {
   const twistAmount = clamp(Number.isFinite(twist) ? twist : 1, 0, 1);
-  const legs = sitesAt.map((site, i) => {
+  // Keep anchors and orders in the inspector's numeric order. Only the
+  // position of a prime on the ribbon comes from the portrait overlay.
+  const locations = contacts ? contacts.map(({p}) => {
+    const slot = portraitPrimeOrder.indexOf(p);
+    if (slot < 0) throw new RangeError('No position for this prime on the arithmetic portrait.');
+    return sitesAt[slot];
+  }) : sitesAt;
+  const legs = locations.map((site, i) => {
     if (unassignedSites) return {...site, scale:1, sign:0};
     const order = Number.isFinite(orders[i]) ? orders[i] : 0;
     const scale = order === 0 ? 0 : 0.82 + Math.log2(abs(order) + 1) * 0.20;
@@ -165,7 +172,10 @@ export function buildGeometry({
           const r=0.72*(1-k/38), phase=a+0.56*leg.sign*(1-r/0.72);
           return point(leg.angle + r*0.41*cos(phase), leg.width + r*0.88*sin(phase),0.013);
         });
-        if(j===0) tourTargets['site'+index]=pts.at(-1);
+        if(j===0) {
+          const target = contacts ? 'prime'+contacts[index].p : 'site'+index;
+          tourTargets[target]=pts.at(-1);
+        }
         addPath(pts,mix(palette.copper,palette.gold,0.14),0.006);
       }
     }

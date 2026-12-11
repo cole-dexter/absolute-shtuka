@@ -98,6 +98,7 @@ export function createTourActions({selectSite, clearSelection, focusSite, setTur
   }
 
   function setup(action) {
+    if (action === 'cover') setValue('cover-turn', 0, 'input');
     if (action === 'unified') byId('unified-reset').click();
     if (['weave', 'shell'].includes(action)) {
       check(byId('prime-overlay-toggle'), false);
@@ -161,6 +162,16 @@ export function createTourActions({selectSite, clearSelection, focusSite, setTur
   async function demonstrate(stop, signal, reducedMotion, report, annotate) {
     const pause = ms => wait(reducedMotion ? 0 : ms, signal);
     switch (stop.action) {
+      case 'cover': {
+        report('Follow the three source points as their common image makes a full turn.');
+        await pause(950);
+        if (signal.aborted) return;
+        annotate('turning');
+        await animateRange(byId('cover-turn'),360,4200,signal,reducedMotion);
+        if (signal.aborted) return;
+        annotate('returned');
+        return stop.result;
+      }
       case 'bare': {
         if (reducedMotion) return stop.result;
         report('Watch how the surface folds around each opening as the body turns.');

@@ -28,7 +28,7 @@ export const unifiedStations = [
     [['#base/family?lambda=3/128', 'See the curve over its parameter'], ['#tour/transport-cycle', 'Transport a loop'], ['#comparison/hodge', 'Measure a first-order change']]),
   station('quotient', 'E′', 'The degree-three quotient', 'Exact map',
     'Identify points separated by one third of the B period. On this branch the target has parameter 27/32, and the B loop winds three times around its image. The two curves have different rational parameters but the same marked equation modulo 7. Both reduction paths reach the gold bead for their shared point at infinity.',
-    [['#tour/cyclic-quotient', 'Construct the quotient'], ['#comparison/rulers', 'Check the tangent rulers'], ['#comparison/norms', 'Measure a differential on the fiber']]),
+    [['#correspondence', 'Follow three points to one'], ['#comparison/rulers', 'Check the tangent rulers'], ['#comparison/norms', 'Measure a differential on the fiber'], ['#research/nodes', 'Test one condition per prime']]),
   station('frobenius', '7', 'Reduction at seven', 'Finite-field calculation',
     'Both rational curve equations reduce to y² = x(x − 1)(x − 5) at 7. Their gold paths meet at its point at infinity. Count 12 beads on the upper ring to get Frobenius trace 7 + 1 − 12 = −4. The lower ring tallies a separate quadratic twist, with 4 points and trace +4. Bead positions are a way to count.',
     [['#tour/arithmetic-twist', 'Count both arithmetic forms'], ['#comparison/norms', 'Inspect the quotient at 7'], ['#principles/grh?p=7&extra=7', 'Inspect the factor at 7'], ['#tour/reconstruct-twist', 'Reconstruct the twist']]),

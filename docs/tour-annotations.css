@@ -17,8 +17,8 @@
   stroke-linejoin: round;
   filter: drop-shadow(0 1px 1px #101814);
 }
-.tour-arrow-line { stroke-width: 1.7px; }
-.tour-arrow-tip { stroke-width: 2.2px; }
+.tour-arrow-line { stroke-width: 2.3px; }
+.tour-arrow-tip { stroke-width: 2.6px; }
 .tour-arrow-ring { stroke-width: 1.5px; }
 .tour-scene-note {
   position: absolute;
@@ -35,7 +35,15 @@
 }
 .tour-scene-note strong, .tour-panel-note strong { display: block; font-weight: 660; }
 .tour-scene-note .tour-note-text { display: block; margin-top: 1px; }
-.tour-annotation-compact .tour-scene-note { padding: 4px 7px; font-size: 12px; width: clamp(104px, 36%, 156px); }
+.tour-annotation-compact .tour-scene-note { padding: 4px 7px; font-size: 12px; width: max-content; max-width: 130px; }
+.tour-annotation-compact .tour-scene-note .tour-note-text { display: none; }
+.tour-compact-detail:not([hidden]) {
+  margin: 8px 0;
+  padding: 6px 10px;
+  border-inline-start: 2px solid #ae7c40;
+  color: var(--ink);
+  font: 13px/1.4 var(--sans);
+}
 :root[data-theme="dark"] .tour-annotation-layer {
   --annotation-paper: #000;
   --annotation-ink: #f1f2e6;

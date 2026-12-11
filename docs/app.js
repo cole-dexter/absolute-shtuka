@@ -1,25 +1,27 @@
-import {buildGeometry,buildWovenPortrait} from './geometry.js?v=identity-1';
-import {createBaseView} from './base-view.js?v=identity-1';
-import {createPrimeView, withPrimeLabels} from './prime-view.js?v=identity-1';
-import {createComparison} from './comparison.js?v=callouts-1';
-import {createRenderer} from './renderer.js?v=identity-1';
-import {createAssemblyControls,createAssemblyTrace} from './assembly-controls.js?v=identity-1';
-import {createTour, compactTourQuery} from './tour.js?v=identity-1';
-import {createTourAnnotations} from './tour-annotations.js?v=callouts-1';
-import {annotationFor} from './tour-callouts.js?v=identity-1';
-import {createTourActions} from './tour-actions.js?v=callouts-1';
-import {createNavigationMotion} from './navigation-motion.js?v=accuracy-1';
-import {createScenePreparation} from './scene-preparation.js?v=identity-1';
+import {buildGeometry,buildWovenPortrait} from './geometry.js?v=cover-1';
+import {createBaseView} from './base-view.js?v=cover-1';
+import {createPrimeView, withPrimeLabels} from './prime-view.js?v=cover-1';
+import {createComparison} from './comparison.js?v=cover-1';
+import {createCoverView} from './cover-view.js';
+import {createNodeSieve} from './node-sieve.js';
+import {createRenderer} from './renderer.js?v=cover-1';
+import {createAssemblyControls,createAssemblyTrace} from './assembly-controls.js?v=cover-1';
+import {createTour, compactTourQuery} from './tour.js?v=cover-1';
+import {createTourAnnotations} from './tour-annotations.js?v=cover-1';
+import {annotationFor} from './tour-callouts.js?v=cover-1';
+import {createTourActions} from './tour-actions.js?v=cover-1';
+import {createNavigationMotion} from './navigation-motion.js?v=cover-1';
+import {createScenePreparation} from './scene-preparation.js?v=cover-1';
 import {createScenePresenter} from './scene-presenter.js?v=scrub-1';
-import {createUnifiedView} from './unified-view.js?v=identity-1';
-import {buildBareGeometry} from './bare-geometry.js?v=identity-1';
-import {buildUnifiedGeometry} from './unified-geometry.js?v=identity-1';
-import {unifiedOverview, unifiedStations} from './unified-model.js?v=identity-1';
-import {readUnifiedRoute, unifiedHash} from './unified-route.js?v=identity-1';
+import {createUnifiedView} from './unified-view.js?v=cover-1';
+import {buildBareGeometry} from './bare-geometry.js?v=cover-1';
+import {buildUnifiedGeometry} from './unified-geometry.js?v=cover-1';
+import {unifiedOverview, unifiedStations} from './unified-model.js?v=cover-1';
+import {readUnifiedRoute, unifiedHash} from './unified-route.js?v=cover-1';
 import {createTangentRulers} from './tangent-rulers.js?v=accuracy-1';
 import {createHeightWindow} from './height-window.js?v=accuracy-1';
 import {createIsogenyComparison} from './isogeny-comparison.js?v=accuracy-1';
-import {modes,arithmeticModel,triples,sources} from './models.js?v=accuracy-1';
+import {modes,arithmeticModel,triples,sources} from './models.js?v=cover-1';
 const $=id=>document.getElementById(id);
 const stage=$('viewport'), workbench=stage.parentElement, buttons=$('sites'), markers=$('markers');
 let mode='absolute', model=modes.absolute, selected=-1, variant=0, auto=false, cameraState=null;
@@ -44,6 +46,7 @@ const assemblyControls=createAssemblyControls({
  },
  onPause:()=>presenter.pauseAssembly(),
  onPlay:end=>presenter.playAssemblyTo(end),
+ onCommit:saveUnifiedHash,
  isPending:()=>presenter.assemblyPending
 });
 const assemblyTrace=createAssemblyTrace($('assembly-trace'),$('assembly-trace-reading'),$('assembly-trace-pin'),$('scene'));
@@ -85,7 +88,7 @@ const renderer=createRenderer($('scene'),{
    cameraState=view;
    projectTourCallout(view);
    if(mode==='unified')assemblyTrace.update(view);
-   if(mode==='unified' && Number.isFinite(view.assemblyProgress)){
+   if(mode==='unified' && view.sceneKey===markers.dataset.scene && Number.isFinite(view.assemblyProgress)){
      assemblyControls.update(view);
      if(!presenter.assemblyPending)unified.markAssemblyPosition(view.assemblyProgress);
    }
@@ -100,6 +103,7 @@ const presenter=createScenePresenter(renderer,createScenePreparation(),()=>{
 },kind=>kind==='bare'?buildBareGeometry():buildUnifiedGeometry());
 const navigation=createNavigationMotion();
 const comparison = createComparison(()=>redraw(false));
+const cover = createCoverView(()=>redraw(false,true),saveModelHash);
 const baseView = createBaseView({repaint:()=>redraw(false),sceneChanged:()=>loadModel(true)});
 const primeView = createPrimeView(i=>selectSite(i));
 let tour;
@@ -146,7 +150,13 @@ function primeHash(lens, tripleIndex, prime, includeSeven) {
  return '#principles/'+lens+(suffix?'?'+suffix:'');
 }
 function currentModelHash() {
- if(mode==='unified')return unifiedHash(bareForm ? {bare:true} : unified.settings());
+ if(mode==='unified'){
+   const settings=bareForm ? {bare:true} : unified.settings();
+   const percent=assemblyControls.percent;
+   if(percent!==(bareForm ? 100 : 0))settings.assembly=percent;
+   return unifiedHash(settings);
+ }
+ if(mode==='correspondence')return cover.hash();
  if(mode==='comparison' && showingRulers){
    if($('norm-comparison').querySelector('details').open)return '#comparison/norms';
    if(tangentRulers.hodgeOpen())return '#comparison/hodge';
@@ -156,11 +166,13 @@ function currentModelHash() {
  if(mode==='base')return baseView.hash();
  return mode==='absolute'?($('local-leg').open?'#observatory/local':'#observatory'):'#'+mode;
 }
-function savePrimeHash() {
+function saveModelHash() {
  if (!tour?.active) history.replaceState(null,'',currentModelHash());
 }
 function saveUnifiedHash() {
- if(mode==='unified' && !tour?.active)history.replaceState(null,'',currentModelHash());
+ if(mode!=='unified' || tour?.active || !location.hash.startsWith('#unified'))return;
+ const hash=currentModelHash();
+ if(location.hash!==hash)history.replaceState(history.state,'',hash);
 }
 function resetUnifiedCamera() {
  presenter.cancelGuide();
@@ -185,6 +197,7 @@ function placePins(){
  });
 }
 function describeScene(){
+ if(mode==='correspondence')return {key:mode,family:mode,build:cover.geometry};
  if(mode==='unified'){
    if(bareForm)return {key:'unified/bare',family:'bare',kind:'bare',build:buildBareGeometry};
    const settings=unified.settings();
@@ -203,8 +216,8 @@ function describeScene(){
  }
  const twist=Number($('twist').value)/100, trace=$('trace').checked;
  if(mode==='absolute')return {key:mode,family:mode,kind:twist===1 && trace?'woven':null,build:()=>buildWovenPortrait({twist,trace})};
- const orders=drawnOrders();
- return {key:mode,family:mode,build:()=>buildGeometry({orders,twist,trace})};
+ const orders=drawnOrders(), contacts=model.contacts;
+ return {key:mode,family:mode,build:()=>buildGeometry({orders,contacts,twist,trace})};
 }
 function redraw(resetCamera=false,keepCamera=false){
  if($('observatory').hidden)return;
@@ -232,7 +245,7 @@ function selectSite(i,focus=true,saveRoute=true){
  if(focus)setAuto(false);
  if(mode==='principles'){
    rememberedPrime=Number(model.labels[i]);primeView.highlight(i);
-   if(focus)savePrimeHash();
+   if(focus)saveModelHash();
  }
  if(mode==='arithmetic'||usingPrimeLabels){
    $('principles-link').href=primeHash('abc',usingPrimeLabels?0:variant,Number(model.labels[i]),false);
@@ -272,6 +285,7 @@ function updateHeading(){
    principles:['Primes & global questions','Keep one prime in view as you change the question.'],
    classical:['Classical shtuka','See where a comparison over a finite field has a zero or a pole.'],
    arithmetic:['Arithmetic contacts','Compare a prime’s depth of contact with its contribution to the radical.'],
+   correspondence:['Three to one','Follow a degree-three map between two elliptic curves. Then test which ways of counting primes give the same answer on both sides.'],
    comparison:['Legendre comparison','Follow cycles on a torus and test what changes at a finite prime.']
  };
  const compactGuide=tour?.active && compactLayout.matches;
@@ -308,12 +322,14 @@ function loadModel(resetCamera=true,keepCamera=false){
  markers.hidden=bareForm||(!inBase && !inPrime && !inUnified && !$('labels').checked);
  $('defect-picker').hidden=mode!=='arithmetic';
  const inComparison=mode==='comparison';
+ const inCover=mode==='correspondence';
+ cover.show(inCover);
  const canCompareRulers = inComparison && variant===0;
  $('show-rulers').hidden=!canCompareRulers;
  if (!canCompareRulers && showingRulers) setRulers(false);
  for(const id of ['transport','period-legend','fiber-experiment','period-value'])$(id).hidden=!inComparison;
- $('appearance').hidden=inComparison||inBase||inPrime||inUnified;
- $('site-section').hidden=inComparison||inUnified;
+ $('appearance').hidden=inComparison||inBase||inPrime||inUnified||inCover;
+ $('site-section').hidden=inComparison||inUnified||inCover;
  $('comparison-link').hidden=inComparison||bareForm;
  if(inComparison)comparison.setTriple(variant);
  $('intro').textContent=model.text;$('foot').textContent=model.foot;$('stagelabel').textContent=model.status;
@@ -360,7 +376,7 @@ function changeMode(v,tripleIndex=0,bare=false){
  workbench.classList.toggle('unified-handoff',mode==='unified' && v==='unified' && bareForm!==bare);
  if(v==='unified' && mode!=='unified')assemblyControls.update({assemblyProgress:bare?1:0,assemblyPlaying:false,assemblyHeld:false});
  mode=v;bareForm=v==='unified'&&bare;variant=tripleIndex;$('mode').value=mode;
- $('variants').hidden=mode==='absolute'||mode==='base'||mode==='unified';$('variant-title').textContent=mode==='classical'?'Comparison map':'Coprime triple';
+ $('variants').hidden=mode==='absolute'||mode==='base'||mode==='unified'||mode==='correspondence';$('variant-title').textContent=mode==='classical'?'Comparison map':'Coprime triple';
  $('variant').replaceChildren();
  const choices=mode==='classical'?['f = t(t − 1)','f = 2t(t − 1)']:triples.map(([a,b,c])=>a+' + '+b+' = '+c);
  choices.forEach((name,i)=>$('variant').add(new Option(name,i)));
@@ -380,6 +396,7 @@ function showRoute(hash){
  if(research){
    workbench.classList.remove('unified-handoff');
    setAuto(false);baseView.stop();presenter.suspend();
+   if(perspective==='nodes')$('node-heading').scrollIntoView({block:'start'});
    if(perspective==='height'){
      const experiment=$('height-window').querySelector('details');
      experiment.open=true;
@@ -388,6 +405,11 @@ function showRoute(hash){
    return;
  }
  if(wasResearch)redraw(false,true);
+ if(destination==='correspondence'){
+   cover.restore(query);
+   changeMode('correspondence');
+   return;
+ }
  if(destination==='unified'){
    const settings=readUnifiedRoute(perspective,query);
    // Re-entering the same presentation (for example on leaving the tour)
@@ -446,11 +468,11 @@ $('mode').onchange=e=>{
 };
 $('variant').onchange=e=>{
  variant=Number(e.target.value);loadModel(mode==='arithmetic'||mode==='comparison'||mode==='principles');
- if(mode==='principles')savePrimeHash();
+ if(mode==='principles')saveModelHash();
  if(!tour?.active && mode==='comparison' && variant!==0 && comparisonPanels.some(panel=>location.hash==='#comparison/'+panel)) history.replaceState(null,'',currentModelHash());
 };
 for(const field of document.querySelectorAll('input[name="prime-lens"]')){
- field.onchange=()=>{if(field.checked){primeView.choose(field.value);loadModel(false,true);savePrimeHash();}};
+ field.onchange=()=>{if(field.checked){primeView.choose(field.value);loadModel(false,true);saveModelHash();}};
 }
 $('prime-overlay-toggle').onchange=()=>{
  const previous=selected;
@@ -460,7 +482,7 @@ $('prime-overlay-toggle').onchange=()=>{
 $('include-seven').onchange=()=>{
  const removedFocus=rememberedPrime===7&&!$('include-seven').checked;
  if(removedFocus)rememberedPrime=5;
- loadModel(removedFocus);savePrimeHash();
+ loadModel(removedFocus);saveModelHash();
 };
 $('twist').oninput=e=>{$('twistval').textContent=e.target.value+'%';redraw()};
 $('defect').onchange=()=>{
@@ -484,6 +506,7 @@ const tourViews = {
  weave:{yaw:-.32,pitch:.22}, shell:{yaw:.25,pitch:.16}, chart:{yaw:.09,pitch:.14},
  fiber:{yaw:-.12,pitch:.20}, swing:{yaw:.06,pitch:.08}, leg:{yaw:.14,pitch:.24},
  multiplier:{yaw:.3,pitch:.2}, contacts:{yaw:-.18,pitch:.22},
+ cover:{yaw:0,pitch:.26},
  radical:{yaw:.12,pitch:.13}, truncate:{yaw:.12,pitch:.13}, euler:{yaw:.12,pitch:.13},
  loop:{yaw:-.32,pitch:.28}, quotient:{yaw:.32,pitch:.24}, rulers:{yaw:.16,pitch:.18}, hodge:{yaw:.16,pitch:.18}, norms:{yaw:.16,pitch:.18},
  frobenius:{yaw:.08,pitch:.30}, descent:{yaw:.22,pitch:.18}, unified:{yaw:.16,pitch:.16}
@@ -498,6 +521,7 @@ normHost.id='norm-comparison';
 $('tangent-rulers').append(normHost);
 const isogenyComparison=createIsogenyComparison(normHost);
 createHeightWindow($('height-window'));
+createNodeSieve($('node-sieve'));
 function readLocalLeg(){
  const m=Number($('local-leg-order').value);
  const terms=$('local-leg').querySelectorAll('.local-chain li');
@@ -577,7 +601,7 @@ tour = createTour({
 $('tour-annotation-jump').addEventListener('click',()=>{if(tour.active)tour.pause()});
 function retireEditedCallout(event){
  if(!event.isTrusted || !tour.active)return;
- if(event.target.closest('#variant, #base-lambda, #defect, #prime-overlay-toggle, #include-seven, #quotient-kernel, #curve-twist, #probe-prime, #descent input, .hodge-tilt input, .isogeny-comparison select')){
+ if(event.target.closest('#variant, #base-lambda, #defect, #prime-overlay-toggle, #include-seven, #quotient-kernel, #curve-twist, #probe-prime, #descent input, .hodge-tilt input, .isogeny-comparison select, #cover-controls, #cover-turn')){
    clearTourCallout();
  }
 }
