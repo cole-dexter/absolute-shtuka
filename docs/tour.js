@@ -3,6 +3,7 @@ import {tourStops} from './tour-stops.js?v=bare-1';
 
 const welcomeKey = 'shtuka-observatory.guide-seen.v1';
 const tourRoute = /^#tour(?:\/([a-z0-9-]+))?\/?$/;
+export const compactTourQuery = '(max-width: 820px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse)';
 
 function alreadyWelcomed() {
   try { return localStorage.getItem(welcomeKey) === 'yes'; }
@@ -18,7 +19,8 @@ function readingTime(text, minimum) {
   return Math.max(minimum, 1500 + text.trim().split(/\s+/).length * 340);
 }
 
-export function createTour({enterStop, runAction, leaveStop, getManualHash, onPause}) {
+export function createTour({enterStop, runAction, leaveStop, getManualHash, onPause,
+  compactLayout = window.matchMedia(compactTourQuery)}) {
   const byId = id => document.getElementById(id);
   const welcome = byId('tour-welcome');
   const panel = byId('tour-panel');
@@ -27,6 +29,7 @@ export function createTour({enterStop, runAction, leaveStop, getManualHash, onPa
   const progress = byId('tour-progress');
   const meter = byId('tour-meter');
   const navigation = byId('tour-navigation');
+  const controls = byId('tour-controls');
   const copy = byId('tour-copy');
   const title = byId('tour-title');
   const cue = byId('tour-cue');
@@ -60,9 +63,13 @@ export function createTour({enterStop, runAction, leaveStop, getManualHash, onPa
   }
   progress.max = tourStops.length;
 
-  // Keep the same inputs and listeners when the guided inspector moves below the scene.
-  function dockControls(inTour) {
-    if (inTour) {
+  // The compact guide brings experiments into reach. Desktop keeps the workbench's own controls.
+  function dockControls() {
+    const shouldDock = active && compactLayout.matches;
+    const focused = document.activeElement;
+    const controlsParent = active && !compactLayout.matches ? panel : navigation;
+    if (controls.parentElement !== controlsParent) controlsParent.append(controls);
+    if (shouldDock && !slots.size) {
       const modelPicker = byId('mode').parentElement;
       for (const id of ['prime-lenses', 'base-scenes', 'tangent-rulers', 'unified-panel']) {
         const control = byId(id);
@@ -72,16 +79,13 @@ export function createTour({enterStop, runAction, leaveStop, getManualHash, onPa
         if (id === 'prime-lenses' || id === 'base-scenes') modelPicker.after(control);
         else panel.append(control);
       }
-    } else {
-      const activeElement = document.activeElement;
-      let restoreFocus = false;
+    } else if (!shouldDock && slots.size) {
       for (const [control, slot] of slots) {
-        if (control.contains(activeElement)) restoreFocus = true;
         slot.replaceWith(control);
       }
       slots.clear();
-      if (restoreFocus) activeElement.focus({preventScroll:true});
     }
+    if (focused && document.activeElement !== focused) focused.focus({preventScroll: true});
   }
 
   function reveal(element, shift) {
@@ -102,7 +106,7 @@ export function createTour({enterStop, runAction, leaveStop, getManualHash, onPa
 
   function scrollToGuide(fromUrl) {
     const top = stage.getBoundingClientRect().top;
-    const navBottom = navigation.getBoundingClientRect().bottom;
+    const navBottom = Math.max(navigation.getBoundingClientRect().bottom, controls.getBoundingClientRect().bottom);
     if (top < -8 || (top > 16 && navBottom > window.innerHeight - 8)) {
       stage.scrollIntoView({block: 'start', behavior: fromUrl || motionPreference.matches ? 'instant' : 'smooth'});
     }
@@ -235,7 +239,7 @@ export function createTour({enterStop, runAction, leaveStop, getManualHash, onPa
     cue.hidden = !stop.action;
     cue.textContent = stop.cue || '';
     result.textContent = '';
-    // The reading column can scroll independently on desktop and in expanded view.
+    // Expanded or compact reading panels may have been scrolled at the last stop.
     if (panel.scrollTop) panel.scrollTop=0;
     const lastBack = index === 0 && document.activeElement === back;
     back.disabled = index === 0;
@@ -254,8 +258,8 @@ export function createTour({enterStop, runAction, leaveStop, getManualHash, onPa
     if (!first && fromUrl) pause();
     dismissWelcome();
     active = true;
-    if (first) dockControls(true);
     panel.hidden = false;
+    if (first) dockControls();
     setPlaying(autoplay && !motionPreference.matches && !document.hidden);
     showStop(target, {first, focus: !fromUrl, push: first && !fromUrl});
     if (first) {
@@ -275,7 +279,7 @@ export function createTour({enterStop, runAction, leaveStop, getManualHash, onPa
       history.replaceState(null, '', getManualHash?.() || stop.route);
     }
     if (reason === 'complete') index = 0;
-    dockControls(false);
+    dockControls();
     panel.hidden = true;
     panelMotion = revealPanel(byId('mode').closest('aside'));
     if (focus) launcher.focus({preventScroll: true});
@@ -348,6 +352,7 @@ export function createTour({enterStop, runAction, leaveStop, getManualHash, onPa
     if (document.hidden && active) { stopReadingMotion(); pause(); }
   });
   window.addEventListener('pagehide', () => { if (active) pause(); });
+  compactLayout.addEventListener('change', dockControls);
   motionPreference.addEventListener('change', () => {
     stopReadingMotion();
     if (active) pause();

@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="./unified.css?v=bare-1">
 <link rel="stylesheet" href="./tangent-rulers.css?v=guide-1">
 <link rel="stylesheet" href="./navigation-motion.css?v=motion-1">
-<link rel="stylesheet" href="./tour-motion.css?v=motion-1"></head>
+<link rel="stylesheet" href="./tour-motion.css?v=desktop-1"></head>
 <body>
 <header class="mast"><a href="#observatory" class="wordmark" aria-label="Shtuka Observatory home"><span class="brandmark" aria-hidden="true">∮</span><span>Shtuka Observatory</span></a>
 <nav aria-label="Main navigation"><a href="#observatory" id="nav-observatory">Observatory</a><a href="#research" id="nav-research">Research notes</a></nav></header>
@@ -80,34 +80,6 @@
 <div class="scenefoot"><span class="gesture">Drag to orbit <i>·</i> Pinch or scroll to zoom</span><div class="stagebuttons"><button id="rotate" class="stagebtn" aria-pressed="false" title="Turntable">↻ <span>Rotate</span></button><button class="stagebtn" id="out" aria-label="Zoom out">−</button><button class="stagebtn" id="in" aria-label="Zoom in">+</button><button class="stagebtn" id="reset" aria-label="Reset camera" title="Reset camera">⌂</button></div></div>
 <p id="engine-error" hidden></p>
 </div>
-<section id="tour-panel" aria-labelledby="tour-title" hidden>
-  <div id="tour-navigation">
-    <div class="tour-topline">
-      <span id="tour-count" class="tour-count"></span>
-      <span class="tour-meter" id="tour-meter"><progress id="tour-progress" max="1" value="0" aria-label="Tour progress"></progress></span>
-      <div class="tour-jump">
-        <span aria-hidden="true">Chapters</span>
-        <select id="tour-select" aria-label="Jump to a tour stop"></select>
-      </div>
-      <button id="tour-exit" class="tour-exit" type="button" title="Exit to manual viewing">Exit tour</button>
-    </div>
-    <div class="tour-controls">
-      <button id="tour-play" class="tour-play" type="button" aria-pressed="false">Play tour</button>
-      <div class="tour-directions">
-        <button id="tour-back" class="tour-back" type="button">Back</button>
-        <button id="tour-next" class="tour-primary" type="button">Next</button>
-      </div>
-    </div>
-  </div>
-  <div class="tour-reading" id="tour-reading">
-    <div id="tour-copy">
-      <h2 id="tour-title" tabindex="-1" aria-live="polite" aria-atomic="true"></h2>
-      <p id="tour-text"></p>
-    </div>
-    <button id="tour-cue" class="tour-cue" type="button"></button>
-    <p id="tour-result" aria-live="polite" aria-atomic="true"></p>
-  </div>
-</section>
 <section id="unified-panel" aria-label="Unified model views" hidden>
   <div class="unified-view-bar">
   <nav class="unified-switch" aria-label="Unified model view">
@@ -152,6 +124,34 @@
   </div>
   <p id="shell-reading" aria-live="polite"></p>
   <a href="#base/legs">See a leg in a classical shtuka</a>
+</section>
+<section id="tour-panel" aria-labelledby="tour-title" hidden>
+  <div id="tour-navigation">
+    <div class="tour-topline">
+      <span id="tour-count" class="tour-count"></span>
+      <span class="tour-meter" id="tour-meter"><progress id="tour-progress" max="1" value="0" aria-label="Tour progress"></progress></span>
+      <div class="tour-jump">
+        <span aria-hidden="true">Chapters</span>
+        <select id="tour-select" aria-label="Jump to a tour stop"></select>
+      </div>
+      <button id="tour-exit" class="tour-exit" type="button" title="Exit to manual viewing">Exit tour</button>
+    </div>
+    <div class="tour-controls" id="tour-controls">
+      <button id="tour-play" class="tour-play" type="button" aria-pressed="false">Play tour</button>
+      <div class="tour-directions">
+        <button id="tour-back" class="tour-back" type="button">Back</button>
+        <button id="tour-next" class="tour-primary" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+  <div class="tour-reading" id="tour-reading">
+    <div id="tour-copy">
+      <h2 id="tour-title" tabindex="-1" aria-live="polite" aria-atomic="true"></h2>
+      <p id="tour-text"></p>
+    </div>
+    <button id="tour-cue" class="tour-cue" type="button"></button>
+    <p id="tour-result" aria-live="polite" aria-atomic="true"></p>
+  </div>
 </section>
 </section>
 <aside><label class="kicker" for="mode">MODEL</label><div class="select"><select id="mode">
@@ -230,4 +230,4 @@
 <a class="jump" href="#arithmetic">Inspect the prime contacts</a></article><section class="sources"><h2>Sources</h2><div id="sources"></div></section></div></main>
 <footer><span>Shtuka Observatory</span><a href="#research">Evidence &amp; sources</a><a href="https://github.com/cole-dexter/absolute-shtuka">Project on GitHub</a></footer>
 <noscript><p>This interactive guide uses JavaScript to draw and move its models. <a href="https://github.com/cole-dexter/absolute-shtuka#readme">Read the illustrated introduction on GitHub.</a></p></noscript>
-<script type="module" src="./app.js?v=motion-1"></script></body></html>
+<script type="module" src="./app.js?v=desktop-1"></script></body></html>

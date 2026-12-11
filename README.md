@@ -58,7 +58,7 @@ Add 7 in the last scene. It divides none of the three integers, yet it supplies 
 
 ## Tour and controls
 
-The 18-stop tour finishes with the exploded view and the bare form. On a wide screen the reading sits beside the sculpture. On a phone, **Back** and **Next** stay directly below it. Use **Chapters** to jump to any experiment, including during a demonstration. **Pause** stops the demonstration in place. **Exit tour** or **Escape** returns to manual viewing. With reduced motion enabled, the tour starts paused and scene changes appear immediately.
+The 18-stop tour finishes with the exploded view and the bare form. On desktop the guide sits below the sculpture, the model inspector sits to its right, and the final bare form opens across the full workbench. On a phone, **Back** and **Next** stay directly below it. Use **Chapters** to jump to any experiment, including during a demonstration. **Pause** stops the demonstration in place. **Exit tour** or **Escape** returns to manual viewing. With reduced motion enabled, the tour starts paused and scene changes appear immediately.
 
 Drag to orbit and pinch or scroll to zoom. Tap a mark or choose it from the list to inspect it. With the canvas focused, use the arrow keys to orbit and **+** or **−** to zoom. **Save image** exports the scene as a PNG.
 

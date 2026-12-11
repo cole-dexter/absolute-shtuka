@@ -3,7 +3,7 @@ import {createBaseView} from './base-view.js?v=unified-1';
 import {createPrimeView, withPrimeLabels} from './prime-view.js?v=shell-2';
 import {createComparison} from './comparison.js?v=shell-2';
 import {createRenderer} from './renderer.js?v=motion-1';
-import {createTour} from './tour.js?v=motion-1';
+import {createTour, compactTourQuery} from './tour.js?v=desktop-1';
 import {createTourActions} from './tour-actions.js?v=motion-1';
 import {createNavigationMotion} from './navigation-motion.js';
 import {createScenePreparation} from './scene-preparation.js';
@@ -70,6 +70,7 @@ const unified = createUnifiedView({
 let showingRulers = false;
 let rememberedPrime = 5;
 let usingPrimeLabels = false;
+const compactLayout = window.matchMedia(compactTourQuery);
 const defaultSummary = $('viewer-summary').textContent;
 function primeHash(lens, tripleIndex, prime, includeSeven) {
  const params=new URLSearchParams();
@@ -199,11 +200,11 @@ function updateHeading(){
    arithmetic:['Arithmetic contacts','Compare a prime’s depth of contact with its contribution to the radical.'],
    comparison:['Legendre comparison','Follow cycles on a torus and test what changes at a finite prime.']
  };
- const guided=tour?.active;
- [$('viewer-title').textContent,$('viewer-summary').textContent]=guided
+ const compactGuide=tour?.active && compactLayout.matches;
+ [$('viewer-title').textContent,$('viewer-summary').textContent]=compactGuide
    ? ['Guided tour','Choose Next to explore one stop at a time, or Play tour to follow the demonstrations.']
    : headings[mode];
- $('unified-link').hidden=guided||mode==='unified';
+ $('unified-link').hidden=compactGuide||mode==='unified';
  navigation.update();
 }
 function loadModel(resetCamera=true,keepCamera=false){
@@ -402,6 +403,7 @@ function stopGuidedMotion() {
  tangentRulers.cancel();
 }
 tour = createTour({
+ compactLayout,
  enterStop(stop,{nextStop}) {
    showRoute(stop.route);
    setAuto(false);
@@ -429,6 +431,7 @@ document.addEventListener('change',event=>{
 function nav() {
  if (!tour.handleRoute(location.hash)) showRoute(location.hash);
 }
+compactLayout.addEventListener('change',()=>{if(tour.active)updateHeading()});
 window.addEventListener('hashchange',nav);
 window.addEventListener('pagehide',()=>presenter.suspend());
 window.addEventListener('pageshow',event=>{if(event.persisted)redraw(false,true)});

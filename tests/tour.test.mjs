@@ -5,7 +5,7 @@ import {createTourActions} from '../docs/tour-actions.js';
 import {tourStops} from '../docs/tour-stops.js';
 
 // Exercise the controller without a rendering engine or real-time delays.
-function guide(t, {reducedMotion = false, hash = '', runAction = () => 'Observed'} = {}) {
+function guide(t, {reducedMotion = false, compact = false, hash = '', runAction = () => 'Observed'} = {}) {
   class Control extends EventTarget {
     style={setProperty(name,value){this[name]=String(value);}};
     animations=[];
@@ -15,11 +15,33 @@ function guide(t, {reducedMotion = false, hash = '', runAction = () => 'Observed
       super.addEventListener(type,callback,options);
       if (options?.capture) this.captures.set(type,callback);
     }
-    parentElement={after(){}};
-    before() {}
-    replaceWith() {}
-    append() {}
-    contains(element) { return element === this; }
+    parentElement=null;
+    children=[];
+    insert(node, before=null) {
+      if (node.parentElement) {
+        if (node.contains(document.activeElement)) document.activeElement=null;
+        const old=node.parentElement.children;
+        old.splice(old.indexOf(node),1);
+      }
+      node.parentElement=this;
+      this.children.splice(before ? this.children.indexOf(before) : this.children.length,0,node);
+    }
+    append(...nodes) { for (const node of nodes) this.insert(node); }
+    before(node) { this.parentElement.insert(node,this); }
+    after(node) {
+      const siblings=this.parentElement.children;
+      this.parentElement.insert(node,siblings[siblings.indexOf(this)+1]);
+    }
+    replaceWith(node) {
+      this.before(node);
+      const siblings=this.parentElement.children;
+      siblings.splice(siblings.indexOf(this),1);
+      this.parentElement=null;
+    }
+    contains(element) {
+      for (let node=element; node; node=node.parentElement) if (this===node) return true;
+      return false;
+    }
     closest(selector) { return selector==='aside' ? element('inspector') : null; }
     focus() { document.activeElement=this; }
     getBoundingClientRect() {return this.rect || {top:20,bottom:100};}
@@ -61,10 +83,23 @@ function guide(t, {reducedMotion = false, hash = '', runAction = () => 'Observed
       else delete globalThis[key];
     });
   }
-  const tour = createTour({enterStop() {}, leaveStop() {}, runAction});
+  const nest = (parent, ...children) => element(parent).append(...children.map(element));
+  nest('observatory','base-scenes','prime-lenses','viewport','inspector');
+  nest('viewport','unified-panel','tangent-rulers','tour-panel');
+  nest('tour-panel','tour-navigation','tour-reading');
+  nest('tour-navigation','tour-controls');
+  nest('tour-controls','tour-play','tour-back','tour-next');
+  nest('inspector','mode-picker');
+  nest('mode-picker','mode');
+  const compactLayout = Object.assign(new EventTarget(), {matches: compact});
+  const setCompact = value => {
+    compactLayout.matches = value;
+    compactLayout.dispatchEvent(new Event('change'));
+  };
+  const tour = createTour({enterStop() {}, leaveStop() {}, runAction, compactLayout});
   const click = id => element(id).dispatchEvent(new Event('click'));
   const route = () => tour.handleRoute(location.hash);
-  return {tour, click, route, timers, element, location};
+  return {tour, click, route, timers, element, location, setCompact};
 }
 
 test('Start autoplays, jumping and reopening pause, and finishing restores the model', t => {
@@ -196,6 +231,50 @@ test('a trusted manipulation in a docked experiment pauses its cue; generated in
   capture({isTrusted:true,target});
   assert.equal(signal.aborted,true);
   assert.equal(g.tour.active,true);
+});
+
+test('desktop keeps model controls at their original stations with tour directions after the reading', t => {
+  const g = guide(t, {hash:'#tour/unified-model'});
+  const el = g.element;
+  const experiments = ['base-scenes','prime-lenses','unified-panel','tangent-rulers'];
+  const parents = experiments.map(id => el(id).parentElement);
+  g.route();
+  assert.deepEqual(experiments.map(id => el(id).parentElement), parents);
+  assert.deepEqual(el('tour-panel').children, ['tour-navigation','tour-reading','tour-controls'].map(el));
+  g.click('tour-next');
+  g.click('tour-next');
+  assert.equal(g.location.hash, '#unified/bare');
+  assert.deepEqual(experiments.map(id => el(id).parentElement), parents);
+});
+
+test('changing layout moves the same controls, keeps focus and preserves the stop and playback', t => {
+  const g = guide(t, {compact:true, hash:'#tour/shell-contacts'});
+  const el = g.element;
+  const perspective = document.createElement('input');
+  el('base-scenes').append(perspective);
+  const sceneOrder = [...el('viewport').children];
+  g.route();
+  g.click('tour-play');
+  const [timer] = g.timers;
+  assert.equal(el('tour-controls').parentElement, el('tour-navigation'));
+  assert.equal(el('base-scenes').parentElement, el('inspector'));
+  assert.equal(el('tangent-rulers').parentElement, el('tour-panel'));
+  perspective.focus();
+  g.setCompact(false);
+  assert.equal(document.activeElement, perspective);
+  assert.equal(el('base-scenes').parentElement, el('observatory'));
+  assert.deepEqual(el('viewport').children, sceneOrder);
+  assert.equal(el('tour-panel').children.at(-1), el('tour-controls'));
+  el('tour-next').focus();
+  g.setCompact(true);
+  assert.equal(document.activeElement, el('tour-next'));
+  assert.equal(el('tour-controls').parentElement, el('tour-navigation'));
+  assert.equal(el('unified-panel').parentElement, el('tour-panel'));
+  assert.deepEqual([...g.timers], [timer]);
+  assert.equal(g.location.hash, '#tour/shell-contacts');
+  g.click('tour-exit');
+  assert.deepEqual(el('viewport').children, sceneOrder);
+  assert.equal(el('prime-lenses').parentElement, el('observatory'));
 });
 
 test('the connected cutaway leads to the bare form and Finish leaves that form open', t => {
