@@ -1,3 +1,5 @@
+import {createSceneDissolve} from './scene-dissolve.js';
+
 // A perspective camera shared by the lit mesh, the canvas fallback and annotation hit tests.
 const DOT = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const SUB = (a, b) => a.map((v, i) => v - b[i]);
@@ -244,6 +246,8 @@ function createCanvasPainter(surface) {
 
 export function createRenderer(canvas, {onPick, onView} = {}) {
   let surface=canvas, painter, geometry=null, mode='webgl';
+  const dissolve=createSceneDissolve(canvas);
+  let activeScene, painted=false;
   let frame=0, lastTime=0, disposed=false, auto=false, focused=-1;
   let defaultView=standardView;
   let fit=1, distance=1, yaw=defaultView.yaw, pitch=defaultView.pitch, target=[0,0,0];
@@ -304,6 +308,7 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
       surface.style.left=canvas.offsetLeft+'px';surface.style.top=canvas.offsetTop+'px';
       surface.style.width=width+'px';surface.style.height=height+'px';
     }
+    dissolve.align();
     fit=fitDistance(defaultView.yaw,defaultView.pitch);
     if(old && geometry) {
       const station=geometry.stationBounds?.[focused];
@@ -319,6 +324,8 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
   function render() {
     const c=camera();
     painter.draw(c);
+    painted=true;
+    dissolve.reveal();
     projected=(geometry?.anchors || []).map(p=>{
       const [x,y,z]=project(p,c);
       return [x,y,z>c.radius*.006 && x>=0 && x<=width && y>=0 && y<=height];
@@ -336,7 +343,7 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
       // current interpolated pose without returning to either endpoint.
       const move=transition, start=move.start;
       move.elapsed+=elapsed;
-      const progress=reduced.matches?1:Math.min(1,move.elapsed/1.25);
+      const progress=reduced.matches?1:Math.min(1,move.elapsed/move.duration);
       const eased=progress*progress*(3-2*progress);
       yaw=mix(start.yaw,move.yaw,eased);
       pitch=mix(start.pitch,move.pitch,eased);
@@ -375,6 +382,7 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
   }
   function zoomBy(factor) {
     if(!Number.isFinite(factor) || factor<=0) return;
+    dissolve.finish();
     transition=null;
     distance=clamp(distance/factor,bounds.radius*.13,fit*5);
     request();
@@ -413,13 +421,22 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
     }
     auto=false;
     focused=geometry.stationBounds?.[pose.site]?pose.site:-1;
-    go({...next,start:{yaw,pitch,distance,target:[...target]},elapsed:0});
+    const turn = Math.hypot(next.yaw-yaw,next.pitch-pitch);
+    const travel = Math.hypot(...SUB(next.target,target))/bounds.radius;
+    const zoom = Math.abs(Math.log(next.distance/distance));
+    const duration = .32+.48*Math.min(1,turn+travel+zoom);
+    go({...next,start:{yaw,pitch,distance,target:[...target]},elapsed:0,duration});
   }
   function cancelGuide() {
     if(transition?.start) transition=null;
   }
-  function setGeometry(g, {keepCamera=false} = {}) {
+  function setGeometry(g, {keepCamera=false,sceneKey} = {}) {
     const initial=!geometry, oldFit=fit, oldCenter=bounds.center;
+    const changed=sceneKey!==undefined && activeScene!==undefined && activeScene!==sceneKey;
+    if(changed && painted && shown && !document.hidden && !reduced.matches) {
+      dissolve.capture(surface,()=>painter.draw(camera()));
+    }
+    if(sceneKey!==undefined)activeScene=sceneKey;
     geometry=g;
     defaultView=g.defaultView ?? standardView;
     painter.load(g);
@@ -427,8 +444,11 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
     fit=fitDistance(defaultView.yaw,defaultView.pitch);
     // Different readings of the same marked places share an exact world frame.
     // Retain the current orbit, focal target and zoom when the caller switches readings.
-    if((keepCamera || transition?.start) && !initial) {request(); return;}
-    if(initial) {
+    if(!initial && (keepCamera || (!changed && transition?.start))) {request(); return;}
+    if(initial || changed) {
+      // Fly only within one model's coordinate system. The outgoing image
+      // covers the handoff to the incoming model's own home framing.
+      transition=null; focused=-1;
       target=[...bounds.center]; distance=fit;
       yaw=defaultView.yaw; pitch=defaultView.pitch;
     } else if(focused>=0 && g.anchors[focused]) {
@@ -451,6 +471,7 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
   }
   function pointerDown(e) {
     if(e.button>2) return;
+    dissolve.finish();
     transition=null;
     const p={x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY,moved:false,pan:e.button===1||e.button===2||e.shiftKey};
     pointers.set(e.pointerId,p);
@@ -504,11 +525,12 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
     zoomBy(Math.exp(clamp(-e.deltaY*unit*.00145,-1,1)));
   },{...opts,passive:false});
   canvas.addEventListener('webglcontextlost',e=>{
-    e.preventDefault(); painter=fallback(); canvas.dataset.renderer=mode;
+    e.preventDefault(); dissolve.finish(); painter=fallback(); canvas.dataset.renderer=mode;
     if(geometry) painter.load(geometry);
     resize();
   },opts);
   canvas.addEventListener('webglcontextrestored',()=>{
+    dissolve.finish();
     try {
       const restored=createGlPainter(canvas);
       if(!restored) return;
@@ -519,18 +541,19 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
       resize();
     } catch { /* Keep drawing the 2D projection after an unsuccessful recovery. */ }
   },opts);
-  document.addEventListener('visibilitychange',()=>{lastTime=0;request();},opts);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)dissolve.finish();lastTime=0;request();},opts);
+  reduced.addEventListener?.('change',()=>{if(reduced.matches)dissolve.finish();request();},opts);
   const observer=new ResizeObserver(resize);
   observer.observe(canvas);
   const intersection=typeof IntersectionObserver==='function' ? new IntersectionObserver(entries=>{
-    shown=entries.some(entry=>entry.isIntersecting);lastTime=0;request();
+    shown=entries.some(entry=>entry.isIntersecting);if(!shown)dissolve.finish();lastTime=0;request();
   }) : null;
   intersection?.observe(canvas);
   resize();
-  return {setGeometry,reset,zoomBy,focus,setAuto,setView,guideTo,cancelGuide,
-    orbit(dx,dy){transition=null;yaw=(yaw+dx)%(Math.PI*2);pitch=clamp(pitch+dy,-1.55,1.55);request();},
+  return {setGeometry,reset,zoomBy,focus,setAuto,setView,guideTo,cancelGuide,finishSceneTransition:dissolve.finish,
+    orbit(dx,dy){dissolve.finish();transition=null;yaw=(yaw+dx)%(Math.PI*2);pitch=clamp(pitch+dy,-1.55,1.55);request();},
     snapshot(){render();return surface.toDataURL('image/png');},
-    dispose(){disposed=true;listeners.abort();observer.disconnect();intersection?.disconnect();
+    dispose(){disposed=true;dissolve.finish();listeners.abort();observer.disconnect();intersection?.disconnect();
       cancelAnimationFrame(frame);painter.dispose();if(surface!==canvas) surface.remove();}
   };
 }

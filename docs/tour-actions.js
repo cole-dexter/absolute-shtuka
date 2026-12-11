@@ -29,6 +29,48 @@ function wait(ms, signal) {
   });
 }
 
+// These sliders regenerate the mesh. Sample the current time at most 24 times
+// per second, so a slow frame skips ahead instead of queuing expensive renders.
+function animateRange(id, end, duration, signal, reducedMotion) {
+  if (signal.aborted) return Promise.resolve();
+  const field = byId(id);
+  const start = Number(field.value);
+  if (reducedMotion || start === end || typeof requestAnimationFrame !== 'function') {
+    setValue(id, end, 'input');
+    return Promise.resolve();
+  }
+  const step = Number(field.step) || 1;
+  const min = Number(field.min) || 0;
+  return new Promise(resolve => {
+    let frame, started, lastSample = -1;
+    function finish() {
+      cancelAnimationFrame(frame);
+      signal.removeEventListener('abort', finish);
+      resolve();
+    }
+    function draw(now) {
+      started ??= now;
+      const elapsed = now - started;
+      if (elapsed >= duration) {
+        setValue(id, end, 'input');
+        finish();
+        return;
+      }
+      const sample = Math.floor(elapsed * 24 / 1000);
+      if (sample !== lastSample) {
+        lastSample = sample;
+        const p = elapsed / duration;
+        const eased = p*p*(3 - 2*p);
+        const value = min + step * Math.round((start + (end-start)*eased - min) / step);
+        setValue(id, value, 'input');
+      }
+      if (!signal.aborted) frame = requestAnimationFrame(draw);
+    }
+    signal.addEventListener('abort', finish, {once: true});
+    frame = requestAnimationFrame(draw);
+  });
+}
+
 export function createTourActions({selectSite, clearSelection, focusSite, setTurntable}) {
   let current = null;
   let ownsSwing = false;
@@ -130,22 +172,16 @@ export function createTourActions({selectSite, clearSelection, focusSite, setTur
         await pause(2100);
         if (signal.aborted) return;
         report('Watch the torus while the rest of the scene stays still. The control turns its embedding in four dimensions before projecting it into three.');
-        for (const angle of reducedMotion ? [60] : [10, 20, 30, 40, 50, 60]) {
-          setValue('unified-angle', angle, 'input');
-          await pause(240);
-          if (signal.aborted) return;
-        }
+        await animateRange('unified-angle', 60, 1500, signal, reducedMotion);
+        if (signal.aborted) return;
         await pause(900);
         if (signal.aborted) return;
         check(links, true);
         return 'The 4D view has turned '+byId('unified-angle').value+'°. The torus still has λ = 3/128. The dashed strands return, showing where a common comparison would have to explain the connections.';
       }
       case 'weave': {
-        for (const value of reducedMotion ? [20] : [90, 80, 70, 60, 50, 40, 30, 20]) {
-          await pause(105);
-          if (signal.aborted) return;
-          setValue('twist', value, 'input');
-        }
+        await animateRange('twist', 20, 1400, signal, reducedMotion);
+        if (signal.aborted) return;
         return 'Visual twist '+read('twistval')+'. All three marks are still attached to the fabric.';
       }
       case 'shell': {

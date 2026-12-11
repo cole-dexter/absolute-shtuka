@@ -2,9 +2,12 @@ import {buildGeometry} from './geometry.js';
 import {createBaseView} from './base-view.js?v=unified-1';
 import {createPrimeView, withPrimeLabels} from './prime-view.js?v=shell-2';
 import {createComparison} from './comparison.js?v=shell-2';
-import {createRenderer} from './renderer.js?v=bare-1';
-import {createTour} from './tour.js?v=bare-1';
-import {createTourActions} from './tour-actions.js?v=bare-1';
+import {createRenderer} from './renderer.js?v=motion-1';
+import {createTour} from './tour.js?v=motion-1';
+import {createTourActions} from './tour-actions.js?v=motion-1';
+import {createNavigationMotion} from './navigation-motion.js';
+import {createScenePreparation} from './scene-preparation.js';
+import {createScenePresenter} from './scene-presenter.js';
 import {createUnifiedView} from './unified-view.js?v=bare-1';
 import {buildBareGeometry} from './bare-geometry.js';
 import {buildUnifiedGeometry} from './unified-geometry.js?v=unified-2';
@@ -14,10 +17,30 @@ import {createTangentRulers} from './tangent-rulers.js?v=shell-2';
 import {modes,arithmeticModel,triples,sources} from './models.js?v=shell-2';
 const $=id=>document.getElementById(id);
 const stage=$('viewport'), buttons=$('sites'), markers=$('markers');
-let mode='absolute', model=modes.absolute, selected=-1, variant=0, auto=false, frame=0, cameraState=null;
+let mode='absolute', model=modes.absolute, selected=-1, variant=0, auto=false, cameraState=null;
 let bareForm=false;
 const defaultCanvasDescription=$('scene').getAttribute('aria-label');
-const renderer=createRenderer($('scene'),{onPick:i=>selectSite(i),onView:view=>{cameraState=view;placePins()}});
+const arrival=$('scene-arrival');
+let arrivalRetiring=false;
+function retireArrival() {
+ if(arrival.hidden || arrivalRetiring || !presenter.key)return;
+ arrivalRetiring=true;
+ const hide=()=>{arrival.hidden=true;arrival.firstElementChild.removeAttribute('src')};
+ if(!arrival.animate || !arrival.firstElementChild.naturalWidth || window.matchMedia('(prefers-reduced-motion: reduce)').matches){hide();return;}
+ const fade=arrival.animate([{opacity:1},{opacity:0}],{duration:175,easing:'ease-out',fill:'forwards'});
+ fade.onfinish=()=>{hide();fade.cancel()};
+ fade.oncancel=hide;
+}
+const renderer=createRenderer($('scene'),{
+ onPick:i=>{if(presenter.key===markers.dataset.scene)selectSite(i)},
+ onView:view=>{cameraState=view;placePins();retireArrival()}
+});
+const presenter=createScenePresenter(renderer,createScenePreparation(),()=>{
+ const scene=describeScene();
+ if(!arrival.hidden && arrival.dataset.scene!==scene.key)arrival.hidden=true;
+ return scene;
+});
+const navigation=createNavigationMotion();
 const comparison = createComparison(()=>redraw(false));
 const baseView = createBaseView({repaint:()=>redraw(false),sceneChanged:()=>loadModel(true)});
 const primeView = createPrimeView(i=>selectSite(i));
@@ -70,8 +93,7 @@ function saveUnifiedHash() {
  if(mode==='unified' && !tour?.active)history.replaceState(null,'',currentModelHash());
 }
 function resetUnifiedCamera() {
- cancelAnimationFrame(cameraFrame);
- renderer.cancelGuide();
+ presenter.cancelGuide();
  clearSelection();
  redraw(true);
  setAuto(false);
@@ -81,32 +103,41 @@ function resetUnifiedCamera() {
 function el(tag,cls,body){const n=document.createElement(tag);if(cls)n.className=cls;if(body)n.textContent=body;return n}
 function placePins(){
  if(!cameraState)return;
+ const current=presenter.key===markers.dataset.scene;
  Array.from(markers.children).forEach((pin,i)=>{
    const a=cameraState.anchors[i];
-   pin.hidden=!a||!a[2];
+   pin.hidden=!current||!a||!a[2];
    if(pin.hidden)return;
    pin.style.left=a[0]+'px';
    pin.style.top=a[1]+'px';
    if(mode==='unified')pin.classList.toggle('point-left',a[0]>cameraState.width/2);
  });
 }
-function redraw(resetCamera=false,keepCamera=false){
- cancelAnimationFrame(frame);
- frame=requestAnimationFrame(()=>{
+function describeScene(){
  if(mode==='unified'){
-   const geometry=bareForm ? buildBareGeometry() : buildUnifiedGeometry(unified.settings());
-   renderer.setGeometry(geometry,{keepCamera});
-   if(resetCamera===true)renderer.reset();
-   return;
+   if(bareForm)return {key:'unified/bare',family:'bare',kind:'bare',build:buildBareGeometry};
+   const settings=unified.settings();
+   const plain=settings.selected==='whole' && !settings.angle && settings.showConjecture;
+   return {key:'unified',family:'unified',kind:plain?'unified':null,build:()=>buildUnifiedGeometry(settings)};
  }
  if(mode==='comparison' || mode==='base' || mode==='principles'){
    const views = {comparison,base:baseView,principles:primeView};
-   renderer.setGeometry(views[mode].geometry(),{keepCamera});
-   if(resetCamera===true)renderer.reset();
-   return;
+   let key=mode;
+   if(mode==='base'){
+     key=baseView.hash().split('?')[0];
+     if(key==='#base/family')key+='/'+$('base-chart').value;
+   }else if(mode==='principles')key+='/'+primeView.lens();
+   else key+='/'+$('quotient-kernel').value;
+   return {key,family:mode,build:views[mode].geometry};
  }
  const orders=drawnOrders();while(orders.length<3)orders.push(0);
- renderer.setGeometry(buildGeometry({orders,twist:Number($('twist').value)/100,strands:true,trace:$('trace').checked,sites:true}));if(resetCamera===true)renderer.reset();});
+ const twist=Number($('twist').value)/100, trace=$('trace').checked;
+ const plain=mode==='absolute' && twist===1 && trace && orders.every(order=>order===1);
+ return {key:mode,family:mode,kind:plain?'woven':null,build:()=>buildGeometry({orders,twist,trace})};
+}
+function redraw(resetCamera=false,keepCamera=false){
+ if($('observatory').hidden)return;
+ presenter.redraw(resetCamera,keepCamera);
 }
 function drawnOrders(){
  return mode==='arithmetic' && $('defect').value==='j'
@@ -122,7 +153,7 @@ function selectSite(i,focus=true){
    redraw(false,true);
    if(focus)frameGuide({site:i});
    saveUnifiedHash();
- }else if(focus)renderer.focus(i);
+ }else if(focus)presenter.focus(i);
  if(focus)setAuto(false);
  if(mode==='principles'){
    rememberedPrime=Number(model.labels[i]);primeView.highlight(i);
@@ -138,6 +169,7 @@ function selectSite(i,focus=true){
    b.classList.toggle('selected',j===i);
    if(mode==='unified')b.setAttribute('aria-pressed',String(j===i));
  });
+ navigation.update();
 }
 function clearSelection(){
  selected=-1;$('detail').hidden=true;
@@ -153,21 +185,11 @@ function clearSelection(){
    b.classList.remove('selected');
    if(mode==='unified')b.setAttribute('aria-pressed','false');
  });
+ navigation.update();
 }
 function setAuto(v){auto=v;renderer.setAuto(v);$('rotate').setAttribute('aria-pressed',v)}
-function loadModel(resetCamera=true,keepCamera=false){
- const inBase=mode==='base', inPrime=mode==='principles', inUnified=mode==='unified';
- model=inUnified ? (bareForm ? bareModel : unifiedModel) : inBase ? baseView.model() : inPrime ? primeView.prepare(variant) : mode==='arithmetic' ? arithmeticModel(variant) : modes[mode];
- unified.show(inUnified,bareForm);
- $('scene').setAttribute('aria-label',bareForm?'A single twisted surface with three flared openings. Drag or use the arrow keys to orbit. Pinch, scroll or use the zoom buttons to move closer.':defaultCanvasDescription);
- $('unified-link').hidden=inUnified;
- $('intro').hidden=inUnified;
- const inShell=inBase && baseView.hash()==='#base';
- $('shell-key').hidden=!inShell;
- const allowOverlay=mode==='absolute'||inShell;
- $('prime-overlay').hidden=!allowOverlay;
- usingPrimeLabels=allowOverlay&&$('prime-overlay-toggle').checked;
- if(usingPrimeLabels)model=withPrimeLabels(model);
+function updateHeading(){
+ const inShell=mode==='base' && baseView.hash()==='#base';
  const headings = {
    unified:bareForm ? ['The bare form','Follow the grain of the surface around the twist and into each opening. Drag to turn the whole piece.'] : ['The unified model','Follow one example from a marked place through a torus, a finite-prime count and a physical swing.'],
    absolute:['The absolute shtuka',defaultSummary],
@@ -177,7 +199,27 @@ function loadModel(resetCamera=true,keepCamera=false){
    arithmetic:['Arithmetic contacts','Compare a prime’s depth of contact with its contribution to the radical.'],
    comparison:['Legendre comparison','Follow cycles on a torus and test what changes at a finite prime.']
  };
- [$('viewer-title').textContent,$('viewer-summary').textContent]=headings[mode];
+ const guided=tour?.active;
+ [$('viewer-title').textContent,$('viewer-summary').textContent]=guided
+   ? ['Guided tour','Choose Next to explore one stop at a time, or Play tour to follow the demonstrations.']
+   : headings[mode];
+ $('unified-link').hidden=guided||mode==='unified';
+ navigation.update();
+}
+function loadModel(resetCamera=true,keepCamera=false){
+ const inBase=mode==='base', inPrime=mode==='principles', inUnified=mode==='unified';
+ model=inUnified ? (bareForm ? bareModel : unifiedModel) : inBase ? baseView.model() : inPrime ? primeView.prepare(variant) : mode==='arithmetic' ? arithmeticModel(variant) : modes[mode];
+ unified.show(inUnified,bareForm);
+ $('scene').setAttribute('aria-label',bareForm?'A single twisted surface with three flared openings. Drag or use the arrow keys to orbit. Pinch, scroll or use the zoom buttons to move closer.':defaultCanvasDescription);
+ $('intro').hidden=inUnified;
+ const inShell=inBase && baseView.hash()==='#base';
+ $('shell-key').hidden=!inShell;
+ const allowOverlay=mode==='absolute'||inShell;
+ $('prime-overlay').hidden=!allowOverlay;
+ usingPrimeLabels=allowOverlay&&$('prime-overlay-toggle').checked;
+ if(usingPrimeLabels)model=withPrimeLabels(model);
+ updateHeading();
+ markers.dataset.scene=describeScene().key;
  for(const id of ['prime-lenses','prime-extra','prime-results'])$(id).hidden=!inPrime;
  $('principles-link').hidden=inPrime||inUnified;
  $('base-scenes').hidden=!inBase;
@@ -230,12 +272,12 @@ function loadModel(resetCamera=true,keepCamera=false){
    row.append(el('span','',v.name),track,el('span','amount',(v.value>0?'+':'')+v.value.toFixed(3)));list.append(row)}
   list.append(el('small','','Sum over all places = 0 exactly. Displayed terms are rounded.'))}
  if(mode==='classical')$('foot').textContent='At the ordinary point t = 2, the comparison acts by '+(variant?'4':'2')+' in 𝔽₅. '+model.foot;
+ placePins();
  redraw(resetCamera,keepCamera);
 }
 function changeMode(v,tripleIndex=0,bare=false){
  if(v!=='base'&&v!=='principles'&&v!=='unified'&&!Object.hasOwn(modes,v))return;
- cancelAnimationFrame(cameraFrame);
- renderer.cancelGuide();
+ presenter.cancelGuide();
  mode=v;bareForm=v==='unified'&&bare;variant=tripleIndex;$('mode').value=mode;
  $('variants').hidden=mode==='absolute'||mode==='base'||mode==='unified';$('variant-title').textContent=mode==='classical'?'Comparison map':'Coprime triple';
  $('variant').replaceChildren();
@@ -243,11 +285,14 @@ function changeMode(v,tripleIndex=0,bare=false){
  choices.forEach((name,i)=>$('variant').add(new Option(name,i)));
  $('variant').value=String(variant);
  loadModel();
+ if(!tour?.active)presenter.warm(v==='unified' ? (bare?'unified':'bare') : null);
 }
-function showRoute(hash){const research=hash==='#research';$('observatory').hidden=research;$('research').hidden=!research;
+function showRoute(hash){const research=hash==='#research',wasResearch=$('observatory').hidden;$('observatory').hidden=research;$('research').hidden=!research;
  for(const id of ['observatory','research']){const a=$('nav-'+id);if((id==='research')===research)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
  $('nav-observatory').href=research?currentModelHash():'#observatory';
- if(research){setAuto(false);baseView.stop();}
+ navigation.update();
+ if(research){setAuto(false);baseView.stop();presenter.suspend();return;}
+ if(wasResearch)redraw(false,true);
  const [path,query]=hash.slice(1).split('?');
  const [destination,perspective]=path.split('/');
  if(destination==='unified'){
@@ -325,7 +370,6 @@ $('scene').addEventListener('keydown',e=>{const moves={ArrowLeft:[-.12,0],ArrowR
 function expanded(v){stage.classList.toggle('expanded',v);$('full').setAttribute('aria-label',v?'Exit expanded viewer':'Expand viewer');document.body.style.overflow=v?'hidden':''}
 $('full').onclick=()=>expanded(!stage.classList.contains('expanded'));document.addEventListener('keydown',e=>{if(e.key==='Escape')expanded(false)});
 $('capture').onclick=()=>{const a=el('a');a.href=renderer.snapshot();a.download='shtuka-'+(bareForm?'bare-form':mode)+'.png';a.click()};
-for(const b of document.querySelectorAll('.jump[data-mode]'))b.onclick=()=>{location.hash=b.dataset.mode;window.scrollTo(0,0)};
 for(const [name,desc,url] of sources){const a=el('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.append(el('strong','',name),el('small','',desc));$('sources').append(a)}
 // Frame the whole model on arrival. Each demonstration can then move closer to a marked site.
 const tourViews = {
@@ -336,11 +380,8 @@ const tourViews = {
  loop:{yaw:-.32,pitch:.28}, quotient:{yaw:.32,pitch:.24}, rulers:{yaw:.16,pitch:.18},
  frobenius:{yaw:.08,pitch:.30}, descent:{yaw:.22,pitch:.18}, unified:{yaw:.16,pitch:.16}
 };
-let cameraFrame = 0;
 function frameGuide(pose) {
- cancelAnimationFrame(cameraFrame);
- // The model schedules its mesh upload on the next frame. Measure the new geometry after that upload.
- cameraFrame = requestAnimationFrame(() => renderer.guideTo(pose));
+ presenter.guideTo(pose);
 }
 const demonstrations = createTourActions({selectSite,clearSelection,focusSite:i=>frameGuide({site:i}),setTurntable:setAuto});
 const tangentRulers = createTangentRulers($('tangent-rulers'));
@@ -356,21 +397,26 @@ $('show-rulers').onclick=()=>{
  if(showingRulers)$('tangent-rulers').scrollIntoView({block:'nearest'});
 };
 function stopGuidedMotion() {
- cancelAnimationFrame(cameraFrame);
- renderer.cancelGuide();
+ presenter.cancelGuide();
  demonstrations.cancel();
  tangentRulers.cancel();
 }
 tour = createTour({
- enterStop(stop) {
+ enterStop(stop,{nextStop}) {
    showRoute(stop.route);
    setAuto(false);
    demonstrations.prepare(stop);
    if(stop.action==='rulers')setRulers(true);
+   updateHeading();
    frameGuide(tourViews[stop.action]);
+   const upcoming={unified:'unified',bare:'bare',weave:'woven'};
+   presenter.warm(upcoming[nextStop?.action]);
  },
  runAction:(stop,options)=>stop.action==='rulers'?tangentRulers.run(options):demonstrations.run(stop,options),
- leaveStop:stopGuidedMotion,
+ leaveStop(stop,{exiting}) {
+   stopGuidedMotion();
+   if(exiting){presenter.warm(null);updateHeading();}
+ },
  onPause:stopGuidedMotion,
  getManualHash:currentModelHash
 });
@@ -384,5 +430,7 @@ function nav() {
  if (!tour.handleRoute(location.hash)) showRoute(location.hash);
 }
 window.addEventListener('hashchange',nav);
+window.addEventListener('pagehide',()=>presenter.suspend());
+window.addEventListener('pageshow',event=>{if(event.persisted)redraw(false,true)});
 changeMode('absolute');
 nav();

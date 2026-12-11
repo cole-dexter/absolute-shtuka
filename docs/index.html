@@ -18,7 +18,9 @@
 <link rel="stylesheet" href="./tour.css?v=guide-1">
 <link rel="stylesheet" href="./shell-key.css">
 <link rel="stylesheet" href="./unified.css?v=bare-1">
-<link rel="stylesheet" href="./tangent-rulers.css?v=guide-1"></head>
+<link rel="stylesheet" href="./tangent-rulers.css?v=guide-1">
+<link rel="stylesheet" href="./navigation-motion.css?v=motion-1">
+<link rel="stylesheet" href="./tour-motion.css?v=motion-1"></head>
 <body>
 <header class="mast"><a href="#observatory" class="wordmark" aria-label="Shtuka Observatory home"><span class="brandmark" aria-hidden="true">∮</span><span>Shtuka Observatory</span></a>
 <nav aria-label="Main navigation"><a href="#observatory" id="nav-observatory">Observatory</a><a href="#research" id="nav-research">Research notes</a></nav></header>
@@ -51,6 +53,24 @@
 <section class="viewport" aria-label="Interactive three-dimensional sculpture" id="viewport">
 <div class="stage-scene">
 <canvas id="scene" tabindex="0" aria-label="3D sculpture. Drag to orbit, pinch or scroll to zoom. Use the view buttons and marked sites for keyboard navigation."></canvas>
+<div id="scene-arrival" aria-hidden="true" hidden><img alt="" fetchpriority="high"></div>
+<script>
+{
+  const route = location.hash;
+  const first = {
+    '':['absolute','woven'], '#observatory':['absolute','woven'],
+    '#tour':['absolute','woven'], '#tour/woven-model':['absolute','woven'],
+    '#unified':['unified','unified'], '#tour/unified-model':['unified','unified'],
+    '#unified/bare':['unified/bare','bare'], '#tour/bare-form':['unified/bare','bare']
+  }[route];
+  if (first) {
+    const layer = document.getElementById('scene-arrival');
+    layer.dataset.scene = first[0];
+    layer.firstElementChild.src = './media/arrival-' + first[1] + '.webp';
+    layer.hidden = false;
+  }
+}
+</script>
 <div id="period-legend" hidden><span class="cycle-a" id="basis-a">A</span><span class="cycle-b" id="basis-b">B</span><span class="cycle-gold" id="cycle-legend">Transported cycle</span></div>
 <div id="markers" aria-label="Marked sites"></div>
 <div class="stagehead"><span class="stagelabel" id="stagelabel">Conjectural interpretation</span><div class="stagebuttons">
@@ -60,6 +80,34 @@
 <div class="scenefoot"><span class="gesture">Drag to orbit <i>·</i> Pinch or scroll to zoom</span><div class="stagebuttons"><button id="rotate" class="stagebtn" aria-pressed="false" title="Turntable">↻ <span>Rotate</span></button><button class="stagebtn" id="out" aria-label="Zoom out">−</button><button class="stagebtn" id="in" aria-label="Zoom in">+</button><button class="stagebtn" id="reset" aria-label="Reset camera" title="Reset camera">⌂</button></div></div>
 <p id="engine-error" hidden></p>
 </div>
+<section id="tour-panel" aria-labelledby="tour-title" hidden>
+  <div id="tour-navigation">
+    <div class="tour-topline">
+      <span id="tour-count" class="tour-count"></span>
+      <span class="tour-meter" id="tour-meter"><progress id="tour-progress" max="1" value="0" aria-label="Tour progress"></progress></span>
+      <div class="tour-jump">
+        <span aria-hidden="true">Chapters</span>
+        <select id="tour-select" aria-label="Jump to a tour stop"></select>
+      </div>
+      <button id="tour-exit" class="tour-exit" type="button" title="Exit to manual viewing">Exit tour</button>
+    </div>
+    <div class="tour-controls">
+      <button id="tour-play" class="tour-play" type="button" aria-pressed="false">Play tour</button>
+      <div class="tour-directions">
+        <button id="tour-back" class="tour-back" type="button">Back</button>
+        <button id="tour-next" class="tour-primary" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+  <div class="tour-reading" id="tour-reading">
+    <div id="tour-copy">
+      <h2 id="tour-title" tabindex="-1" aria-live="polite" aria-atomic="true"></h2>
+      <p id="tour-text"></p>
+    </div>
+    <button id="tour-cue" class="tour-cue" type="button"></button>
+    <p id="tour-result" aria-live="polite" aria-atomic="true"></p>
+  </div>
+</section>
 <section id="unified-panel" aria-label="Unified model views" hidden>
   <div class="unified-view-bar">
   <nav class="unified-switch" aria-label="Unified model view">
@@ -104,30 +152,6 @@
   </div>
   <p id="shell-reading" aria-live="polite"></p>
   <a href="#base/legs">See a leg in a classical shtuka</a>
-</section>
-<section id="tour-panel" aria-labelledby="tour-title" hidden>
-  <div class="tour-topline">
-    <span id="tour-count" class="tour-count"></span>
-    <progress id="tour-progress" max="1" value="0" aria-label="Tour progress"></progress>
-    <div class="tour-jump">
-      <span aria-hidden="true">Chapters</span>
-      <select id="tour-select" aria-label="Jump to a tour stop"></select>
-    </div>
-    <button id="tour-exit" class="tour-exit" type="button" title="Exit to manual viewing">Exit tour</button>
-  </div>
-  <div class="tour-reading">
-    <h2 id="tour-title" tabindex="-1"></h2>
-    <p id="tour-text"></p>
-  </div>
-  <button id="tour-cue" class="tour-cue" type="button"></button>
-  <p id="tour-result" aria-live="polite" aria-atomic="true"></p>
-  <div class="tour-controls">
-    <button id="tour-play" class="tour-play" type="button" aria-pressed="false">Play tour</button>
-    <div class="tour-directions">
-      <button id="tour-back" class="tour-back" type="button">Back</button>
-      <button id="tour-next" class="tour-primary" type="button">Next</button>
-    </div>
-  </div>
 </section>
 </section>
 <aside><label class="kicker" for="mode">MODEL</label><div class="select"><select id="mode">
@@ -201,9 +225,9 @@
 <p>In the Legendre example, choosing an elliptic curve E and a cyclic subgroup C specifies a comparison with another curve. The quotient map sends E to E/C. At degree 3 there are four possible kernels. The loop around 0 fixes only the A-axis, and the loop around 1 fixes only the B-axis. You can follow the permutation of all four in the viewer. This rules out a single, continuously chosen kernel on the whole complex parameter line with the three punctures removed.</p>
 <p>A constant quadratic twist preserves this complex geometry but changes arithmetic Frobenius. For λ = 3/128, the forms d = +1 and −1 have 12 and 4 points at 7. Under an explicit finite-ramification assumption, four simulated trace observations distinguish all 16 candidate quadratic characters. This resolves a small descent problem for a known family. Identifying Alpöge’s absolute comparison still requires independent arithmetic input.</p><a class="jump" href="#comparison">Try the transport and descent experiments</a>
 <h2>Two different objects, one silhouette</h2><p>Take the trivial line on ℙ¹ over 𝔽₅. Multiplication by t(t − 1) and multiplication by 2t(t − 1) have the same two simple zeros and the same double pole. An automorphism of the trivial line is a constant g ∈ 𝔽₅×. Frobenius fixes g, so changing frame cannot absorb the factor of 2. These are different shtukas over the specified base, with exactly the same local orders.</p>
-<button class="jump" data-mode="classical">Explore the classical example</button>
+<a class="jump" href="#classical">Explore the classical example</a>
 <h2>What a prime can tell us</h2><p>For x = 3/128, the point reduces to 0 at 3, to 1 at 5, and to infinity at 2. The contact depths are 1, 3, and 7. That information determines the marked primes and their multiplicities. The viewer computes these from the integers. Their identification as absolute legs remains open.</p>
-<button class="jump" data-mode="arithmetic">Inspect the prime contacts</button></article><section class="sources"><h2>Sources</h2><div id="sources"></div></section></div></main>
+<a class="jump" href="#arithmetic">Inspect the prime contacts</a></article><section class="sources"><h2>Sources</h2><div id="sources"></div></section></div></main>
 <footer><span>Shtuka Observatory</span><a href="#research">Evidence &amp; sources</a><a href="https://github.com/cole-dexter/absolute-shtuka">Project on GitHub</a></footer>
 <noscript><p>This interactive guide uses JavaScript to draw and move its models. <a href="https://github.com/cole-dexter/absolute-shtuka#readme">Read the illustrated introduction on GitHub.</a></p></noscript>
-<script type="module" src="./app.js?v=bare-1"></script></body></html>
+<script type="module" src="./app.js?v=motion-1"></script></body></html>

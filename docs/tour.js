@@ -25,6 +25,9 @@ export function createTour({enterStop, runAction, leaveStop, getManualHash, onPa
   const launcher = byId('tour-open');
   const picker = byId('tour-select');
   const progress = byId('tour-progress');
+  const meter = byId('tour-meter');
+  const navigation = byId('tour-navigation');
+  const copy = byId('tour-copy');
   const title = byId('tour-title');
   const cue = byId('tour-cue');
   const result = byId('tour-result');
@@ -40,6 +43,10 @@ export function createTour({enterStop, runAction, leaveStop, getManualHash, onPa
   let timer = 0;
   let action = null;
   let demonstrated = false;
+  let textMotion;
+  let resultMotion;
+  let panelMotion;
+  const slots = new Map();
 
   const groups = new Map();
   for (const stop of tourStops) {
@@ -52,6 +59,60 @@ export function createTour({enterStop, runAction, leaveStop, getManualHash, onPa
     groups.get(stop.chapter).append(new Option(stop.title, stop.id));
   }
   progress.max = tourStops.length;
+
+  // Keep the same inputs and listeners when the guided inspector moves below the scene.
+  function dockControls(inTour) {
+    if (inTour) {
+      const modelPicker = byId('mode').parentElement;
+      for (const id of ['prime-lenses', 'base-scenes', 'tangent-rulers', 'unified-panel']) {
+        const control = byId(id);
+        const slot = document.createComment(id);
+        control.before(slot);
+        slots.set(control, slot);
+        if (id === 'prime-lenses' || id === 'base-scenes') modelPicker.after(control);
+        else panel.append(control);
+      }
+    } else {
+      const activeElement = document.activeElement;
+      let restoreFocus = false;
+      for (const [control, slot] of slots) {
+        if (control.contains(activeElement)) restoreFocus = true;
+        slot.replaceWith(control);
+      }
+      slots.clear();
+      if (restoreFocus) activeElement.focus({preventScroll:true});
+    }
+  }
+
+  function reveal(element, shift) {
+    if (motionPreference.matches || document.hidden) return;
+    return element.animate?.([
+      {opacity: .5, transform: 'translateX('+shift+'px)'},
+      {opacity: 1, transform: 'translateX(0)'}
+    ], {duration: 235, easing: 'cubic-bezier(.2,.75,.2,1)'});
+  }
+
+  function revealPanel(element) {
+    if (motionPreference.matches || document.hidden) return;
+    const rect=element.getBoundingClientRect();
+    if (rect.top >= window.innerHeight || rect.bottom <= 0) return;
+    // Only opacity changes on controls, so they keep their hit areas as they appear.
+    return element.animate?.([{opacity:.68},{opacity:1}], {duration:180,easing:'ease-out'});
+  }
+
+  function scrollToGuide(fromUrl) {
+    const top = stage.getBoundingClientRect().top;
+    const navBottom = navigation.getBoundingClientRect().bottom;
+    if (top < -8 || (top > 16 && navBottom > window.innerHeight - 8)) {
+      stage.scrollIntoView({block: 'start', behavior: fromUrl || motionPreference.matches ? 'instant' : 'smooth'});
+    }
+  }
+
+  function stopReadingMotion() {
+    textMotion?.cancel();
+    resultMotion?.cancel();
+    panelMotion?.cancel();
+  }
 
   function renderWelcome() {
     const home = ['', '#', '#observatory'].includes(location.hash);
@@ -73,7 +134,6 @@ export function createTour({enterStop, runAction, leaveStop, getManualHash, onPa
     playing = value;
     play.setAttribute('aria-pressed', String(value));
     play.textContent = value ? 'Pause' : 'Play tour';
-    title.setAttribute('aria-live', value ? 'polite' : 'off');
   }
 
   function cancelAction() {
@@ -121,7 +181,10 @@ export function createTour({enterStop, runAction, leaveStop, getManualHash, onPa
     cue.setAttribute('aria-busy', 'true');
     const onReading = message => {
       if (action === current && !current.signal.aborted && typeof message === 'string') {
+        if (result.textContent === message) return;
         result.textContent = message;
+        resultMotion?.cancel();
+        resultMotion = reveal(result, 0);
       }
     };
     try {
@@ -150,11 +213,14 @@ export function createTour({enterStop, runAction, leaveStop, getManualHash, onPa
   function showStop(target, {first = false, focus = false, push = false} = {}) {
     clearPlayback();
     cancelAction();
-    if (!first) leaveStop(tourStops[index], {exiting: false, reason: 'step'});
+    stopReadingMotion();
+    const previousStop = first ? null : tourStops[index];
+    const direction = first ? 0 : Math.sign(target-index);
+    if (previousStop) leaveStop(previousStop, {exiting: false, reason: 'step'});
     index = target;
     const stop = tourStops[index];
     demonstrated = false;
-    enterStop(stop, {reducedMotion: motionPreference.matches});
+    enterStop(stop, {first, previousStop, nextStop: tourStops[index+1], direction, reducedMotion: motionPreference.matches});
     const hash = '#tour/' + stop.id;
     if (location.hash !== hash) {
       if (push) history.pushState(null, '', hash);
@@ -162,15 +228,21 @@ export function createTour({enterStop, runAction, leaveStop, getManualHash, onPa
     }
     picker.value = stop.id;
     progress.value = index + 1;
+    meter.style.setProperty('--tour-complete', (index + 1) / tourStops.length);
     byId('tour-count').textContent = (index + 1) + ' of ' + tourStops.length;
     title.textContent = stop.title;
     byId('tour-text').textContent = stop.text;
     cue.hidden = !stop.action;
     cue.textContent = stop.cue || '';
     result.textContent = '';
+    // The reading column can scroll independently on desktop and in expanded view.
+    if (panel.scrollTop) panel.scrollTop=0;
+    const lastBack = index === 0 && document.activeElement === back;
     back.disabled = index === 0;
     next.textContent = index === tourStops.length - 1 ? 'Finish tour' : 'Next';
-    if (focus) title.focus({preventScroll: true});
+    if (direction) textMotion = reveal(copy, direction * 12);
+    if (lastBack) next.focus({preventScroll: true});
+    else if (focus) (playing ? play : next).focus({preventScroll: true});
     schedulePlayback();
   }
 
@@ -182,23 +254,30 @@ export function createTour({enterStop, runAction, leaveStop, getManualHash, onPa
     if (!first && fromUrl) pause();
     dismissWelcome();
     active = true;
+    if (first) dockControls(true);
     panel.hidden = false;
     setPlaying(autoplay && !motionPreference.matches && !document.hidden);
     showStop(target, {first, focus: !fromUrl, push: first && !fromUrl});
-    if (first) stage.scrollIntoView({block: 'start', behavior: 'instant'});
+    if (first) {
+      panelMotion = revealPanel(panel);
+      scrollToGuide(fromUrl);
+    }
   }
 
   function exit({reason = 'exit', updateUrl = true, focus = true} = {}) {
     if (!active) return;
     const stop = tourStops[index];
     pause();
+    stopReadingMotion();
     active = false;
     leaveStop(stop, {exiting: true, reason});
     if (updateUrl && tourRoute.test(location.hash)) {
       history.replaceState(null, '', getManualHash?.() || stop.route);
     }
     if (reason === 'complete') index = 0;
+    dockControls(false);
     panel.hidden = true;
+    panelMotion = revealPanel(byId('mode').closest('aside'));
     if (focus) launcher.focus({preventScroll: true});
   }
 
@@ -215,7 +294,7 @@ export function createTour({enterStop, runAction, leaveStop, getManualHash, onPa
 
   function manualStep(target) {
     pause();
-    showStop(target, {focus: true});
+    showStop(target);
   }
 
   byId('tour-start').addEventListener('click', () => start(tourStops[0].id, {autoplay: true}));
@@ -251,7 +330,8 @@ export function createTour({enterStop, runAction, leaveStop, getManualHash, onPa
   // Manual manipulation suspends the director without taking away the narration.
   const workbench = byId('observatory');
   function onManualInput(event) {
-    if (active && event.isTrusted && !panel.contains(event.target)) pause();
+    if (active && event.isTrusted &&
+        (!panel.contains(event.target) || event.target.closest('#tangent-rulers, #unified-panel'))) pause();
   }
   for (const type of ['pointerdown', 'wheel', 'keydown', 'input', 'change']) {
     workbench.addEventListener(type, onManualInput, {capture: true, passive: true});
@@ -265,10 +345,13 @@ export function createTour({enterStop, runAction, leaveStop, getManualHash, onPa
     }
   }, true);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && active) pause();
+    if (document.hidden && active) { stopReadingMotion(); pause(); }
   });
   window.addEventListener('pagehide', () => { if (active) pause(); });
-  motionPreference.addEventListener('change', () => { if (active) pause(); });
+  motionPreference.addEventListener('change', () => {
+    stopReadingMotion();
+    if (active) pause();
+  });
 
   setPlaying(false);
   renderWelcome();

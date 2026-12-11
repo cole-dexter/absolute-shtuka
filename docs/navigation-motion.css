@@ -1,0 +1,39 @@
+/* A current-page, view or lens change keeps the navigation in place. */
+#scene-arrival {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 45% 40%, #172228, #0a1015 85%);
+}
+#scene-arrival img {
+  position: absolute;
+  left: 50.4%;
+  top: 51.7%;
+  width: 79%;
+  height: 79%;
+  transform: translate(-50%, -50%);
+  object-fit: contain;
+}
+#scene-arrival[data-scene="unified"] img { left: 52.3%; top: 50%; width: 86%; height: 88%; }
+#scene-arrival[data-scene="unified/bare"] img { left: 49%; top: 52.7%; height: 77%; }
+@media (max-width: 720px) {
+  #viewport:has(#tour-panel:not([hidden])) #scene-arrival,
+  #viewport:has(#unified-panel:not([hidden])) #scene-arrival { top: 40px; bottom: 44px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #markers .sitepin { animation: sitepin-arrive 145ms ease-out; }
+  .mast nav a,
+  .unified-switch a,
+  #base-scenes input + span,
+  #prime-lenses input + span,
+  .shell-choices button,
+  .site-row {
+    transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
+  }
+}
+
+@keyframes sitepin-arrive {
+  from { opacity: .12; }
+  to { opacity: 1; }
+}
