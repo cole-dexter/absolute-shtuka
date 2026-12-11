@@ -8,12 +8,12 @@ async function prepare(kind) {
       break;
     }
     case 'unified': {
-      const {buildUnifiedGeometry} = await import('./unified-geometry.js?v=callouts-1');
+      const {buildUnifiedGeometry} = await import('./unified-geometry.js?v=material-1');
       mesh = buildUnifiedGeometry();
       break;
     }
     case 'bare': {
-      const {buildBareGeometry} = await import('./bare-geometry.js?v=callouts-1');
+      const {buildBareGeometry} = await import('./bare-geometry.js?v=material-1');
       mesh = buildBareGeometry();
       break;
     }

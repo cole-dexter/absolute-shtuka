@@ -1,5 +1,5 @@
 import {createSceneDissolve} from './scene-dissolve.js?v=callouts-1';
-import {createAssemblyGeometry} from './assembly-geometry.js?v=scrub-1';
+import {createAssemblyGeometry} from './assembly-geometry.js?v=material-1';
 
 // A perspective camera shared by the lit mesh, the canvas fallback and annotation hit tests.
 const DOT = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -209,14 +209,14 @@ function createCanvasPainter(surface) {
     return 'rgb('+Math.round(255*Math.min(1,r*light+.05))+','+
       Math.round(255*Math.min(1,g*light+.05))+','+Math.round(255*Math.min(1,b*light+.05))+')';
   }
-  function strokeLight(a,b) {
-    const x=b[0]-a[0], y=b[1]-a[1], z=b[2]-a[2];
+  function strokeLight(a,b,i=0,j=0) {
+    const x=b[j]-a[i], y=b[j+1]-a[i+1], z=b[j+2]-a[i+2];
     return .77+.25*(1-Math.abs((y*.85-x*.35+z*.4)/(Math.hypot(x,y,z)||1)));
   }
   // Reuse projection storage while sorting thousands of overlapping strokes.
   const ordered=[], screenA=[0,0,0,0], screenB=[0,0,0,0];
-  function projectEnd(p,c,out) {
-    const x=p[0]-c.target[0], y=p[1]-c.target[1], z=p[2]-c.target[2];
+  function projectEnd(p,c,out,i=0) {
+    const x=p[i]-c.target[0], y=p[i+1]-c.target[1], z=p[i+2]-c.target[2];
     const depth=c.distance-(x*c.back[0]+y*c.back[1]+z*c.back[2]);
     if(depth<=.01) return false;
     const scale=c.height/(2*fov*depth);
@@ -230,21 +230,21 @@ function createCanvasPainter(surface) {
       const wire=streaming && g.assemblyWire;
       if (wire) {
         if (edges !== wire) {
-          segments = Array.from({length:wire.radii.length}, () => ({a:[0,0,0],b:[0,0,0],radius:0,color:''}));
+          // Each stroke reads its two ends directly from the moving material.
+          // Only the painter's projected coordinates and depth order are private.
+          segments = Array.from({length:wire.radii.length}, (_,i) => ({
+            a:wire.positions,b:wire.positions,first:6*i,last:6*i+3,radius:0,color:''
+          }));
           edges=wire;
         }
         for (let i=0; i<segments.length; i++) {
           const segment=segments[i];
           segment.coverage=wire.coverage[i];
           if(segment.coverage<=0) continue;
-          const xyz=wire.positions, p=6*i, q=p+3;
-          for (let axis=0; axis<3; axis++) {
-            segment.a[axis]=xyz[p+axis];
-            segment.b[axis]=xyz[q+axis];
-          }
           segment.radius=wire.radii[i];
           const rgb=wire.colors, c=3*i;
-          segment.color=strokeColor(rgb[c],rgb[c+1],rgb[c+2],strokeLight(segment.a,segment.b));
+          const light=strokeLight(segment.a,segment.b,segment.first,segment.last);
+          segment.color=strokeColor(rgb[c],rgb[c+1],rgb[c+2],light);
         }
         return;
       }
@@ -283,7 +283,7 @@ function createCanvasPainter(surface) {
       ctx.fillRect(0,0,c.width,c.height);
       ordered.length=0;
       for(const s of segments) {
-        if(s.coverage<=0 || !projectEnd(s.a,c,screenA) || !projectEnd(s.b,c,screenB)) continue;
+        if(s.coverage<=0 || !projectEnd(s.a,c,screenA,s.first) || !projectEnd(s.b,c,screenB,s.last)) continue;
         s.ax=screenA[0]; s.ay=screenA[1]; s.bx=screenB[0]; s.by=screenB[1];
         s.z=screenA[2]+screenB[2];
         s.stroke=Math.max(.55*(s.coverage ?? 1),s.radius*(screenA[3]+screenB[3]));

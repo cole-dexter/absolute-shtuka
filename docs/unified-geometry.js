@@ -224,23 +224,32 @@ function probe(mesh,selected) {
   // finite-field curve. Their positions around the two loops only give a tally.
   const centers=[[2.48,.11,.48],[2.57,-.35,.55]];
   const x=[.96,.11,-.25], y=[-.04,.96,.26];
+  // Record the exact material used by the two hoops so the assembly can
+  // unroll the larger one and carry each bead to its place on the lip.
+  const hoops=[];
   for (const [i,d] of [1,-1].entries()) {
     const current=frobeniusProbe(a,c,7,d);
     const center=centers[i],radius=i?.16:.24;
     const color=shaded(i?paint.copper:paint.teal,selected,'frobenius');
+    const first=mesh.positions.length/3, path=mesh.paths.length, beads=[];
     ring(mesh,center,x,y,radius,color,.013);
+    hoops.push({first,end:mesh.positions.length/3,path,beads});
     for(let k=0;k<current.points;k++) {
       const theta=turn*k/current.points;
       // Assign the identity O to the left bead on the untwisted ring.
       const identity=d===1 && k===current.points/2;
-      mesh.ball(framePoint(center,x,y,radius*cos(theta),radius*sin(theta)),identity?.043:.032,
+      const bead=framePoint(center,x,y,radius*cos(theta),radius*sin(theta));
+      const first=mesh.positions.length/3, path=mesh.paths.length;
+      mesh.ball(bead,identity?.043:.032,
         identity?shaded(paint.amber,selected,'frobenius','fiber','quotient'):color);
+      beads.push({center:bead,first,end:mesh.positions.length/3,path,pathEnd:mesh.paths.length});
     }
   }
   const outer=framePoint(centers[0],x,y,-.24,0);
   const inner=framePoint(centers[1],x,y,0,.16);
+  const first=mesh.positions.length/3, path=mesh.paths.length;
   mesh.wire([framePoint(centers[0],x,y,0,-.24),inner],shaded(paint.ivory,selected,'frobenius'),.014);
-  return outer;
+  return {frob:outer,probeHoops:{hoops,bridge:{first,end:mesh.positions.length/3,path}}};
 }
 function physical(mesh,selected) {
   const pivot=[1.22,-1.02,.53], length=.74;
@@ -307,7 +316,7 @@ function stationary(selected,showConjecture) {
   }
   const {anchor,tips}=draw('weave',fabric), pads=draw('shell',shell);
   const cls=draw('classical',classical), contacts=draw('primes',primeContacts), prime=contacts.parameter;
-  const frob=draw('frobenius',probe), {bob,u}=draw('pendulum',physical);
+  const {frob,probeHoops}=draw('frobenius',probe), {bob,u}=draw('pendulum',physical);
   const quotient=createUnifiedFiber({angle:0,center:quotientCenter,scale:quotientScale,tau:tau/3});
   drawUnifiedFiber(mesh,quotient,{highlighted:selected==='quotient',muted:selected!=='whole' && selected!=='quotient',compact:true});
   // The marked source and quotient have the same good reduction at 7:
@@ -341,7 +350,7 @@ function stationary(selected,showConjecture) {
     connect(mesh,sample(32,t=>bezier(...controls,t)),'amber',selected,'quotient','frobenius');
   }
   if(showConjecture || compareReductions)markPart('leads');
-  return {geometry:mesh.finish(),assemblyParts,assemblyLeads:mesh.assemblyLeads || [],bounds:unifiedStationIds.map(id=>bounds[id]),anchor,pads,cls,prime,q,frob,bob,u};
+  return {geometry:mesh.finish(),probeHoops,assemblyParts,assemblyLeads:mesh.assemblyLeads || [],bounds:unifiedStationIds.map(id=>bounds[id]),anchor,pads,cls,prime,q,frob,bob,u};
 }
 
 let cache;
@@ -351,7 +360,7 @@ export function buildUnifiedGeometry({angle=0,selected='whole',showConjecture=tr
   if(!cache || cache.selected!==selected || cache.showConjecture!==showConjecture) {
     cache={selected,showConjecture,...stationary(selected,showConjecture)};
   }
-  const {geometry,assemblyParts,assemblyLeads,bounds,anchor,pads,cls,prime,q,frob,bob,u}=cache;
+  const {geometry,probeHoops,assemblyParts,assemblyLeads,bounds,anchor,pads,cls,prime,q,frob,bob,u}=cache;
   const fiber=createUnifiedFiber({angle,center:fiberCenter,scale:fiberScale,tau});
   const moving=new SceneMesh();
   drawUnifiedFiber(moving,fiber,{highlighted:selected==='fiber',muted:selected!=='whole' && selected!=='fiber'});
@@ -413,6 +422,7 @@ export function buildUnifiedGeometry({angle=0,selected='whole',showConjecture=tr
   const targets=[anchor,pads[0],cls,prime,fiber.point(.24,.37),q,frob,bob];
   const result=merge(geometry,moving.finish(),targets);
   result.stationBounds=bounds;
+  result.probeHoops=probeHoops;
   result.tourTargets=Object.fromEntries(unifiedStationIds.map((id,i)=>[id,targets[i]]));
   result.assemblyParts=[...assemblyParts,{id:'fiber',end:fiberEnd,pathEnd:fiberPathEnd},
     {id:'leads',end:result.positions.length/3,pathEnd:result.paths.length}];

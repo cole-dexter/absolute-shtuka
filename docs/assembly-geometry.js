@@ -1,3 +1,5 @@
+import {createAssemblyRim} from './assembly-rim.js?v=material-1';
+import {prepareAssemblyWire} from './assembly-wire.js?v=material-1';
 // A visual correspondence between two illustrations. The five body panels and
 // three collars are cut from the actual bare mesh; both sides of every cut keep
 // the same final vertex coordinates and normals. The station names identify
@@ -46,61 +48,10 @@ function cutSurface(bare, start, indices, indexOffset) {
   return {original,part,maps,centers:sums.map(([x,y,z,n])=>[x/n,y/n,z/n])};
 }
 
-// The fold sends a point relative to its part center through a linear map, then
-// carries it on an arcing path. Its cofactor transports the authored normal even
-// when the surface is nearly flat. The last term includes the local seam slope.
-function cofactor(m,out) {
-  out[0]=m[4]*m[8]-m[5]*m[7]; out[1]=m[5]*m[6]-m[3]*m[8]; out[2]=m[3]*m[7]-m[4]*m[6];
-  out[3]=m[2]*m[7]-m[1]*m[8]; out[4]=m[0]*m[8]-m[2]*m[6]; out[5]=m[1]*m[6]-m[0]*m[7];
-  out[6]=m[1]*m[5]-m[2]*m[4]; out[7]=m[2]*m[3]-m[0]*m[5]; out[8]=m[0]*m[4]-m[1]*m[3];
-}
-
-function partPose(centers,landings,id,receiving) {
-  const c=centers[id], d=landings[id], src=unit(sourceSpines[id]), dst=unit(landingSpines[id]);
-  // Spines are unoriented lines. Choose their acute alignment so a sheet never
-  // reflects through a singular plane partway through opening.
-  if(src.reduce((sum,x,i)=>sum+x*dst[i],0)<0)for(let i=0;i<3;i++)src[i]*=-1;
-  const u=receiving?src:dst, v=receiving?dst:src, origin=receiving?d:c;
-  const dx=c[0]-d[0],dy=c[1]-d[1],dz=c[2]-d[2], length=Math.hypot(dx,dy,dz)||1;
-  const gap=[.31*dx/length,.31*dy/length,.31*dz/length+.1];
-  const matrix=new Float64Array(9), offset=new Float64Array(3), normal=new Float64Array(9), slope=new Float64Array(9);
-  const perturbed=new Float64Array(9);
-  const pose={matrix,normal,slope,offset,gap,receiving,coverage:0,dye:0};
-  pose.update=(t,opening)=>{
-    const lag=timing[id], travel=smooth(lag,.76+lag,t), lift=Math.sin(Math.PI*travel);
-    const pack=receiving?smooth(.015+lag,.70+lag,t):smooth(.12+lag,.85+lag,t);
-    const a=pose.coverage=receiving?pack:1-pack, b=(1-a)*(receiving?.40:.28);
-    const angle=(id%2?1:-1)*.21*lift, cs=Math.cos(angle), sn=Math.sin(angle);
-    for(let k=0;k<3;k++){
-      const x=(k===0?a:0)+b*u[0]*v[k], y=(k===1?a:0)+b*u[1]*v[k], z=(k===2?a:0)+b*u[2]*v[k];
-      matrix[k]=cs*x+sn*z; matrix[3+k]=y; matrix[6+k]=-sn*x+cs*z;
-    }
-    const arc=[-.08*dy/length,.08*dx/length,id%2?.14:-.10];
-    const fixedZip=clamp(.52-.20*c[1]+.115*c[2]);
-    const fixedGap=receiving?0:opening*(1-smooth(.57+.16*fixedZip,.83+.16*fixedZip,t));
-    for(let row=0;row<3;row++){
-      const k=row*3;
-      offset[row]=c[row]+travel*(d[row]-c[row])+lift*arc[row]+fixedGap*gap[row]
-        -matrix[k]*origin[0]-matrix[k+1]*origin[1]-matrix[k+2]*origin[2];
-    }
-    pose.dye=receiving?smooth(.32,.88,t):smooth(.36,.81,t);
-    cofactor(matrix,normal);
-    if(receiving){
-      perturbed.set(matrix);
-      for(let i=0;i<3;i++){perturbed[3*i+1]-=.20*gap[i];perturbed[3*i+2]+=.115*gap[i];}
-      cofactor(perturbed,slope);
-      for(let i=0;i<9;i++)slope[i]-=normal[i];
-    }
-  };
-  return pose;
-}
-
-function zipAt(y,z) { return clamp(.52-.20*y+.115*z); }
-
 // Preserve the actual two attachments of a lead. Interpolate the two station
 // motions along its centerline, and transport each hexagonal cross section with
 // the new tangent. At the end only a zero-area centerline remains.
-function prepareLeads(exploded) {
+function prepareLeads(exploded,poses) {
   return (exploded.assemblyLeads || []).map(run=>{
     const count=(run.end-run.first)/6, centers=new Float64Array(3*count), lengths=new Float64Array(count);
     const tangents=new Float64Array(3*count), moved=new Float64Array(3*count), scales=new Float64Array(count);
@@ -115,7 +66,11 @@ function prepareLeads(exploded) {
       tangents.set(tangent,k);
       lengths[j]=run.lo+(run.hi-run.lo)*lengths[j]/(lengths[count-1]||1);
     }
-    return {...run,from:names.indexOf(run.from),to:names.indexOf(run.to),centers,weights:lengths,tangents,moved,scales};
+    const from=names.indexOf(run.from), to=names.indexOf(run.to);
+    const stations=[from,to].map(id=>Float32Array.from(lengths,(_,j)=>
+      poses[id].locate(centers[j*3],centers[j*3+1],centers[j*3+2])));
+    return {...run,from,to,fromU:stations[0],toU:stations[1],other:new Float64Array(centers.length),
+      centers,weights:lengths,tangents,moved,scales};
   });
 }
 
@@ -124,13 +79,10 @@ function updateLeads(leads,poses,mesh,exploded) {
     const {centers,moved,weights,tangents,scales}=run, a=poses[run.from], b=poses[run.to];
     for(let j=0;j<weights.length;j++){
       const k=j*3, x=centers[k],y=centers[k+1],z=centers[k+2], w=weights[j];
-      scales[j]=(1-w)*a.coverage+w*b.coverage;
-      for(let axis=0;axis<3;axis++){
-        const m=3*axis;
-        const p=a.matrix[m]*x+a.matrix[m+1]*y+a.matrix[m+2]*z+a.offset[axis];
-        const q=b.matrix[m]*x+b.matrix[m+1]*y+b.matrix[m+2]*z+b.offset[axis];
-        moved[k+axis]=p+(q-p)*w;
-      }
+      const wa=a.write(x,y,z,run.fromU[j],moved,k);
+      const wb=b.write(x,y,z,run.toU[j],run.other,k);
+      scales[j]=(1-w)*wa+w*wb;
+      for(let axis=0;axis<3;axis++)moved[k+axis]+=w*(run.other[k+axis]-moved[k+axis]);
     }
     for(let j=0;j<weights.length;j++){
       const k=j*3, next=Math.min(moved.length-3,k+3), prev=Math.max(0,k-3);
@@ -159,156 +111,230 @@ function updateLeads(leads,poses,mesh,exploded) {
   }
 }
 
-// Use actual Canvas centerlines, sampling at the same stride as the endpoint
-// painter. A path that crosses a material cut gains a point at the common rim:
-// two incoming curves meet there exactly, including during a paused close-up.
-function prepareWire(exploded,bare,cut,leads) {
-  const points=[], group=[], radius=[], pigments=[], attached=[], ringEnds=[];
-  const leadPaths=new Map(leads.map((run,i)=>[run.path,i]));
-  function stroke(path,id,lo,hi,run=-1){
-    const stride=Math.max(1,Math.ceil(path.points.length/160));
-    for(let i=lo;i<hi;i+=stride){
-      const j=Math.min(i+stride,hi);
-      points.push(...path.points[i],...path.points[j]);group.push(id);
-      radius.push(path.radius);pigments.push(...path.color);attached.push(run);
-      ringEnds.push(i,j);
-    }
-  }
-  let range=0;
-  for(const [i,path] of exploded.paths.entries()){
-    while(range+1<exploded.assemblyParts.length && i>=exploded.assemblyParts[range].pathEnd)range++;
-    stroke(path,names.indexOf(exploded.assemblyParts[range].id),0,path.points.length-1,leadPaths.get(i)??-1);
-  }
-  // The bare geometry records its fallback threads on its exact mesh vertices.
-  // Float32 coordinates match whether the paths came from a worker or directly
-  // from the builder. An integer hash indexes buckets; equality resolves ties.
-  const at=bare.positions, heads=new Map(), next=new Int32Array(at.length/3);
-  const hash=(x,y,z)=>Math.imul(Math.round(x*10000),73856093)^Math.imul(Math.round(y*10000),19349663)^Math.imul(Math.round(z*10000),83492791);
-  for(let i=0;i<next.length;i++){
-    const key=hash(at[i*3],at[i*3+1],at[i*3+2]);next[i]=heads.get(key)??-1;heads.set(key,i);
-  }
-  function vertex(point){
-    const x=Math.fround(point[0]),y=Math.fround(point[1]),z=Math.fround(point[2]);
-    for(let v=heads.get(hash(x,y,z))??-1;v>=0;v=next[v]){
-      if(at[3*v]===x && at[3*v+1]===y && at[3*v+2]===z)return v;
-    }
-    return -1;
-  }
-  for(const path of bare.paths){
-    let first=0, id=-1, before=vertex(path.points[0]);
-    for(let j=1;j<path.points.length;j++){
-      const after=vertex(path.points[j]);
-      let owner=id;
-      if(owner<0 || cut.maps[owner][before]<0 || cut.maps[owner][after]<0)
-        owner=cut.maps.findIndex(map=>map[before]>=0 && map[after]>=0);
-      if(owner!==id){
-        if(id>=0)stroke(path,names.length+id,first,j-1);
-        id=owner;first=j-1;
-      }
-      before=after;
-    }
-    if(id>=0)stroke(path,names.length+id,first,path.points.length-1);
-  }
-  const raw=Float32Array.from(points), paint=Float32Array.from(pigments), radii0=Float32Array.from(radius);
-  const positions=new Float32Array(raw.length), colors=new Float32Array(paint.length);
-  const radii=new Float32Array(radius.length), coverage=new Float32Array(radius.length);
-  return {positions,colors,radii,coverage,update(poses,t,opening){
-    for(let e=0;e<group.length;e++){
-      const pose=poses[group[e]], lead=leads[attached[e]], map=pose.matrix, shift=pose.offset, gap=pose.gap;
-      let active=pose.coverage;
-      if(lead)active=.5*(lead.scales[ringEnds[2*e]]+lead.scales[ringEnds[2*e+1]]);
-      if(!active && coverage[e]){
-        positions.fill(0,6*e,6*e+6);colors.fill(0,3*e,3*e+3);
-      }
-      coverage[e]=active;radii[e]=radii0[e]*active;
-      if(!active)continue;
-      for(let j=0;j<2;j++){
-        const k=e*6+j*3,x=raw[k],y=raw[k+1],z=raw[k+2];
-        if(lead){
-          const ring=ringEnds[2*e+j], n=3*ring;
-          for(let a=0;a<3;a++)positions[k+a]=lead.moved[n+a]+lead.scales[ring]*(raw[k+a]-lead.centers[n+a]);
-        }else{
-          const q=clamp((t-.57-.16*zipAt(y,z))/.26);
-          const g=pose.receiving?opening*(1-q*q*(3-2*q)):0;
-          positions[k]=map[0]*x+map[1]*y+map[2]*z+shift[0]+gap[0]*g;
-          positions[k+1]=map[3]*x+map[4]*y+map[5]*z+shift[1]+gap[1]*g;
-          positions[k+2]=map[6]*x+map[7]*y+map[8]*z+shift[2]+gap[2]*g;
-        }
-      }
-      const dye=pose.receiving?1-pose.dye:pose.dye;
-      for(let a=0;a<3;a++)colors[3*e+a]=paint[3*e+a]+dye*(fiberTint[a]-paint[3*e+a]);
-    }
-  }};
+
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+
+function axes(direction) {
+  const across=unit(cross([0,0,1],direction));
+  return [direction,across,cross(direction,across)];
 }
 
-/** A reversible, opaque geometric assembly. Only the interior frames share
- * mutable buffers. The endpoints are the exact two geometries passed in. */
+const charts=names.map((_,id)=>{
+  const source=unit(sourceSpines[id]), target=unit(landingSpines[id]);
+  if(dot(source,target)<0)for(let i=0;i<3;i++)source[i]*=-1;
+  return [axes(source),axes(target)];
+});
+
+function travel(id,t) {return smooth(.012+timing[id],.81+timing[id],t);}
+
+// Direction in which the exploded station is fed into its matching bare patch.
+export function assemblyDirection(name,t) {
+  const id=typeof name==='number'?name:names.indexOf(name);
+  const [[a],[b]]=charts[id], f=travel(id,t);
+  return unit(a.map((v,i)=>v+(b[i]-v)*f));
+}
+
+function chartPoint(axis,center,x,y,z) {
+  return axis[0]*(x-center[0])+axis[1]*(y-center[1])+axis[2]*(z-center[2]);
+}
+
+function materialPose(id,incoming,ends) {
+  const role=incoming?1:0, endpoint=ends[role], basis=charts[id][role];
+  const [source,target]=ends, center=endpoint.center;
+  const delta=source.center.map((x,i)=>x-target.center[i]), length=Math.hypot(...delta)||1;
+  const gap=delta.map((x,i)=>.32*x/length+(i===2?.09:0));
+  const arc=[-.08*delta[1]/length,.08*delta[0]/length,id%2?.12:-.08];
+  const mid=endpoint.mid;
+  const crease=Math.min(.29,Math.min(source.across,target.across)*.70);
+  const squeeze=crease/endpoint.across, invExtent=1/(endpoint.hi-endpoint.lo);
+  let frame=basis, origin=center, lo=0, span=1, front=0, t=0, opened=0, gapInFrame=[0,0,0];
+  const fullMap=new Float64Array(12);
+  let aa,bb,cc,dd,ee,foldedPoint=[0,0,0], foldedAcross=[0,0,0], closing=false;
+  const pose={
+    basis,center,dye:0,
+    locate(x,y,z) {
+      // A connector's other end can lie outside this station. Extrapolate
+      // its coordinate so the original curve is still exact at t=0.
+      return (chartPoint(basis[0],center,x,y,z)-endpoint.lo)*invExtent;
+    },
+    update(progress) {
+      t=progress;
+      const movement=travel(id,t), bow=Math.sin(Math.PI*movement);
+      frame=axes(assemblyDirection(id,t));
+      origin=source.center.map((x,i)=>x+movement*(target.center[i]-x)+bow*arc[i]);
+      lo=source.lo+movement*(target.lo-source.lo);
+      span=source.hi-source.lo+movement*((target.hi-target.lo)-(source.hi-source.lo));
+      // Each material cross-section withdraws into the traveling crease
+      // before its matching cross-section on the other topology unfolds.
+      const band=.21;
+      front=-band+(1+2*band)*smooth(.025+timing[id],.69+timing[id],t);
+      opened=smooth(.09,.55,t);
+      gapInFrame=frame.map(axis=>dot(axis,gap));
+      closing=t>.63 && t<.98;
+      const edge=clamp(front), q=clamp((t-.63-.14*edge)/.21);
+      const gapAtEdge=opened*(1-q*q*(3-2*q));
+      foldedPoint=origin.map((x,j)=>x+(lo+span*edge)*frame[0][j]+gapAtEdge*gap[j]);
+      foldedAcross=frame[1].map(x=>x*squeeze);
+      const fixedGap=opened*(t>=.98?0:1);
+      for(let i=0;i<3;i++){
+        const row=4*i;
+        fullMap[row]=frame[0][i]*span;fullMap[row+1]=frame[1][i];fullMap[row+2]=frame[2][i];
+        fullMap[row+3]=origin[i]+lo*frame[0][i]+fixedGap*gap[i];
+      }
+      pose.dye=incoming?1-smooth(.34,.93,t):smooth(.16,.72,t);
+    },
+    place(u,across,depth,out,k) {
+      // Unbounded u is used for remote ends of connector paths. Keep it
+      // linear at the exploded endpoint, then fold those extensions away too.
+      const material=clamp(u);
+      const side=incoming?front-material:material-front;
+      if(side>=.21 && !closing){
+        const m=fullMap;
+        out[k]=m[0]*u+m[1]*across+m[2]*depth+m[3];
+        out[k+1]=m[4]*u+m[5]*across+m[6]*depth+m[7];
+        out[k+2]=m[8]*u+m[9]*across+m[10]*depth+m[11];
+        aa=span*invExtent;bb=cc=0;dd=ee=1;
+        return 1;
+      }
+      let midSlope=0,localMid=0;
+      if(mid){
+        const bin=Math.min(31,Math.floor(material*32));
+        midSlope=(mid[bin+1]-mid[bin])*32;
+        localMid=mid[bin]+midSlope*(material-bin/32);
+      }
+      if(side<=0){
+        const local=across-localMid;
+        out[k]=foldedPoint[0]+local*foldedAcross[0];
+        out[k+1]=foldedPoint[1]+local*foldedAcross[1];
+        out[k+2]=foldedPoint[2]+local*foldedAcross[2];
+        return 0;
+      }
+      const f=Math.min(1,side/.21), width=f*f*(3-2*f);
+      const q=closing?clamp((t-.63-.14*material)/.21):t>=.98?1:0;
+      const g=opened*(1-q*q*(3-2*q));
+      const axial=lo+span*u;
+      const acrossScale=squeeze+width*(1-squeeze);
+      for(let i=0;i<3;i++)
+        out[k+i]=origin[i]+axial*frame[0][i]+(acrossScale*across-(1-width)*squeeze*localMid)*frame[1][i]+width*depth*frame[2][i]+g*gap[i];
+      // Local Jacobian in the endpoint and current orthonormal charts. Its
+      // cofactor transports normals through the narrowing and the seam slope.
+      const change=(incoming?-1:1)*6*f*(1-f)*invExtent/.21;
+      const gradient=opened*4*q*(1-q)*invExtent;
+      aa=span*invExtent+gapInFrame[0]*gradient;
+      bb=((1-squeeze)*across+squeeze*localMid)*change-(1-width)*squeeze*midSlope*invExtent+gapInFrame[1]*gradient;
+      cc=depth*change+gapInFrame[2]*gradient;
+      dd=acrossScale;ee=width;
+      return width;
+    },
+    normal(nx,ny,nz,out,k) {
+      let x=dd*ee*nx-bb*ee*ny-cc*dd*nz, y=aa*ee*ny, z=aa*dd*nz;
+      const length=Math.sqrt(x*x+y*y+z*z);
+      if(length>1e-10){x/=length;y/=length;z/=length;}else{x=nx;y=ny;z=nz;}
+      out[k]=frame[0][0]*x+frame[1][0]*y+frame[2][0]*z;
+      out[k+1]=frame[0][1]*x+frame[1][1]*y+frame[2][1]*z;
+      out[k+2]=frame[0][2]*x+frame[1][2]*y+frame[2][2]*z;
+    },
+    write(x,y,z,u,out,k) {
+      if((incoming && t>=.98) || (!incoming && t<=.012)){
+        out[k]=x;out[k+1]=y;out[k+2]=z;
+        return 1;
+      }
+      return pose.place(u,chartPoint(basis[1],center,x,y,z),chartPoint(basis[2],center,x,y,z),out,k);
+    }
+  };
+  return pose;
+}
+
+/** Reversible assembly of two authored meshes with different topologies.
+ * At each station a moving fold divides the source and destination material.
+ * The two sides end on the same transverse crease. Hidden triangles collapse
+ * onto that line, so no second shell needs to be drawn over the first. */
 export function createAssemblyGeometry(exploded,bare) {
-  const first=exploded.positions.length/3, boundary=exploded.indices.length;
+  const first=exploded.positions.length/3,boundary=exploded.indices.length;
   const indices=new Uint32Array(boundary+bare.indices.length);
   indices.set(exploded.indices);
   const cut=cutSurface(bare,first,indices,boundary);
-  const centers=exploded.stationBounds.map(b=>b.center), landings=cut.centers;
-  centers.push([0,0,0]);landings.push(landings[0]); // Fallback for earlier unregistered leads.
-  const poses=Array.from({length:2*names.length},(_,i)=>partPose(centers,landings,i%names.length,i>=names.length));
-  const leads=prepareLeads(exploded);
-  const count=first+cut.original.length, size=count*3;
-  const rest=new Float32Array(size), painted=new Float32Array(size), authored=new Float32Array(size);
-  const groups=new Uint8Array(count), phase=new Float32Array(count);
-  const xyz=new Float32Array(size), normals=new Float32Array(size), colors=new Float32Array(size);
-  const mesh={positions:xyz,normals,colors,indices,anchors:[],paths:[]};
-  let previous=NaN, opening=0, wire;
+  const centers=exploded.stationBounds.map(b=>b.center).concat([[0,0,0]]);
+  const landings=cut.centers.concat([cut.centers[0]]);
+  const groups=new Uint8Array(first+cut.original.length);
+  const size=groups.length*3, coords=new Float32Array(size);
+  const authored=new Float32Array(size), painted=new Float32Array(size);
+  const ends=names.map((_,id)=>[centers[id],landings[id]].map(center=>({center,lo:Infinity,hi:-Infinity,across:0})));
+  let range=0;
+  for(let v=0,i=0;v<groups.length;v++,i+=3){
+    const panel=v>=first, role=panel?1:0, mesh=panel?bare:exploded;
+    if(!panel && v>=exploded.assemblyParts[range].end)range++;
+    const id=panel?cut.part[v-first]:names.indexOf(exploded.assemblyParts[range].id);
+    groups[v]=role*names.length+id;
+    const k=(panel?cut.original[v-first]:v)*3, basis=charts[id][role], end=ends[id][role];
+    for(let j=0;j<3;j++){
+      const axis=basis[j];
+      coords[i+j]=chartPoint(axis,end.center,mesh.positions[k],mesh.positions[k+1],mesh.positions[k+2]);
+      authored[i+j]=axis[0]*mesh.normals[k]+axis[1]*mesh.normals[k+1]+axis[2]*mesh.normals[k+2];
+      painted[i+j]=mesh.colors[k+j];
+    }
+    end.lo=Math.min(end.lo,coords[i]);end.hi=Math.max(end.hi,coords[i]);
+    end.across=Math.max(end.across,Math.abs(coords[i+1]));
+  }
+  // The lead group is evaluated by attachment, with no destination panel.
+  Object.assign(ends[8][1],{lo:-.5,hi:.5,across:.5});
+  // Follow the transverse center of each cross-section as it folds. Thin
+  // hoops and the bowl's curved ribs otherwise miss the crease sideways.
+  for(let id=0;id<8;id++)for(let role=0;role<2;role++){
+    const end=ends[id][role], bucket=Array.from({length:33},()=>[]);
+    for(let v=0;v<groups.length;v++)if(groups[v]===role*names.length+id){
+      const u=clamp((coords[3*v]-end.lo)/(end.hi-end.lo));
+      bucket[Math.round(32*u)].push(coords[3*v+1]);
+    }
+    end.mid=bucket.map(values=>values.sort((a,b)=>a-b)[values.length>>1]??0);
+  }
+  const poses=Array.from({length:2*names.length},(_,i)=>materialPose(i%names.length,i>=names.length,ends[i%names.length]));
+  for(let v=0;v<groups.length;v++){
+    const end=ends[groups[v]%names.length][groups[v]>=names.length?1:0];
+    coords[v*3]=(coords[v*3]-end.lo)/(end.hi-end.lo);
+  }
+  const leads=prepareLeads(exploded,poses);
+  const rim=createAssemblyRim(exploded,bare,cut,first,leads);
+  const mesh={positions:new Float32Array(size),normals:new Float32Array(size),colors:new Float32Array(size),
+    indices,anchors:[],paths:[]};
+  let previous=NaN,wire;
   Object.defineProperty(mesh,'assemblyWire',{get(){
     if(!wire){
-      wire=prepareWire(exploded,bare,cut,leads);
-      wire.update(poses,previous,opening);
+      wire=prepareAssemblyWire(exploded,bare,cut,leads,poses,rim,mesh);
+      wire.update(previous);
     }
     return wire;
   }});
-  let range=0;
-  for(let v=0;v<count;v++){
-    const panel=v>=first;
-    if(!panel && v>=exploded.assemblyParts[range].end)range++;
-    groups[v]=panel?names.length+cut.part[v-first]:names.indexOf(exploded.assemblyParts[range].id);
-    const src=panel?bare:exploded, k=(panel?cut.original[v-first]:v)*3, i=v*3;
-    for(let a=0;a<3;a++){
-      rest[i+a]=src.positions[k+a];authored[i+a]=src.normals[k+a];painted[i+a]=src.colors[k+a];
-    }
-    phase[v]=zipAt(rest[i+1],rest[i+2]);
-  }
   function sample(t){
     if(t<=0)return exploded;
     if(t>=1)return bare;
     if(t===previous)return mesh;
-    previous=t;opening=smooth(.12,.60,t);
-    for(const p of poses)p.update(t,opening);
-    for(let v=0,i=0;v<count;v++,i+=3){
-      const pose=poses[groups[v]], m=pose.matrix, n=pose.normal, d=pose.slope;
-      const x=rest[i],y=rest[i+1],z=rest[i+2], nx=authored[i],ny=authored[i+1],nz=authored[i+2];
-      let gap=0,slope=0;
-      if(pose.receiving){
-        const q=clamp((t-.57-.16*phase[v])/.26);
-        gap=opening*(1-q*q*(3-2*q));
-        if(phase[v]>0 && phase[v]<1)slope=opening*(.16/.26)*6*q*(1-q);
+    previous=t;
+    for(const pose of poses)pose.update(t);
+    for(let v=0,i=0;v<groups.length;v++,i+=3){
+      const group=groups[v];
+      // Once the last seam has closed, preserve the authored Float32 values
+      // exactly; Canvas can look up the same cut copies as the shaded mesh.
+      if(t>=.98 && v>=first){
+        const k=3*cut.original[v-first];
+        for(let j=0;j<3;j++){
+          mesh.positions[i+j]=bare.positions[k+j];mesh.normals[i+j]=bare.normals[k+j];mesh.colors[i+j]=bare.colors[k+j];
+        }
+        continue;
       }
-      xyz[i]=m[0]*x+m[1]*y+m[2]*z+pose.offset[0]+gap*pose.gap[0];
-      xyz[i+1]=m[3]*x+m[4]*y+m[5]*z+pose.offset[1]+gap*pose.gap[1];
-      xyz[i+2]=m[6]*x+m[7]*y+m[8]*z+pose.offset[2]+gap*pose.gap[2];
-      let xx=n[0]*nx+n[1]*ny+n[2]*nz, yy=n[3]*nx+n[4]*ny+n[5]*nz, zz=n[6]*nx+n[7]*ny+n[8]*nz;
-      if(slope){
-        xx+=slope*(d[0]*nx+d[1]*ny+d[2]*nz);
-        yy+=slope*(d[3]*nx+d[4]*ny+d[5]*nz);
-        zz+=slope*(d[6]*nx+d[7]*ny+d[8]*nz);
-      }
-      const len=Math.sqrt(xx*xx+yy*yy+zz*zz);
-      normals[i]=len>1e-13?xx/len:nx;normals[i+1]=len>1e-13?yy/len:ny;normals[i+2]=len>1e-13?zz/len:nz;
-      const dye=pose.receiving?1-pose.dye:pose.dye;
-      colors[i]=painted[i]+dye*(fiberTint[0]-painted[i]);
-      colors[i+1]=painted[i+1]+dye*(fiberTint[1]-painted[i+1]);
-      colors[i+2]=painted[i+2]+dye*(fiberTint[2]-painted[i+2]);
+      if(rim && (group===6 || (group===names.length+6 && t<.81)))continue;
+      const pose=poses[group];
+      const width=pose.place(coords[i],coords[i+1],coords[i+2],mesh.positions,i);
+      if(width)pose.normal(authored[i],authored[i+1],authored[i+2],mesh.normals,i);
+      else{mesh.normals[i]=0;mesh.normals[i+1]=0;mesh.normals[i+2]=1;}
+      mesh.colors[i]=painted[i]+pose.dye*(fiberTint[0]-painted[i]);
+      mesh.colors[i+1]=painted[i+1]+pose.dye*(fiberTint[1]-painted[i+1]);
+      mesh.colors[i+2]=painted[i+2]+pose.dye*(fiberTint[2]-painted[i+2]);
     }
     updateLeads(leads,poses,mesh,exploded);
-    if(wire)wire.update(poses,t,opening);
+    rim?.update(mesh,t);
+    if(wire)wire.update(t);
     return mesh;
   }
   return {sample};

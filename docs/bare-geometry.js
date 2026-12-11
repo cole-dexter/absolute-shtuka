@@ -46,7 +46,7 @@ function skin(f,t,v) {
 const ports = [
   {i:99, u:13, v:16, direction:[-.30,.81,.53], length:1.08, radius:.235, bend:.24},
   {i:183,u:14, v:16, direction:[-.78,-.28,.55],length:.98, radius:.255, bend:-.26},
-  {i:9,  u:13, v:17, direction:[.88,.03,.48],  length:1.06,radius:.21,  bend:.20}
+  {i:9,  u:13, v:17, probe:true, direction:[.88,.03,.48],  length:1.06,radius:.21,  bend:.20}
 ];
 
 function locatePort(port) {
@@ -111,7 +111,7 @@ export function buildBareGeometry() {
   for(let j=0;j<around;j+=4)gridLine(along,i=>grid(i,j),j%12===0?light:[.22,.47,.43],.0085);
   for(let i=0;i<along;i+=6)gridLine(around,j=>grid(i,j),[.18,.40,.36],.0065);
 
-  let rim;
+  let rim, sleeveGrid;
   for(const h of holes) {
     throatOffsets.push(indices.length);
     // Walk the rim counterclockwise in parameter space. These existing
@@ -183,7 +183,7 @@ export function buildBareGeometry() {
     }
     // Turn the very same mesh over the rounded lip, then back down the
     // inner wall. The only free edge is recessed inside the throat.
-    const outer=rings.at(-1);
+    const outer=rings.at(-1), lip=rings.length-1;
     for(const id of outer) {
       const p=point(id);
       if(!rim || p[2]>rim[2]) rim=p;
@@ -202,6 +202,7 @@ export function buildBareGeometry() {
       join(row);
       if(k===6 || k===12)path([...row,row[0]],k===6?copper:deep,.007);
     }
+    if(h.probe)sleeveGrid={start:throatOffsets.at(-1),columns:root.length,rows:rings.length-1,lip};
     for(let k=0;k<root.length;k+=4)path(rings.map(r=>r[k]),light,.0075);
   }
   throatOffsets.push(indices.length);
@@ -218,7 +219,7 @@ export function buildBareGeometry() {
   for(let i=0;i<normals.length;i+=3){
     const n=unit(normals.subarray(i,i+3)); normals.set(n,i);
   }
-  cached={bandOffsets,throatOffsets,positions:new Float32Array(positions), colors:new Float32Array(colors), normals,
+  cached={bandOffsets,throatOffsets,sleeveGrid,positions:new Float32Array(positions), colors:new Float32Array(colors), normals,
     indices:new Uint32Array(indices),paths,anchors:[],tourTargets:{rim},defaultView:{yaw:-.08,pitch:.05}};
   return cached;
 }
