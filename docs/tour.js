@@ -1,0 +1,280 @@
+// The guide has one browser history entry. Moving between stops updates it in place.
+import {tourStops} from './tour-stops.js';
+
+const welcomeKey = 'shtuka-observatory.guide-seen.v1';
+const tourRoute = /^#tour(?:\/([a-z0-9-]+))?\/?$/;
+
+function alreadyWelcomed() {
+  try { return localStorage.getItem(welcomeKey) === 'yes'; }
+  catch { return false; }
+}
+
+function rememberWelcome() {
+  try { localStorage.setItem(welcomeKey, 'yes'); }
+  catch { /* Private browsing and embedded pages can disable storage. */ }
+}
+
+function readingTime(text, minimum) {
+  return Math.max(minimum, 1500 + text.trim().split(/\s+/).length * 340);
+}
+
+export function createTour({enterStop, runAction, leaveStop, getManualHash, onPause}) {
+  const byId = id => document.getElementById(id);
+  const welcome = byId('tour-welcome');
+  const panel = byId('tour-panel');
+  const launcher = byId('tour-open');
+  const picker = byId('tour-select');
+  const progress = byId('tour-progress');
+  const title = byId('tour-title');
+  const cue = byId('tour-cue');
+  const result = byId('tour-result');
+  const play = byId('tour-play');
+  const next = byId('tour-next');
+  const back = byId('tour-back');
+  const stage = byId('viewport');
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let welcomed = alreadyWelcomed();
+  let active = false;
+  let index = 0;
+  let playing = false;
+  let timer = 0;
+  let action = null;
+  let demonstrated = false;
+
+  const groups = new Map();
+  for (const stop of tourStops) {
+    if (!groups.has(stop.chapter)) {
+      const group = document.createElement('optgroup');
+      group.label = stop.chapter;
+      groups.set(stop.chapter, group);
+      picker.append(group);
+    }
+    groups.get(stop.chapter).append(new Option(stop.title, stop.id));
+  }
+  progress.max = tourStops.length;
+
+  function renderWelcome() {
+    const home = ['', '#', '#observatory'].includes(location.hash);
+    welcome.hidden = active || welcomed || !home;
+  }
+
+  function dismissWelcome() {
+    welcomed = true;
+    rememberWelcome();
+    welcome.hidden = true;
+  }
+
+  function clearPlayback() {
+    window.clearTimeout(timer);
+    timer = 0;
+  }
+
+  function setPlaying(value) {
+    playing = value;
+    play.setAttribute('aria-pressed', String(value));
+    play.textContent = value ? 'Pause' : 'Play tour';
+    title.setAttribute('aria-live', value ? 'polite' : 'off');
+  }
+
+  function cancelAction() {
+    action?.abort();
+    action = null;
+    cue.removeAttribute('aria-busy');
+  }
+
+  function pause() {
+    clearPlayback();
+    setPlaying(false);
+    cancelAction();
+    onPause?.();
+  }
+
+  // Preserve the final reading and leave Finish tour available when playback ends.
+  function advancePlayback() {
+    if (!playing || !active) return;
+    if (index === tourStops.length - 1) {
+      setPlaying(false);
+    } else {
+      showStop(index + 1);
+    }
+  }
+
+  function schedulePlayback() {
+    clearPlayback();
+    if (!playing || !active || action || document.hidden) return;
+    const stop = tourStops[index];
+    if (demonstrated || !stop.action) {
+      timer = window.setTimeout(advancePlayback, readingTime(result.textContent || stop.text, 5500));
+    } else {
+      timer = window.setTimeout(demonstrate, readingTime(stop.text, 5000));
+    }
+  }
+
+  async function demonstrate() {
+    clearPlayback();
+    cancelAction();
+    const stop = tourStops[index];
+    const current = new AbortController();
+    action = current;
+    demonstrated = false;
+    result.textContent = '';
+    cue.setAttribute('aria-busy', 'true');
+    const onReading = message => {
+      if (action === current && !current.signal.aborted && typeof message === 'string') {
+        result.textContent = message;
+      }
+    };
+    try {
+      const message = await runAction(stop, {
+        signal: current.signal,
+        reducedMotion: motionPreference.matches,
+        onReading
+      });
+      if (current.signal.aborted || action !== current) return;
+      onReading(message || result.textContent || stop.result);
+      demonstrated = true;
+    } catch (error) {
+      if (current.signal.aborted || action !== current) return;
+      setPlaying(false);
+      onReading('The demonstration stopped. Try it again or continue to the next stop.');
+      console.error('Tour demonstration failed', error);
+    } finally {
+      if (action === current) {
+        action = null;
+        cue.removeAttribute('aria-busy');
+        schedulePlayback();
+      }
+    }
+  }
+
+  function showStop(target, {first = false, focus = false, push = false} = {}) {
+    clearPlayback();
+    cancelAction();
+    if (!first) leaveStop(tourStops[index], {exiting: false, reason: 'step'});
+    index = target;
+    const stop = tourStops[index];
+    demonstrated = false;
+    enterStop(stop, {reducedMotion: motionPreference.matches});
+    const hash = '#tour/' + stop.id;
+    if (location.hash !== hash) {
+      if (push) history.pushState(null, '', hash);
+      else history.replaceState(null, '', hash);
+    }
+    picker.value = stop.id;
+    progress.value = index + 1;
+    byId('tour-count').textContent = (index + 1) + ' of ' + tourStops.length;
+    title.textContent = stop.title;
+    byId('tour-text').textContent = stop.text;
+    cue.hidden = !stop.action;
+    cue.textContent = stop.cue || '';
+    result.textContent = '';
+    back.disabled = index === 0;
+    next.textContent = index === tourStops.length - 1 ? 'Finish tour' : 'Next';
+    if (focus) title.focus({preventScroll: true});
+    schedulePlayback();
+  }
+
+  function start(id, {fromUrl = false, autoplay = false} = {}) {
+    const requested = id ? tourStops.findIndex(stop => stop.id === id) : index;
+    const target = requested < 0 ? 0 : requested;
+    if (active && target === index && !autoplay) return;
+    const first = !active;
+    if (!first && fromUrl) pause();
+    dismissWelcome();
+    active = true;
+    panel.hidden = false;
+    setPlaying(autoplay && !motionPreference.matches && !document.hidden);
+    showStop(target, {first, focus: !fromUrl, push: first && !fromUrl});
+    if (first) stage.scrollIntoView({block: 'start', behavior: 'instant'});
+  }
+
+  function exit({reason = 'exit', updateUrl = true, focus = true} = {}) {
+    if (!active) return;
+    const stop = tourStops[index];
+    pause();
+    active = false;
+    leaveStop(stop, {exiting: true, reason});
+    if (updateUrl && tourRoute.test(location.hash)) {
+      history.replaceState(null, '', getManualHash?.() || stop.route);
+    }
+    if (reason === 'complete') index = 0;
+    panel.hidden = true;
+    if (focus) launcher.focus({preventScroll: true});
+  }
+
+  function handleRoute(hash) {
+    const match = hash.match(tourRoute);
+    if (match) {
+      start(match[1] || tourStops[0].id, {fromUrl: true, autoplay: !match[1]});
+      return true;
+    }
+    if (active) exit({reason: 'navigate', updateUrl: false, focus: false});
+    renderWelcome();
+    return false;
+  }
+
+  function manualStep(target) {
+    pause();
+    showStop(target, {focus: true});
+  }
+
+  byId('tour-start').addEventListener('click', () => start(tourStops[0].id, {autoplay: true}));
+  launcher.addEventListener('click', () => start());
+  byId('tour-skip').addEventListener('click', () => {
+    dismissWelcome();
+    launcher.focus({preventScroll: true});
+  });
+  byId('tour-exit').addEventListener('click', () => exit());
+  back.addEventListener('click', () => {
+    if (index > 0) manualStep(index - 1);
+  });
+  next.addEventListener('click', () => {
+    if (index === tourStops.length - 1) exit({reason: 'complete'});
+    else manualStep(index + 1);
+  });
+  picker.addEventListener('change', () => {
+    const target = tourStops.findIndex(stop => stop.id === picker.value);
+    if (target >= 0) manualStep(target);
+  });
+  play.addEventListener('click', () => {
+    if (playing) pause();
+    else {
+      setPlaying(true);
+      schedulePlayback();
+    }
+  });
+  cue.addEventListener('click', () => {
+    setPlaying(false);
+    demonstrate();
+  });
+
+  // Manual manipulation suspends the director without taking away the narration.
+  const workbench = byId('observatory');
+  function onManualInput(event) {
+    if (active && event.isTrusted && !panel.contains(event.target)) pause();
+  }
+  for (const type of ['pointerdown', 'wheel', 'keydown', 'input', 'change']) {
+    workbench.addEventListener(type, onManualInput, {capture: true, passive: true});
+  }
+  document.addEventListener('keydown', event => {
+    if (!active || event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      exit();
+    }
+  }, true);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && active) pause();
+  });
+  window.addEventListener('pagehide', () => { if (active) pause(); });
+  motionPreference.addEventListener('change', () => { if (active) pause(); });
+
+  setPlaying(false);
+  renderWelcome();
+  return {
+    start, exit, pause, handleRoute,
+    takeOver: () => exit({reason: 'manual', focus: false}),
+    get active() { return active; }
+  };
+}

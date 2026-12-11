@@ -2,7 +2,10 @@ import {buildGeometry} from './geometry.js';
 import {createBaseView} from './base-view.js';
 import {createPrimeView, withPrimeLabels} from './prime-view.js';
 import {createComparison} from './comparison.js?v=isogeny-1';
-import {createRenderer} from './renderer.js?v=primes-1';
+import {createRenderer} from './renderer.js?v=guide-1';
+import {createTour} from './tour.js';
+import {createTourActions} from './tour-actions.js';
+import {createTangentRulers} from './tangent-rulers.js';
 import {modes,arithmeticModel,triples,sources} from './models.js?v=legendre-1';
 const $=id=>document.getElementById(id);
 const stage=$('viewport'), buttons=$('sites'), markers=$('markers');
@@ -11,6 +14,8 @@ const renderer=createRenderer($('scene'),{onPick:i=>selectSite(i),onView:view=>{
 const comparison = createComparison(()=>redraw(false));
 const baseView = createBaseView({repaint:()=>redraw(false),sceneChanged:()=>loadModel(true)});
 const primeView = createPrimeView(i=>selectSite(i));
+let tour;
+let showingRulers = false;
 let rememberedPrime = 5;
 let usingPrimeLabels = false;
 const defaultSummary = $('viewer-summary').textContent;
@@ -23,11 +28,14 @@ function primeHash(lens, tripleIndex, prime, includeSeven) {
  return '#principles/'+lens+(suffix?'?'+suffix:'');
 }
 function currentModelHash() {
+ if(mode==='comparison' && showingRulers)return '#comparison/rulers';
  if(mode==='principles')return primeHash(primeView.lens(),variant,rememberedPrime,$('include-seven').checked);
  if(mode==='base')return baseView.hash();
  return mode==='absolute'?'#observatory':'#'+mode;
 }
-function savePrimeHash() {history.replaceState(null,'',currentModelHash());}
+function savePrimeHash() {
+ if (!tour?.active) history.replaceState(null,'',currentModelHash());
+}
 function el(tag,cls,body){const n=document.createElement(tag);if(cls)n.className=cls;if(body)n.textContent=body;return n}
 function placePins(){
  if(!cameraState)return;
@@ -80,8 +88,15 @@ function loadModel(resetCamera=true,keepCamera=false){
  $('prime-overlay').hidden=!allowOverlay;
  usingPrimeLabels=allowOverlay&&$('prime-overlay-toggle').checked;
  if(usingPrimeLabels)model=withPrimeLabels(model);
- $('viewer-title').textContent=inPrime?'Primes & global questions':inBase?'Base, fibers & legs':'The absolute shtuka';
- $('viewer-summary').textContent=inPrime?'Keep one prime in view as you change the question.':inBase?'Compare a shell, a mathematical family, and a physical system you can measure.':defaultSummary;
+ const headings = {
+   absolute:['The absolute shtuka',defaultSummary],
+   base:['Base, fibers & legs','Compare a shell, a mathematical family, and a physical system you can measure.'],
+   principles:['Primes & global questions','Keep one prime in view as you change the question.'],
+   classical:['Classical shtuka','See where a comparison over a finite field has a zero or a pole.'],
+   arithmetic:['Arithmetic contacts','Compare a prime’s depth of contact with its contribution to the radical.'],
+   comparison:['Legendre comparison','Follow cycles on a torus and test what changes at a finite prime.']
+ };
+ [$('viewer-title').textContent,$('viewer-summary').textContent]=headings[mode];
  for(const id of ['prime-lenses','prime-extra','prime-results'])$(id).hidden=!inPrime;
  $('principles-link').hidden=inPrime;
  $('base-scenes').hidden=!inBase;
@@ -92,6 +107,9 @@ function loadModel(resetCamera=true,keepCamera=false){
  markers.hidden=!inBase && !inPrime && !$('labels').checked;
  $('defect-picker').hidden=mode!=='arithmetic';
  const inComparison=mode==='comparison';
+ const canCompareRulers = inComparison && variant===0;
+ $('show-rulers').hidden=!canCompareRulers;
+ if (!canCompareRulers && showingRulers) setRulers(false);
  for(const id of ['transport','period-legend','fiber-experiment','period-value'])$(id).hidden=!inComparison;
  $('appearance').hidden=inComparison||inBase||inPrime;
  for(const id of ['site-section','comparison-link'])$(id).hidden=inComparison;
@@ -130,11 +148,11 @@ function changeMode(v,tripleIndex=0){
  $('variant').value=String(variant);
  loadModel();
 }
-function nav(){const research=location.hash==='#research';$('observatory').hidden=research;$('research').hidden=!research;
+function showRoute(hash){const research=hash==='#research';$('observatory').hidden=research;$('research').hidden=!research;
  for(const id of ['observatory','research']){const a=$('nav-'+id);if((id==='research')===research)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
  $('nav-observatory').href=research?currentModelHash():'#observatory';
  if(research){setAuto(false);baseView.stop();}
- const [path,query]=location.hash.slice(1).split('?');
+ const [path,query]=hash.slice(1).split('?');
  const [destination,perspective]=path.split('/');
  if(destination==='principles'){
    const params=new URLSearchParams(query);
@@ -146,7 +164,10 @@ function nav(){const research=location.hash==='#research';$('observatory').hidde
    changeMode('principles',Math.max(0,index));
    return;
  }
- if(destination==='base'){
+ if(destination==='comparison' && perspective==='rulers'){
+   if(mode!=='comparison' || variant!==0)changeMode('comparison');
+   setRulers(true);
+ }else if(destination==='base'){
    if(mode!=='base')changeMode('base');
    baseView.selectScene(perspective||'analogy');
  }else if(['comparison','classical','arithmetic'].includes(destination)&&mode!==destination){
@@ -154,6 +175,7 @@ function nav(){const research=location.hash==='#research';$('observatory').hidde
  }else if((destination===''||destination==='observatory')&&mode!=='absolute'){
    changeMode('absolute');
  }
+ if(showingRulers && hash!=='#comparison/rulers')setRulers(false);
 }
 $('mode').onchange=e=>{
  const next=e.target.value;
@@ -165,6 +187,7 @@ $('mode').onchange=e=>{
 $('variant').onchange=e=>{
  variant=Number(e.target.value);loadModel(mode==='arithmetic'||mode==='comparison'||mode==='principles');
  if(mode==='principles')savePrimeHash();
+ if(!tour?.active && mode==='comparison' && variant!==0 && location.hash==='#comparison/rulers') history.replaceState(null,'',currentModelHash());
 };
 for(const field of document.querySelectorAll('input[name="prime-lens"]')){
  field.onchange=()=>{if(field.checked){primeView.choose(field.value);loadModel(false,true);savePrimeHash();}};
@@ -197,4 +220,62 @@ $('full').onclick=()=>expanded(!stage.classList.contains('expanded'));document.a
 $('capture').onclick=()=>{const a=el('a');a.href=renderer.snapshot();a.download='shtuka-'+mode+'.png';a.click()};
 for(const b of document.querySelectorAll('.jump[data-mode]'))b.onclick=()=>{location.hash=b.dataset.mode;window.scrollTo(0,0)};
 for(const [name,desc,url] of sources){const a=el('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.append(el('strong','',name),el('small','',desc));$('sources').append(a)}
-window.addEventListener('hashchange',nav);changeMode('absolute');nav();
+// Frame the whole model on arrival. Each demonstration can then move closer to a marked site.
+const tourViews = {
+ weave:{yaw:-.32,pitch:.22}, shell:{yaw:.25,pitch:.16}, chart:{yaw:.09,pitch:.14},
+ fiber:{yaw:-.12,pitch:.20}, swing:{yaw:.06,pitch:.08}, leg:{yaw:.14,pitch:.24},
+ multiplier:{yaw:.3,pitch:.2}, contacts:{yaw:-.18,pitch:.22},
+ radical:{yaw:.12,pitch:.13}, truncate:{yaw:.12,pitch:.13}, euler:{yaw:.12,pitch:.13},
+ loop:{yaw:-.32,pitch:.28}, quotient:{yaw:.32,pitch:.24}, rulers:{yaw:.16,pitch:.18},
+ frobenius:{yaw:.08,pitch:.30}, descent:{yaw:.22,pitch:.18}
+};
+let cameraFrame = 0;
+function frameGuide(pose) {
+ cancelAnimationFrame(cameraFrame);
+ // The model schedules its mesh upload on the next frame. Measure the new geometry after that upload.
+ cameraFrame = requestAnimationFrame(() => renderer.guideTo(pose));
+}
+const demonstrations = createTourActions({selectSite,clearSelection,focusSite:i=>frameGuide({site:i})});
+const tangentRulers = createTangentRulers($('tangent-rulers'));
+function setRulers(open) {
+ showingRulers=open;
+ if(open)tangentRulers.show(); else tangentRulers.hide();
+ $('show-rulers').setAttribute('aria-pressed',String(open));
+}
+$('show-rulers').onclick=()=>{
+ if(tour.active)tour.takeOver();
+ setRulers(!showingRulers);
+ history.replaceState(null,'',currentModelHash());
+ if(showingRulers)$('tangent-rulers').scrollIntoView({block:'nearest'});
+};
+function stopGuidedMotion() {
+ cancelAnimationFrame(cameraFrame);
+ renderer.cancelGuide();
+ demonstrations.cancel();
+ tangentRulers.cancel();
+}
+tour = createTour({
+ enterStop(stop) {
+   showRoute(stop.route);
+   setAuto(false);
+   demonstrations.prepare(stop);
+   if(stop.action==='rulers')setRulers(true);
+   frameGuide(tourViews[stop.action]);
+ },
+ runAction:(stop,options)=>stop.action==='rulers'?tangentRulers.run(options):demonstrations.run(stop,options),
+ leaveStop:stopGuidedMotion,
+ onPause:stopGuidedMotion,
+ getManualHash:currentModelHash
+});
+// The ordinary controls remain usable during a lesson. A deliberate switch of scene returns to exploration.
+document.addEventListener('change',event=>{
+ if(event.isTrusted && tour.active && event.target.matches('#mode, [name="base-scene"], [name="prime-lens"]')) {
+   tour.takeOver();
+ }
+},true);
+function nav() {
+ if (!tour.handleRoute(location.hash)) showRoute(location.hash);
+}
+window.addEventListener('hashchange',nav);
+changeMode('absolute');
+nav();

@@ -1,0 +1,67 @@
+.tangent-rulers {
+  --tr-ink: #eef1e6;
+  --tr-gold: #ffd192;
+  --tr-line: #7e9990;
+  --tr-start: 20px;
+  --tr-end: 40px;
+  padding: 8px clamp(10px, 2vw, 20px);
+  background: #1c302d;
+  color: var(--tr-ink);
+  border-top: 1px solid #4b625b;
+  font: 13px/1.25 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.tr-head, .tr-buttons { display: flex; align-items: center; gap: 6px; }
+.tr-head { justify-content: space-between; flex-wrap: wrap; }
+.tr-head strong { font-size: 14px; }
+.tr-buttons button {
+  color: var(--tr-ink);
+  background: transparent;
+  border: 1px solid var(--tr-line);
+  border-radius: 4px;
+  min-height: 29px;
+  padding: 3px 9px;
+  font: inherit;
+}
+.tr-buttons [data-map] { background: #385349; border-color: #a7bbae; }
+.tr-buttons button:hover { background: #466359; }
+.tr-graph {
+  display: grid;
+  grid-template-columns: 4.1em minmax(0, 1fr);
+  column-gap: 9px;
+  margin: 4px 6px 2px 0;
+}
+.tr-endpoints { display: grid; grid-template-rows: 20px 20px; padding-top: 10px; align-items: center; }
+.tr-chart { position: relative; height: 47px; }
+.tr-track, .tr-scale { position: absolute; inset-inline: 0; }
+.tr-track {
+  height: 9px;
+  transform: translateY(-50%);
+  background:
+    linear-gradient(var(--tr-line),var(--tr-line)) center / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, var(--tr-line) 0 1px, transparent 1px calc(100% / 3));
+  border-right: 1px solid var(--tr-line);
+}
+.tr-upper { top: var(--tr-start); }
+.tr-lower { top: var(--tr-end); }
+.tr-scale { top: 0; display:flex; justify-content:space-between; color:#c6d9cc; line-height: 11px; }
+.tr-scale i { display: flex; justify-content: center; width: 0; font: normal 11px/1 var(--sans); }
+.tr-hit, .tr-particle {
+  position: absolute;
+  width: 9px; height: 9px;
+  transform: translate(-50%,-50%);
+  border: 2px solid var(--tr-gold);
+  border-radius: 50%;
+  background: #1c302d;
+}
+.tr-source { left: 33.333333%; top: var(--tr-start); background: var(--tr-gold); }
+.tr-target { left: var(--tr-destination); top: var(--tr-end); }
+.tr-particle { left: var(--tr-destination); top: var(--tr-end); width: 10px; height: 10px; background: white; }
+.tr-reading { display: block; color: var(--tr-gold); font: inherit; }
+.tr-calculation { margin-top: 2px; }
+.tr-calculation summary { width: fit-content; cursor: pointer; color: #dbe6d9; }
+.tr-calculation summary:focus-visible { outline: 2px solid var(--tr-gold); outline-offset: 2px; }
+.tr-calculation p { max-width: 64ch; margin-top: 5px; }
+@media (pointer: coarse) {
+  .tr-buttons button { min-height: 44px; }
+}

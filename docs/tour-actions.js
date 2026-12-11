@@ -1,0 +1,227 @@
+// Run the same experiments as the manual controls, so the mesh, numbers and
+// selection stay in agreement when a visitor leaves a lesson halfway through.
+const byId = id => document.getElementById(id);
+const read = id => byId(id).textContent.trim();
+
+function setValue(id, value, event = 'change') {
+  const field = byId(id);
+  if (field.value === String(value)) return;
+  field.value = String(value);
+  field.dispatchEvent(new Event(event, {bubbles: true}));
+}
+
+function check(field, value) {
+  if (field.checked === value) return;
+  field.checked = value;
+  field.dispatchEvent(new Event('change', {bubbles: true}));
+}
+
+function wait(ms, signal) {
+  if (signal.aborted || ms === 0) return Promise.resolve();
+  return new Promise(resolve => {
+    const finish = () => {
+      clearTimeout(timer);
+      signal.removeEventListener('abort', finish);
+      resolve();
+    };
+    const timer = setTimeout(finish, ms);
+    signal.addEventListener('abort', finish, {once: true});
+  });
+}
+
+export function createTourActions({selectSite, clearSelection, focusSite}) {
+  let current = null;
+  let ownsSwing = false;
+
+  function stopSwing() {
+    if (ownsSwing && byId('swing-play').getAttribute('aria-pressed') === 'true') {
+      byId('swing-play').click();
+    }
+    ownsSwing = false;
+  }
+
+  function cancel() {
+    current?.abort();
+    current = null;
+    stopSwing();
+  }
+
+  function setup(action) {
+    if (['weave', 'shell'].includes(action)) {
+      check(byId('prime-overlay-toggle'), false);
+    }
+    if (['weave', 'multiplier', 'contacts'].includes(action)) {
+      setValue('twist', 100, 'input');
+      check(byId('trace'), true);
+      check(byId('labels'), true);
+    }
+    if (['chart', 'fiber', 'swing'].includes(action)) {
+      setValue('base-lambda', 0.5);
+      if (action === 'swing') {
+        if (byId('swing-play').getAttribute('aria-pressed') === 'true') byId('swing-play').click();
+        setValue('swing-phase', 0, 'input');
+      } else {
+        setValue('base-chart', 'sphere');
+      }
+    }
+    if (['multiplier', 'contacts', 'radical', 'truncate', 'euler', 'loop', 'quotient', 'rulers', 'frobenius', 'descent'].includes(action)) {
+      setValue('variant', 0);
+    }
+    if (action === 'contacts') {
+      clearSelection?.();
+      setValue('defect', 'contact');
+    }
+    if (['radical', 'truncate', 'euler'].includes(action)) {
+      check(byId('include-seven'), false);
+    }
+    if (['loop', 'quotient', 'rulers', 'frobenius', 'descent'].includes(action)) {
+      byId('loop-clear').click();
+      setValue('quotient-kernel', 'original');
+      setValue('probe-prime', 7);
+      setValue('curve-twist', 1);
+      byId('descent').open = action === 'descent';
+      if (action === 'descent') {
+        for (const input of byId('descent').querySelectorAll('input')) check(input, false);
+      }
+    }
+  }
+
+  function prepare(stop) {
+    cancel();
+    setup(stop.action);
+  }
+
+  function inspect(index) {
+    selectSite(index, false);
+    focusSite?.(index);
+  }
+
+  function inspectPrime(prime) {
+    const labels = Array.from(byId('sites').querySelectorAll('.sigil'), node => node.textContent);
+    const index = labels.indexOf(String(prime));
+    if (index >= 0) inspect(index);
+  }
+
+  async function demonstrate(action, signal, reducedMotion, report) {
+    const pause = ms => wait(reducedMotion ? 0 : ms, signal);
+    switch (action) {
+      case 'weave': {
+        for (const value of reducedMotion ? [20] : [90, 80, 70, 60, 50, 40, 30, 20]) {
+          await pause(105);
+          if (signal.aborted) return;
+          setValue('twist', value, 'input');
+        }
+        return 'Visual twist '+read('twistval')+'. All three marks are still attached to the fabric.';
+      }
+      case 'shell':
+        inspect(0);
+        return 'Contact A is the patch where the first thread meets the shell. Its location belongs to this sketch.';
+      case 'chart':
+        setValue('base-chart', 'plane');
+        return 'Now using the complex plane. The same gold point still selects λ = 1/2, and infinity is indicated by an arrow.';
+      case 'fiber': {
+        const values = byId('base-values');
+        const before = values.lastElementChild.lastElementChild.textContent;
+        setValue('base-lambda', 0.125);
+        const after = values.lastElementChild.lastElementChild.textContent;
+        return 'Changing λ from 1/2 to 1/8 changes the period ratio from '+before.replace('τ ≈ ', '')+' to '+after.replace('τ ≈ ', '')+'.';
+      }
+      case 'leg':
+        inspect(2);
+        return read('detail');
+      case 'multiplier':
+        setValue('variant', 1);
+        return 'At t = 2 the value changes from 2 to 4 in 𝔽₅. The orders at the three marked places are still +1, +1 and −2.';
+      case 'swing': {
+        const period = byId('base-values').firstElementChild.lastElementChild.textContent;
+        if (reducedMotion) {
+          setValue('swing-phase', 45, 'input');
+          const point = byId('base-values').lastElementChild.lastElementChild.textContent;
+          return 'At phase 45° the coupled curve point is '+point+'. The predicted full swing period is '+period+'.';
+        }
+        report('Follow the bob and the gold point through one full swing.');
+        ownsSwing = true;
+        byId('swing-play').click();
+        await pause(parseFloat(period)*1000);
+        if (signal.aborted) return;
+        stopSwing();
+        return 'A full swing takes about '+period+'. The point on the curve goes around its oval twice.';
+      }
+      case 'contacts': {
+        inspectPrime(2);
+        report('At 2 the denominator 128 = 2⁷ gives a contact of depth 7.');
+        await pause(900);
+        if (signal.aborted) return;
+        clearSelection?.();
+        setValue('defect', 'j');
+        inspectPrime(2);
+        return 'At prime 2 the depth is 7. Switching the branch measurement gives a pole of order 6 for j.';
+      }
+      case 'radical':
+        inspectPrime(5);
+        return read('detail')+' The three distinct primes give 2 × 3 × 5 = 30.';
+      case 'truncate':
+        inspectPrime(5);
+        return read('detail');
+      case 'euler':
+        check(byId('include-seven'), true);
+        // Rebuilding geometry adds the fourth site on the next render frame.
+        await wait(32, signal);
+        if (signal.aborted) return;
+        inspectPrime(7);
+        return read('detail');
+      case 'loop': {
+        for (const loop of ['zero', 'one', 'infinity']) {
+          document.querySelector('[data-loop="'+loop+'"]').click();
+          report(read('loop-path')+' · gold cycle '+read('class-value'));
+          if (loop !== 'infinity') await pause(1000);
+          if (signal.aborted) return;
+        }
+        return 'After 0 → 1 → ∞ the cycle is back at '+read('class-value')+'. The full transport matrix is the identity.';
+      }
+      case 'quotient':
+        setValue('quotient-kernel', 'imaginary');
+        return 'Gold image class '+read('class-value')+'. The B cycle winds three times around its image. On this branch λ′ = 27/32.';
+      case 'frobenius': {
+        const before = read('point-count'), trace = read('frob-trace');
+        report('At 7 the original curve has '+before+' points and Frobenius trace '+trace+'.');
+        await pause(950);
+        if (signal.aborted) return;
+        setValue('curve-twist', -1);
+        return 'At 7, points change from '+before+' to '+read('point-count')+' and trace from '+trace+' to '+read('frob-trace')+'. The complex torus keeps its shape.';
+      }
+      case 'descent': {
+        for (const probe of byId('descent').querySelectorAll('input')) {
+          check(probe, true);
+          report('After the probe at '+probe.value+', '+read('descent-count')+' candidates survive.');
+          if (probe.value !== '31') await pause(800);
+          if (signal.aborted) return;
+        }
+        return 'Four simulated traces leave '+read('descent-count')+' candidates. '+read('survivors')+'.';
+      }
+    }
+  }
+
+  async function run(stop, {signal, reducedMotion = false, onReading = () => {}} = {}) {
+    cancel();
+    if (signal?.aborted) return;
+    const session = new AbortController();
+    current = session;
+    const abort = () => session.abort();
+    signal?.addEventListener('abort', abort, {once: true});
+    try {
+      setup(stop.action);
+      return await demonstrate(stop.action, session.signal, reducedMotion, text => {
+        if (!session.signal.aborted) onReading(text);
+      });
+    } finally {
+      signal?.removeEventListener('abort', abort);
+      if (current === session) {
+        current = null;
+        stopSwing();
+      }
+    }
+  }
+
+  return {prepare, run, cancel};
+}

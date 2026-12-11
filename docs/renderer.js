@@ -2,6 +2,7 @@
 const DOT = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const SUB = (a, b) => a.map((v, i) => v - b[i]);
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const mix = (from, to, t) => from + (to - from) * t;
 const fov = Math.tan(33 * Math.PI / 360);
 const defaultView = { yaw: 0.16, pitch: 0.16 };
 
@@ -295,7 +296,12 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
       surface.style.width=width+'px';surface.style.height=height+'px';
     }
     fit=fitDistance(defaultView.yaw,defaultView.pitch);
-    if(old && geometry) {distance*=fit/old; if(transition) transition.distance*=fit/old;}
+    if(old && geometry) {
+      const ratio=fit/old;
+      distance*=ratio;
+      if(transition) transition.distance*=ratio;
+      if(transition?.start) transition.start.distance*=ratio;
+    }
     request();
   }
   function render() {
@@ -310,9 +316,22 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
   function draw(time) {
     frame=0;
     if(disposed || document.hidden || !shown) {lastTime=0;return;}
-    const dt=lastTime ? clamp((time-lastTime)/1000,0,.06) : 1/60;
+    const elapsed=lastTime ? Math.max(0,(time-lastTime)/1000) : 1/60;
+    const dt=Math.min(elapsed,.06);
     lastTime=time;
-    if(transition) {
+    if(transition?.start) {
+      // Tour moves ease between fixed poses. Taps and drags can cancel at the
+      // current interpolated pose without returning to either endpoint.
+      const move=transition, start=move.start;
+      move.elapsed+=elapsed;
+      const progress=reduced.matches?1:Math.min(1,move.elapsed/1.25);
+      const eased=progress*progress*(3-2*progress);
+      yaw=mix(start.yaw,move.yaw,eased);
+      pitch=mix(start.pitch,move.pitch,eased);
+      distance=mix(start.distance,move.distance,eased);
+      target=start.target.map((value,i)=>mix(value,move.target[i],eased));
+      if(progress===1) transition=null;
+    } else if(transition) {
       const t=transition, amount=reduced.matches?1:1-Math.exp(-dt*11);
       const delta=((t.yaw-yaw+Math.PI*3)%(Math.PI*2))-Math.PI;
       yaw+=delta*amount; pitch+=(t.pitch-pitch)*amount; distance+=(t.distance-distance)*amount;
@@ -348,15 +367,38 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
     distance=clamp(distance/factor,bounds.radius*.13,fit*5);
     request();
   }
-  function focus(index) {
-    const p=geometry?.anchors[index];
-    if(!p) return;
-    focused=index;
+  function siteView(p) {
     const outward=SUB(p,bounds.center), len=Math.hypot(...outward);
     const v = len>bounds.radius*.10
       ? {yaw:Math.atan2(outward[0],outward[2]),pitch:Math.asin(clamp(outward[1]/len,-.94,.94))}
       : {yaw,pitch};
-    go({...v,target:[...p],distance:clamp(fit*.40,bounds.radius*.65,bounds.radius*2.4)});
+    return {...v,target:[...p],distance:clamp(fit*.40,bounds.radius*.65,bounds.radius*2.4)};
+  }
+  function focus(index) {
+    const p=geometry?.anchors[index];
+    if(!p) return;
+    focused=index;
+    go(siteView(p));
+  }
+  function guideTo(pose={}) {
+    if(!geometry) return;
+    const anchor=geometry.anchors?.[pose.site];
+    const next=anchor?siteView(anchor):{...defaultView,target:[...bounds.center]};
+    if(Number.isFinite(pose.yaw)) next.yaw=pose.yaw;
+    if(Number.isFinite(pose.pitch)) next.pitch=clamp(pose.pitch,-1.55,1.55);
+    const delta=next.yaw-yaw;
+    next.yaw=yaw+Math.atan2(Math.sin(delta),Math.cos(delta));
+    if(Number.isFinite(pose.zoom) && pose.zoom>0) {
+      next.distance=clamp(fitDistance(next.yaw,next.pitch)/pose.zoom,bounds.radius*.13,fit*5);
+    } else if(!anchor) {
+      next.distance=fitDistance(next.yaw,next.pitch);
+    }
+    auto=false;
+    focused=-1;
+    go({...next,start:{yaw,pitch,distance,target:[...target]},elapsed:0});
+  }
+  function cancelGuide() {
+    if(transition?.start) transition=null;
   }
   function setGeometry(g, {keepCamera=false} = {}) {
     const initial=!geometry, oldFit=fit, oldCenter=bounds.center;
@@ -366,7 +408,7 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
     fit=fitDistance(defaultView.yaw,defaultView.pitch);
     // Different readings of the same marked places share an exact world frame.
     // Retain the current orbit, focal target and zoom when the caller switches readings.
-    if(keepCamera && !initial) {request(); return;}
+    if((keepCamera || transition?.start) && !initial) {request(); return;}
     if(initial) {
       target=[...bounds.center]; distance=fit;
     } else if(focused>=0 && g.anchors[focused]) {
@@ -377,7 +419,7 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
     }
     request();
   }
-  function setAuto(value) {auto=Boolean(value);request();}
+  function setAuto(value) {auto=Boolean(value);if(auto)cancelGuide();request();}
   function pan(dx,dy) {
     const a=axes(yaw,pitch), sensitivity=2*distance*fov/height;
     target=target.map((v,i)=>v+(-dx*a.right[i]+dy*a.up[i])*sensitivity);
@@ -465,7 +507,7 @@ export function createRenderer(canvas, {onPick, onView} = {}) {
   }) : null;
   intersection?.observe(canvas);
   resize();
-  return {setGeometry,reset,zoomBy,focus,setAuto,setView,
+  return {setGeometry,reset,zoomBy,focus,setAuto,setView,guideTo,cancelGuide,
     orbit(dx,dy){transition=null;yaw=(yaw+dx)%(Math.PI*2);pitch=clamp(pitch+dy,-1.55,1.55);request();},
     snapshot(){render();return surface.toDataURL('image/png');},
     dispose(){disposed=true;listeners.abort();observer.disconnect();intersection?.disconnect();

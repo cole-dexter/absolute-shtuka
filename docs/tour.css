@@ -1,0 +1,220 @@
+/* The camera and its pins share one coordinate system even when the tour is open. */
+.viewport {
+  display: flex;
+  flex-direction: column;
+  scroll-margin-top: 8px;
+}
+.stage-scene {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  isolation: isolate;
+  overflow: hidden;
+}
+#tangent-rulers { flex: none; min-width: 0; }
+#show-rulers { margin: 0 0 10px; font-size: 14px; }
+#show-rulers[aria-pressed="true"] { color: #fff; background: #285449; }
+.tour-welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px 28px;
+  margin: 0 0 16px;
+  padding: 15px clamp(14px, 2vw, 28px);
+  border: 1px solid #bacabe;
+  border-left: 4px solid var(--teal);
+  border-radius: 5px;
+  background: #eaf0e8;
+}
+.tour-invitation h2 { font-size: clamp(21px, 2vw, 27px); }
+.tour-invitation p { margin-top: 3px; color: var(--muted); font-size: 14px; }
+.tour-entry-actions, .tour-directions { display: flex; align-items: center; gap: 8px; }
+.tour-entry-actions { flex-shrink: 0; }
+.tour-primary, .tour-quiet, .tour-play, .tour-back, .tour-cue, .tour-exit {
+  min-height: 40px;
+  border-radius: 4px;
+  padding: 7px 13px;
+  font-size: 14px;
+  font-weight: 570;
+  line-height: 1.3;
+}
+.tour-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid #254e43;
+  background: #285449;
+  color: #fff;
+}
+.tour-primary:hover { background: #193d34; }
+.tour-primary::after { content: '→'; font-size: 17px; line-height: 1; }
+.tour-quiet, .tour-exit, .tour-play {
+  border: 1px solid transparent;
+  background: transparent;
+  color: #30554a;
+}
+.tour-quiet:hover, .tour-exit:hover, .tour-play:hover, .tour-back:hover,
+.tour-jump:hover { background: #e0e8dd; }
+.tour-quiet { text-decoration: underline; text-underline-offset: 4px; }
+#tour-open { font-size: 13px; font-weight: 570; gap: 7px; white-space: nowrap; }
+#tour-open::before, .tour-play::before {
+  content: '';
+  display: inline-block;
+  border-block: 4px solid transparent;
+  border-left: 6px solid currentColor;
+}
+#observatory:has(#tour-welcome:not([hidden])) .viewport:not(.expanded) #tour-open,
+.viewport:has(#tour-panel:not([hidden])) #tour-open { display: none; }
+#tour-panel {
+  position: relative;
+  flex: none;
+  z-index: 1;
+  padding: 8px clamp(16px, 2.5vw, 34px) 14px;
+  border-top: 2px solid #b79a66;
+  background: #f8f8f1;
+  color: var(--ink);
+}
+.tour-topline, .tour-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tour-topline { min-height: 36px; margin-bottom: 3px; }
+.tour-count {
+  color: var(--teal);
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#tour-progress {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1 1 48px;
+  min-width: 12px;
+  max-width: 124px;
+  height: 4px;
+  border: 0;
+  border-radius: 4px;
+  background: #d8e1d6;
+  color: var(--teal);
+  accent-color: var(--teal);
+}
+#tour-progress::-webkit-progress-bar { border-radius: 4px; background: #d8e1d6; }
+#tour-progress::-webkit-progress-value { border-radius: 4px; background: var(--teal); }
+#tour-progress::-moz-progress-bar { border-radius: 4px; background: var(--teal); }
+.tour-jump {
+  position: relative;
+  margin-left: auto;
+  border-radius: 4px;
+  padding: 9px 20px 9px 9px;
+  color: #38594f;
+  font-size: 13px;
+  font-weight: 570;
+}
+.tour-jump::after {
+  content: '';
+  position: absolute;
+  right: 9px;
+  top: 43%;
+  width: 5px;
+  height: 5px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+#tour-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.tour-jump:focus-within { outline: 3px solid #b66932; outline-offset: 2px; }
+.tour-exit { padding-inline: 7px; min-height: 36px; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+#tour-title { margin: 0; font-size: clamp(24px, 2.5vw, 35px); line-height: 1.08; }
+#tour-title:focus { outline: none; }
+#tour-text { margin: 6px 0; max-width: 76ch; color: #3d5046; font-size: 15px; line-height: 1.45; }
+.tour-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 0;
+  min-height: 33px;
+  padding: 4px 9px;
+  border: 1px solid #acbbab;
+  background: #ebf1e8;
+  color: #25584a;
+  text-align: left;
+}
+.tour-cue::before { content: '↻'; font-size: 16px; }
+.tour-cue:hover { background: #dde8d9; }
+#tour-result:not(:empty) { margin-top: 6px; padding-left: 9px; border-left: 2px solid #a88650; font-size: 13px; }
+.tour-controls { justify-content: space-between; margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+.tour-directions { margin-left: auto; }
+.tour-play { display: inline-flex; align-items: center; gap: 8px; padding-left: 5px; }
+.tour-play[aria-pressed="true"]::before {
+  width: 4px;
+  height: 11px;
+  border: solid currentColor;
+  border-width: 0 2px;
+}
+.tour-back { border: 1px solid #bac5b8; background: transparent; }
+.tour-back:disabled { opacity: .5; background: transparent; }
+.tour-controls .tour-primary { min-width: 72px; }
+
+@media (min-width: 721px) {
+  .workbench:has(#tour-panel:not([hidden])) aside {
+    max-height: max(620px, 82svh);
+    overflow-y: auto;
+  }
+  .viewport:has(#tour-panel:not([hidden])):not(.expanded) {
+    min-height: max(620px, 82svh);
+  }
+  .viewport:has(#tangent-rulers:not([hidden])):not(.expanded) .stage-scene { min-height: 220px; }
+}
+@media (max-width: 850px) {
+  .tour-welcome { flex-wrap: wrap; gap: 8px 18px; }
+}
+@media (max-width: 720px) {
+  .tour-welcome { padding: 11px 13px; }
+  .tour-invitation h2 { font-size: 22px; }
+  .tour-invitation p { font-size: 13px; }
+  .tour-entry-actions { flex-wrap: wrap; }
+  .tour-entry-actions > button, .tour-controls button { min-height: 44px; }
+  #tour-panel { padding: 3px 12px 10px; }
+  .tour-topline { gap: 6px; margin-bottom: 2px; }
+  .tour-jump { min-height: 44px; display: grid; align-items: center; }
+  .tour-exit { min-height: 44px; }
+  #tour-title { font-size: 24px; }
+  #tour-text { font-size: 14px; }
+  .tour-cue { min-height: 40px; }
+  .tour-controls { margin-top: 7px; padding-top: 6px; }
+  .viewport:has(#tour-panel:not([hidden])):not(.expanded) { height: auto; }
+  .viewport:has(#tour-panel:not([hidden])):not(.expanded) .stage-scene {
+    flex: none;
+    height: clamp(200px, 40svh, 360px);
+  }
+  .viewport:has(#tangent-rulers:not([hidden])):not(.expanded) { height: auto; }
+  .viewport:has(#tangent-rulers:not([hidden])):not(.expanded) .stage-scene {
+    flex: none;
+    height: clamp(160px, 30svh, 260px);
+  }
+}
+.viewport.expanded { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.viewport.expanded #tour-panel { max-height: 56%; overflow-y: auto; overscroll-behavior: contain; }
+.viewport.expanded #tangent-rulers { max-height: 32%; overflow-y: auto; }
+@media (max-height: 500px) and (min-aspect-ratio: 4/3) {
+  .viewport.expanded:has(#tour-panel:not([hidden])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(43%, 460px);
+    grid-template-rows: minmax(72px, 1fr) auto;
+    grid-template-areas: "scene story" "rulers story";
+  }
+  .viewport.expanded:has(#tour-panel:not([hidden])) .stage-scene { grid-area: scene; min-width: 0; }
+  .viewport.expanded:has(#tour-panel:not([hidden])) #tangent-rulers { grid-area: rulers; max-height: 48dvh; }
+  .viewport.expanded #tour-panel { grid-area: story; max-height: 100%; border-top: 0; border-left: 2px solid #b79a66; padding-inline: 12px; }
+  .viewport.expanded #tour-panel .tour-topline { position: sticky; top: -8px; z-index: 2; background: #f8f8f1; }
+}

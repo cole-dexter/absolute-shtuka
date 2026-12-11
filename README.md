@@ -2,11 +2,19 @@
 
 An interactive 3D guide to shtukas and elliptic curves. How much can you learn about a global object from what happens at a few marked places? Rotate a woven model of a proposed *absolute shtuka*, then follow a single thread through examples where the comparison can be calculated exactly.
 
-**[Open the 3D viewer](https://cole-dexter.github.io/absolute-shtuka/)** · [Primes & global questions](https://cole-dexter.github.io/absolute-shtuka/#principles) · [Base, fibers & legs](https://cole-dexter.github.io/absolute-shtuka/#base) · [Try the Legendre experiment](https://cole-dexter.github.io/absolute-shtuka/#comparison) · [Read the research notes](RESEARCH.md)
+**[Take the animated tour](https://cole-dexter.github.io/absolute-shtuka/#tour)** · [Open the 3D viewer](https://cole-dexter.github.io/absolute-shtuka/) · [Primes & global questions](https://cole-dexter.github.io/absolute-shtuka/#principles) · [Base, fibers & legs](https://cole-dexter.github.io/absolute-shtuka/#base) · [Try the Legendre experiment](https://cole-dexter.github.io/absolute-shtuka/#comparison) · [Read the research notes](RESEARCH.md)
 
 [![A woven sculpture with three marked sites beside a period torus with a gold cycle.](docs/media/viewer-preview.jpg)](https://cole-dexter.github.io/absolute-shtuka/)
 
 For a physical example, open the [pendulum](https://cole-dexter.github.io/absolute-shtuka/#base/pendulum), press **Play swing**, and increase the release angle to see how much longer each swing takes. [View all four scenes together](docs/media/base-fibers-legs.jpg).
+
+## Take the guided tour
+
+Sixteen stops connect the proposed weave and shell to examples you can calculate. Watch the pendulum and its point move together, follow prime 5 through abc and Vojta, or see two complex tori with the same shape give different point counts at 7. Each stop has a demonstration you can replay. Use **Chapters** to jump anywhere, or copy the address to share that stop.
+
+Choose **Explore manually** on arrival to skip the guide. During a tour, **Exit tour** or **Escape** hands you the current model and camera. **Play tour** plays the demonstrations and advances between stops. You can pause, move the camera, or go backward at any time. The guide respects your device’s reduced-motion setting.
+
+The [tangent rulers at prime 3](https://cole-dexter.github.io/absolute-shtuka/#tour/tangent-rulers) measure how the parameter changes on one branch of the degree-three correspondence. One unit at 3/128 maps to three units at 27/32. **Reverse** sends one unit back to one third of a unit. Open **Check the arithmetic** for the units and derivative used to place the marks.
 
 ## Follow one prime through three questions
 
