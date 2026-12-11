@@ -1,13 +1,13 @@
 // Each ruler uses the primitive tangent unit at its marked parameter point.
 // Coordinates on that line and windings of a cycle on the torus are independent.
-import {createHodgeTilt, legendreRulers} from './hodge-tilt.js';
+import {createHodgeTilt, legendreRulers} from './hodge-tilt.js?v=accuracy-1';
 
 const [source, target] = legendreRulers;
 
 export function createTangentRulers(host) {
   host.classList.add('tangent-rulers');
   host.setAttribute('role','group');
-  host.setAttribute('aria-label','Integral parameter tangents at the prime 3');
+  host.setAttribute('aria-label','Chosen parameter tangents at 3 and differentials on the curves');
   host.innerHTML = `
     <div class="tr-head">
       <strong>Tangent rulers · p = 3</strong>
@@ -56,7 +56,7 @@ export function createTangentRulers(host) {
     host.style.setProperty('--tr-destination',reverse ? '11.111111%' : '100%');
     reading.textContent = `1 unit at ${a.point} → ${reverse ? '⅓ unit' : '3 units'} at ${b.point}.`;
     el('[data-equation]').textContent = reverse
-      ? `The reverse derivative is 25/108. Applied to one source unit, (25/108) × ${a.unit} = (1/3) × ${b.unit}.`
+      ? `Inverting the parameter derivative gives (25/108) × ${a.unit} = (1/3) × ${b.unit}. This requires dividing by 3 on the rational tangent line. The dual isogeny acts on the elliptic curves themselves.`
       : `The forward derivative is 108/25. Applied to one source unit, (108/25) × ${a.unit} = 3 × ${b.unit}.`;
     host.hidden = false;
   }

@@ -83,3 +83,20 @@
     border-left: 2px solid #b38462;
   }
 }
+
+#local-leg { padding-block: 10px; }
+#local-leg summary { font-weight: 600; }
+#local-leg p { margin: .7rem 0; color: var(--muted); font-size: 14px; }
+#local-leg label { font-size: 14px; }
+#local-leg .local-chain {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  list-style: none;
+  padding: 0;
+  margin: .8rem 0;
+  font: 1.15rem var(--serif);
+}
+.local-chain li { display: flex; align-items: center; gap: .55rem; }
+.local-chain li + li::before { content: '⊃'; font-size: 1rem; color: var(--muted); }
+.local-chain [aria-current] { font-weight: bold; color: var(--teal); text-decoration: underline; text-underline-offset: 4px; }

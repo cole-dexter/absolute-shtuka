@@ -1,7 +1,7 @@
 // Undriven point mass on a massless rod in a uniform gravitational field.
 // Use dimensionless time u = t sqrt(g/L); the orbit parameter φ is not time.
 import {agmWithOne} from './legendre.js?v=base-1';
-import {SceneMesh} from './base-geometry.js';
+import {SceneMesh} from './base-geometry.js?v=accuracy-1';
 
 const radians = Math.PI / 180;
 
@@ -112,6 +112,21 @@ function joined(staticGeometry, movingGeometry) {
   return {...geometry,indices,paths:[...staticGeometry.paths,...movingGeometry.paths],anchors:movingGeometry.anchors};
 }
 
+// Draw the direction of instantaneous motion tangent to the physical arc.
+function velocityArrow(mesh, bob, angle, velocity, color) {
+  if (Math.abs(velocity) < 1e-8) return;
+  const sign = Math.sign(velocity);
+  const distance = .28 * Math.abs(velocity);
+  const tangent = [sign*Math.cos(angle),sign*Math.sin(angle)];
+  const at = (along,across=0) => [
+    bob[0]+along*tangent[0]-across*tangent[1],
+    bob[1]+along*tangent[1]+across*tangent[0],bob[2]+.018
+  ];
+  const tip = .105+distance, wing = Math.min(.06,distance*.45);
+  mesh.wire([at(.105),at(tip)],color,.012);
+  mesh.wire([at(tip-wing,wing*.55),at(tip),at(tip-wing,-wing*.55)],color,.012);
+}
+
 // Only one static scene is retained. Animation rebuilds the rod, bob and marker.
 let cachedLambda, cachedFixed;
 export function buildPendulumGeometry({lambda=.5, phase=45}={}) {
@@ -122,7 +137,21 @@ export function buildPendulumGeometry({lambda=.5, phase=45}={}) {
   }
   const mesh=new SceneMesh();
   const bob=bobPoint(sample.angle), marker=plotPoint(lambda,sample.z,sample.y);
+  // Half a period later both θ and angular velocity change sign. This second
+  // time on the same orbit maps to exactly the same point of the Legendre oval.
+  const other=bobPoint(-sample.angle);
+  const along=t=>pivot.map((v,k)=>v+(other[k]-v)*t);
+  for (let i=0; i<6; i++) {
+    mesh.wire([along(i/6),along((i+.58)/6)],colors.steel,.012);
+  }
+  const outline=Array.from({length:36},(_,i)=>{
+    const a=i*2*Math.PI/36;
+    return [other[0]+.134*Math.cos(a),other[1]+.134*Math.sin(a),other[2]];
+  });
+  mesh.wire(outline,colors.steel,.013,true);
+  velocityArrow(mesh, other, -sample.angle, -sample.velocity, colors.steel);
   mesh.wire([pivot,bob],colors.brass,.024);
+  velocityArrow(mesh, bob, sample.angle, sample.velocity, colors.brass);
   mesh.ball(bob,.103,colors.selected);
   mesh.ball(marker,.060,colors.selected);
   return joined(cachedFixed,mesh.finish([bob,marker]));

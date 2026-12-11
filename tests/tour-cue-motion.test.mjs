@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createTourActions} from '../docs/tour-actions.js';
+import {tourStops} from '../docs/tour-stops.js';
 
 function cueScene(t) {
   const nodes = new Map();
@@ -16,7 +17,7 @@ function cueScene(t) {
 
   const frames = new Set(), timers = new Set();
   const globals = {
-    document:{getElementById:field},
+    document:{getElementById:field,querySelector:field},
     requestAnimationFrame:fn => { frames.add(fn); return fn; },
     cancelAnimationFrame:fn => frames.delete(fn),
     setTimeout:fn => { timers.add(fn); return fn; },
@@ -37,7 +38,7 @@ function cueScene(t) {
     [...timers][0]();
     await Promise.resolve();
   }
-  return {actions:createTourActions({}), angle, twist, links, frame, endPause, frames};
+  return {actions:createTourActions({}), field, angle, twist, links, frame, endPause, frames};
 }
 
 test('weave cue samples elapsed time, follows slider steps, and skips missed frames', async t => {
@@ -73,4 +74,37 @@ test('interrupting a 4D turn leaves the current angle in the manual controls', a
   assert.match(await s.actions.run({action:'unified'}, {reducedMotion:true}), /60°/);
   assert.equal(s.links.checked,true);
   assert.equal(s.frames.size,0);
+});
+
+test('the differential stops use the selected degree-three quotient and operate the manual controls', async t => {
+  const s = cueScene(t);
+  s.field('loop-clear').click = () => {};
+  const tangent = s.field('.hodge-tilt input');
+  Object.assign(tangent, {min:'-4',max:'4',step:'1',value:'4'});
+  const units = s.field('.isogeny-comparison select');
+  units.value = 'legendre';
+  const changes = [];
+  tangent.addEventListener('input', () => changes.push(tangent.value));
+  units.addEventListener('change', () => changes.push(units.value));
+
+  const hodge = tourStops.find(stop => stop.route === '#comparison/hodge');
+  const norms = tourStops.find(stop => stop.route === '#comparison/norms');
+  const abort = new AbortController();
+  const running = s.actions.run(hodge, {signal:abort.signal});
+  s.frame(0);
+  s.frame(800);
+  assert.equal(tangent.value, '2');
+  abort.abort();
+  assert.equal(await running, undefined);
+  assert.equal(tangent.value, '2');
+  assert.equal(s.frames.size, 0);
+
+  changes.length = 0;
+  assert.equal(await s.actions.run(hodge, {reducedMotion:true}), hodge.result);
+  assert.deepEqual(changes, ['0','4']);
+  assert.equal(s.field('quotient-kernel').value, 'imaginary');
+  changes.length = 0;
+  assert.equal(await s.actions.run(norms, {reducedMotion:true}), norms.result);
+  assert.deepEqual(changes, ['minimal','legendre']);
+  assert.equal(s.field('quotient-kernel').value, 'imaginary');
 });

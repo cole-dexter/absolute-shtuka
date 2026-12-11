@@ -61,7 +61,23 @@ test('the arithmetic, quotient, reduction and physical paths meet the correct ma
   }
 });
 
-test('hiding proposed connections removes the four dashed bridges while preserving each exact path',()=>{
+test('both rational identities specialize to the same untwisted point at seven',()=>{
+  for(const selected of ['quotient','frobenius']){
+    const mesh=buildUnifiedGeometry({selected,showConjecture:false});
+    const reduction=mesh.assemblyLeads.find(run=>run.from==='quotient' && run.to==='frobenius');
+    const quota=mesh.assemblyParts.find(part=>part.id==='quotient');
+    const inlay=mesh.paths[quota.pathEnd-1];
+    const fiber=createUnifiedFiber({center:[1.03,1.59,-.06],scale:.52,tau:unifiedPeriodRatio/3});
+    near(inlay.points.at(-1),fiber.point(0,0));
+    near(inlay.points[0],mesh.paths[reduction.path].points[0]);
+    const other=mesh.assemblyLeads.find(run=>run.from==='fiber' && run.to==='frobenius');
+    near(mesh.paths[reduction.path].points.at(-1),mesh.paths[other.path].points.at(-1));
+    assert.ok((3-5*128)%7===0);
+    assert.ok((27-5*32)%7===0);
+  }
+});
+
+test('hiding proposed connections removes the dashed trace and bridges while preserving the calculated paths',()=>{
   const complete=buildUnifiedGeometry();
   const exact=buildUnifiedGeometry({showConjecture:false});
   assert.deepEqual(exact.anchors,complete.anchors);

@@ -1,6 +1,6 @@
 // Each dock carries one visible prime. The belt is a drawing surface, so distances
 // between docks do not represent distances between primes.
-import {SceneMesh} from './base-geometry.js';
+import {SceneMesh} from './base-geometry.js?v=accuracy-1';
 
 const turn = 2 * Math.PI;
 const {sin, cos} = Math;
@@ -106,10 +106,16 @@ export function buildPrimeGeometry({places, lens='abc'}) {
   if(!['abc','vojta','grh'].includes(lens)) throw new RangeError('Choose a supported reading.');
   const mesh=new SceneMesh();
   weave(mesh);
-  const anchors=places.map((place,slot)=>{
+  // Each featured prime keeps its address when a different triple drops a
+  // contact. Other callers can still supply up to four arbitrary places.
+  const placeAtSlot=[2,3,5,7].map(p=>places.findIndex(place=>place.p===p));
+  for(const index of places.keys()){
+    if(!placeAtSlot.includes(index)) placeAtSlot[placeAtSlot.indexOf(-1)]=index;
+  }
+  const anchors=places.map((place,index)=>{
     if(!Number.isSafeInteger(place.depth) || place.depth<0 || ![-1,0,1].includes(place.chi))
       throw new RangeError('A place needs its nonnegative local depth and a real character value.');
-    return drawPlace(mesh,place,slot,lens);
+    return drawPlace(mesh,place,placeAtSlot.indexOf(index),lens);
   });
   return mesh.finish(anchors);
 }

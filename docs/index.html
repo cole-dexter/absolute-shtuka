@@ -4,7 +4,7 @@
 <link rel="canonical" href="https://cole-dexter.github.io/absolute-shtuka/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Shtuka Observatory · An interactive 3D guide">
-<meta property="og:description" content="Explore a proposed absolute shtuka as one connected sculpture. Follow a worked example from three primes to a torus and a pendulum.">
+<meta property="og:description" content="Explore the proposed arithmetic base through a sculpture and worked examples of classical legs, elliptic curves and primes.">
 <meta property="og:url" content="https://cole-dexter.github.io/absolute-shtuka/">
 <meta property="og:image" content="https://cole-dexter.github.io/absolute-shtuka/media/unified-model.jpg?v=2">
 <meta property="og:image:type" content="image/jpeg">
@@ -16,7 +16,7 @@
 <meta name="twitter:image:alt" content="Eight labeled parts of a connected mathematical sculpture, from the cutaway shell to the elliptic curves and physical pendulum.">
 <link rel="stylesheet" href="./style.css?v=primes-1">
 <link rel="stylesheet" href="./tour.css?v=guide-1">
-<link rel="stylesheet" href="./shell-key.css">
+<link rel="stylesheet" href="./shell-key.css?v=accuracy-1">
 <link rel="stylesheet" href="./unified.css?v=assembly-1">
 <link rel="stylesheet" href="./tangent-rulers.css?v=guide-1">
 <link rel="stylesheet" href="./hodge-tilt.css">
@@ -30,7 +30,7 @@
 <header class="mast"><a href="#observatory" class="wordmark" aria-label="Shtuka Observatory home"><span class="brandmark" aria-hidden="true">∮</span><span>Shtuka Observatory</span></a>
 <nav aria-label="Main navigation"><a href="#observatory" id="nav-observatory">Observatory</a><a href="#research" id="nav-research">Research notes</a><button type="button" id="theme-toggle" role="switch" aria-label="Dark mode" aria-checked="false" title="Dark mode"><span aria-hidden="true"></span></button></nav></header>
 <main id="observatory">
-<div class="headrow"><div><div class="kicker">ARITHMETIC GEOMETRY</div><h1 id="viewer-title">The absolute shtuka</h1></div><div class="head-intro"><p id="viewer-summary">What can a few marked places tell you about a whole mathematical object? Start with a visual analogy, then try examples you can calculate.</p><a id="unified-link" href="#unified">Explore the unified model</a></div></div>
+<div class="headrow"><div><div class="kicker">ARITHMETIC GEOMETRY</div><h1 id="viewer-title">The absolute shtuka</h1></div><div class="head-intro"><p id="viewer-summary">What might a shtuka over the integers look like? Start with a woven portrait. Its three pins open questions you can test on mathematical objects we already understand.</p><a id="unified-link" href="#unified">Explore the unified model</a></div></div>
 <section id="tour-welcome" class="tour-welcome" aria-labelledby="tour-welcome-title" hidden>
   <div class="tour-invitation">
     <h2 id="tour-welcome-title">A tour of the models</h2>
@@ -93,7 +93,7 @@
   </nav>
   <ul id="unified-legend" class="unified-legend" aria-label="Connection styles">
     <li class="unified-solid">Shared input or calculation</li>
-    <li class="unified-dashed">Proposed connection</li>
+    <li class="unified-dashed">Analogy with the proposed object</li>
     <li class="unified-physical">Physical model</li>
   </ul>
   </div>
@@ -113,9 +113,9 @@
     <div class="unified-dials">
       <label class="unified-angle-label" for="unified-angle">4D fiber rotation <output id="unified-angle-value" for="unified-angle" aria-live="off">0°</output></label>
       <input type="range" id="unified-angle" min="0" max="90" step="1" value="0" aria-describedby="unified-angle-hint">
-      <p id="unified-angle-hint">Turn the torus in four dimensions before projecting it into the scene.</p>
+      <p id="unified-angle-hint">Rotate the source torus in four dimensions before projecting it into the scene.</p>
       <div class="unified-options">
-        <label><input type="checkbox" id="unified-conjecture" checked>Show proposed connections</label>
+        <label><input type="checkbox" id="unified-conjecture" checked>Show links to the proposed object</label>
         <button type="button" id="unified-reset">Reset model</button>
       </div>
     </div>
@@ -136,7 +136,7 @@
     <button type="button" data-shell-part="contact" aria-pressed="false">One contact</button>
   </div>
   <p id="shell-reading" aria-live="polite"></p>
-  <a href="#base/legs">See a leg in a classical shtuka</a>
+  <a href="#base/legs">See a classical leg</a> · <a href="#comparison/hodge">See how a fiber changes</a>
 </section>
 <section id="tour-panel" aria-labelledby="tour-title" hidden>
   <div id="tour-navigation">
@@ -168,7 +168,7 @@
 </section>
 </section>
 <aside><label class="kicker" for="mode">MODEL</label><div class="select"><select id="mode">
-<option value="absolute">Absolute candidate</option>
+<option value="absolute">Absolute shtuka · visual hypothesis</option>
 <option value="principles">Primes &amp; global questions</option>
 <option value="base">Base, fibers &amp; legs</option>
 <option value="comparison">Legendre comparison</option>
@@ -189,13 +189,24 @@
 <p class="control-note">Drag through one complete swing, or play it in real time for a 1 m pendulum.</p></div>
 <dl id="base-values"></dl>
 </section>
-<div class="prime-seventh" id="prime-overlay" hidden><label><input type="checkbox" id="prime-overlay-toggle"> Add example prime labels from 3 + 125 = 128</label></div>
+<div class="prime-seventh" id="prime-overlay" hidden><label><input type="checkbox" id="prime-overlay-toggle"> Overlay primes from 3 + 125 = 128</label></div>
 <div class="prime-seventh" id="prime-extra" hidden><label><input type="checkbox" id="include-seven"> Include prime 7 outside the boundary</label></div>
+<details id="local-leg" class="section" hidden>
+  <summary>What can a known p-adic leg measure?</summary>
+  <p>Take C to be the completed algebraic closure of ℚₚ. It picks out a point P on the Fargues–Fontaine curve of its tilt. At P the completed local ring is R = B<sub>dR</sub><sup>+</sup>. A local parameter ξ vanishes once there.</p>
+  <label for="local-leg-order">Minimum order of vanishing</label>
+  <div class="select small"><select id="local-leg-order"><option value="0">0 · leave the lattice unchanged</option><option value="1" selected>1 · vanish at P</option><option value="2">2 · vanish to order at least two</option></select></div>
+  <ol class="local-chain" aria-label="Successively smaller lattices">
+    <li>R</li><li aria-current="true">ξR</li><li>ξ²R</li>
+  </ol>
+  <p id="local-leg-reading" aria-live="polite"></p>
+  <p>After inverting ξ, all three lattices give the same line. This calculation illustrates one local modification in known p-adic geometry. Its connection to the proposed absolute object is open. <a href="https://www.math.uni-bonn.de/people/scholze/Berkeley.pdf#page=125">Scholze and Weinstein, Lecture XIV</a>.</p>
+</details>
 <section class="section" id="site-section"><h2 id="sites-title">Marked sites</h2><div id="sites"></div><div id="detail" hidden aria-live="polite"></div></section>
 <section id="transport" class="section" hidden><h2>Transport a cycle</h2>
 <div class="variant"><label for="quotient-kernel">Cyclic isogeny</label><div class="select small"><select id="quotient-kernel"><option value="original">Source torus</option><option value="real">Quotient by ⟨1/3⟩</option><option value="imaginary">Quotient by ⟨τ/3⟩</option></select></div></div>
 <p class="control-note isogeny-note" id="isogeny-detail" aria-live="polite"></p>
-<button id="show-rulers" class="textbtn" type="button" aria-controls="tangent-rulers" aria-pressed="false" hidden>Compare tangent rulers at 3</button>
+<button id="show-rulers" class="textbtn" type="button" aria-controls="tangent-rulers" aria-pressed="false" hidden>Explore the degree-three comparison</button>
 <p class="control-note">Each button transports the source cycle along a positive loop in the parameter plane. The drawing shows its image on the selected torus.</p>
 <div class="loop-controls"><button type="button" data-loop="zero">Around 0</button><button type="button" data-loop="one">Around 1</button><button type="button" data-loop="infinity">Around ∞</button></div>
 <div class="path-row"><span id="loop-path" aria-live="polite"></span><div><button type="button" id="loop-back">Undo</button><button type="button" id="loop-clear">Clear</button></div></div>
@@ -206,7 +217,7 @@
 <section class="section" id="appearance"><h2>Appearance</h2><label class="rangehead" for="twist">Visual twist <output for="twist" id="twistval">100%</output></label><input type="range" id="twist" min="0" max="100" step="2" value="100">
 <div class="toggles"><label><input type="checkbox" id="trace" checked>Gold trace</label><label><input type="checkbox" id="labels" checked>Site labels</label></div></section>
 </aside></div>
-<div class="under"><div><span class="kicker">MODEL READING</span><p id="formula"></p><p class="note" id="foot"></p><p id="period-value" hidden></p><div class="model-links"><a id="principles-link" href="#principles">Follow a marked prime into abc, Vojta, and GRH</a><a id="base-link" href="#base">Explore the base, fibers &amp; legs</a><a id="comparison-link" href="#comparison">Explore the Legendre comparison</a></div></div><div class="views"><label for="view">Camera</label><div class="select small"><select id="view"><option value="perspective">Perspective</option><option value="front">Front</option><option value="top">Top</option></select></div><button type="button" id="capture" class="textbtn">Save image</button></div></div>
+<div class="under"><div><span class="kicker">MODEL READING</span><p id="formula"></p><p class="note" id="foot"></p><p id="period-value" hidden></p><div class="model-links"><a id="principles-link" href="#principles">Compare a prime in three different questions</a><a id="base-link" href="#base">Explore the base, fibers &amp; legs</a><a id="comparison-link" href="#comparison">Explore the Legendre comparison</a></div></div><div class="views"><label for="view">Camera</label><div class="select small"><select id="view"><option value="perspective">Perspective</option><option value="front">Front</option><option value="top">Top</option></select></div><button type="button" id="capture" class="textbtn">Save image</button></div></div>
 <section class="experiment" id="prime-results" hidden>
 <h2 id="prime-result-title"></h2><p id="prime-global-question"></p>
 <dl id="prime-numbers"></dl>
@@ -217,12 +228,12 @@
 </section>
 <section class="experiment" id="fiber-experiment" hidden>
 <div class="probe-head"><div><span class="kicker">ARITHMETIC DESCENT</span><h2>One complex torus, two arithmetic forms</h2><p>The curves y² = d·z(z − 1)(z − λ) become isomorphic over ℂ. These counts and descent tests always use the original Legendre fiber. Change d to see whether a finite prime distinguishes the two forms.</p></div>
-<div class="probe-fields"><label>Prime<div class="select small"><select id="probe-prime"><option>7</option><option>11</option><option>13</option><option>17</option><option>31</option></select></div></label><label>Quadratic twist<div class="select small"><select id="curve-twist"><option value="1">d = +1</option><option value="-1">d = −1</option></select></div></label></div></div>
+<div class="probe-fields"><label>Prime<div class="select small"><select id="probe-prime"><option>2</option><option>3</option><option>5</option><option selected>7</option><option>11</option><option>13</option><option>17</option><option>31</option></select></div></label><label>Quadratic twist<div class="select small"><select id="curve-twist"><option value="1">d = +1</option><option value="-1">d = −1</option></select></div></label></div></div>
 <div class="numbers" aria-live="polite"><div><small>Points, including infinity</small><strong id="point-count"></strong></div><div><small>Frobenius trace</small><strong id="frob-trace"></strong></div><div><small>Characteristic polynomial</small><strong id="frob-polynomial"></strong></div></div><p class="control-note" id="fiber-detail"></p>
 <section class="unit-check"><h3>Recover Frobenius from a period</h3><p id="unit-explanation"></p><div id="unit-roots"><div class="numbers"><div><small>Period calculation</small><strong id="period-root"></strong></div><div><small>Independent point-count calculation</small><strong id="count-root"></strong></div></div><p id="period-terms"></p></div></section>
 <details id="descent"><summary>Reconstruct a quadratic twist from four probes</summary><p>Fix λ = 3/128 and allow quadratic characters unramified outside 2, 3, 5 and infinity. Each checked prime supplies the trace of the selected arithmetic form as a simulated observation. The surviving squareclasses agree with every observation.</p><div class="checks"><label><input type="checkbox" value="7">7</label><label><input type="checkbox" value="13">13</label><label><input type="checkbox" value="17">17</label><label><input type="checkbox" value="31">31</label></div><div aria-live="polite"><strong id="descent-count"></strong> squareclasses survive<p id="survivors"></p></div></details>
 </section>
-<section id="ledger" class="ledger" hidden><div><span class="kicker">EXACT ARITHMETIC</span><h2>Local balance</h2><p>For the comparison diag(x, 1 − x), these are the log absolute values of its determinant x(1 − x). Positive and negative terms balance across all places.</p></div><div id="balance"></div></section>
+<section id="ledger" class="ledger" hidden><div><span class="kicker">EXACT ARITHMETIC</span><h2>Local balance</h2><p>For the example matrix diag(x, 1 − x), the ledger measures its determinant x(1 − x) at every absolute value of ℚ. With |p|ₚ = 1/p, the finite contributions and the ordinary real contribution add to zero after taking logarithms.</p></div><div id="balance"></div></section>
 </main>
 <main id="research" hidden><div class="headrow"><div><div class="kicker">RESEARCH NOTES</div><h1>What the models show</h1></div><p>Research snapshot<br><time datetime="2026-12-10">10 December 2026</time></p></div>
 <div class="researchgrid"><article>
@@ -237,10 +248,10 @@
 <p>The cutaway shell is a map for a question. The weave represents the whole object. Following a copper thread picks out one place where you can inspect the comparison rule. The blue surface gives each place an address in the drawing. Its size and curvature carry no mathematical value.</p>
 <p>In the classical model that question has an answer you can check. The rule multiplies by <i>t</i>(<i>t</i> − 1). At <i>t</i> = 1, one factor vanishes once. The marked place is a leg, and the number +1 records what happens there.</p>
 <a class="jump" href="#base">Read the shell</a> <a class="jump" href="#base/legs">Inspect the classical legs</a>
-<h2>What can a prime contribute to a global question?</h2><p>For 3 + 125 = 128, the prime 5 contributes once to the radical. The rational point 3/128 meets the boundary 1 at that prime to depth three. Truncating the depth gives the same log 5 term in Vojta’s count. In a Dirichlet L-function, 5 instead supplies a factor determined by a character. These statements give the marked places precise meanings and keep the proposed absolute comparison open.</p><a class="jump" href="#principles">Follow a prime through the three readings</a>
-<h2>Where a physical measurement enters</h2><p>On an ideal pendulum, the release angle selects a Legendre curve. The bob’s angle and velocity trace an oval on that curve, and its period predicts a time you can measure. This is where the viewer predicts a measurable quantity, the duration of one full swing. In the shell scene, distances are simply chosen to make the marked places visible.</p><a class="jump" href="#base/pendulum">Explore the physical pendulum</a><h2>Where the definition is missing</h2><p>Levent Alpöge’s December 7, 2026 announcement names a candidate notion of absolute shtuki. The accompanying archive of 41 Lean statement files leaves its definition unspecified. A candidate needs to say what carries the global data, what transforms it, and how to compare the two away from finitely many marked places.</p>
-<h2>A candidate worth testing</h2><p>A reconstruction hosted by Michael Rubinstein studies lattices of differentials with norms at finite and infinite places. A determinant degree combines these local measurements. To turn that outline into a shtuka one would have to construct the actual comparison operator and show how its local defects are constrained. The product formula alone gives no height bound.</p>
-<p>José Brox explores a route through cyclotomic geometry, and now also investigates Scholze’s suggestion of an arithmetic base with differentials. His December 10 checkpoint still leaves the global identification and an independent degree bound open. The gold trace marks that uncertainty.</p>
+<h2>What can a prime contribute to a global question?</h2><p>For 3 + 125 = 128, the prime 5 contributes once to the radical. The rational point 3/128 meets the boundary 1 at that prime to depth three. Truncating the depth gives the same log 5 term in Vojta’s count. In the displayed Dirichlet L-function, 5 supplies a factor determined by a character. These statements give the marked places precise meanings and keep the proposed absolute comparison open.</p><a class="jump" href="#principles">Follow a prime through the three readings</a>
+<h2>Where a physical measurement enters</h2><p>On an ideal pendulum, the release angle selects a Legendre curve. The bob’s angle and velocity trace an oval on that curve, and its period predicts a time you can measure. This is where the viewer predicts a measurable quantity, the duration of one full swing. In the shell scene, distances are simply chosen to make the marked places visible.</p><a class="jump" href="#base/pendulum">Explore the physical pendulum</a><h2>Where the definition is missing</h2><p>Levent Alpöge’s December 7, 2026 announcement names a candidate notion of absolute shtuki. The accompanying archive of 41 Lean statement files leaves its definition unspecified. The classical theory supplies a comparison away from specified legs. Which base, comparison, and marked places would serve that role in the proposed absolute theory remains open.</p>
+<h2>A candidate worth testing</h2><p>An independent reconstruction commissioned by Michael Rubinstein studies lattices of differentials with norms at finite and infinite places. A determinant degree combines these local measurements. To turn that outline into a shtuka one would have to construct the actual comparison operator and show how its local defects are constrained. The product formula alone gives no height bound.</p>
+<p>José Brox explores a route through cyclotomic geometry, and now also investigates Scholze’s suggestion of an arithmetic base with differentials. His December 10 checkpoint still leaves the global identification and an independent degree bound open. The dashed trace on the woven portrait marks that uncertainty.</p>
 <h2>A finite and infinite comparison we can check</h2>
 <p>The degree-three quotient in the viewer pulls a differential on the target back to the source. At prime 3 the integral differential lands in a sublattice of index three. Integrating the squared norm of the same differential over the complex tori gives a target-to-source ratio of three in the integral frames. Switching to the coordinates printed in the equations changes that ratio to ¾. Both readings come from the same map.</p>
 <a class="jump" href="#comparison/norms">Compare the two measurements</a>
@@ -253,4 +264,4 @@
 <a class="jump" href="#arithmetic">Inspect the prime contacts</a></article><section class="sources"><h2>Sources</h2><div id="sources"></div></section></div></main>
 <footer><span>Shtuka Observatory</span><a href="#research">Evidence &amp; sources</a><a href="https://github.com/cole-dexter/absolute-shtuka">Project on GitHub</a></footer>
 <noscript><p>This interactive guide uses JavaScript to draw and move its models. <a href="https://github.com/cole-dexter/absolute-shtuka#readme">Read the illustrated introduction on GitHub.</a></p></noscript>
-<script type="module" src="./app.js?v=base-ks"></script></body></html>
+<script type="module" src="./app.js?v=accuracy-1"></script></body></html>

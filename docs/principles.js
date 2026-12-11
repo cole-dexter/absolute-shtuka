@@ -1,6 +1,6 @@
 // Each preset is a reduced point x=a/c of P¹(Q) with 1−x=b/c.
 // The Dirichlet character is fixed across triples; only the displayed primes vary.
-import {arithmeticModel, triples} from './models.js';
+import {arithmeticModel, triples} from './models.js?v=accuracy-1';
 
 function reducedFraction(n, d) {
   let a = n, b = d;
@@ -48,14 +48,9 @@ export function principleModel(tripleIndex = 0, includeSeven = false) {
     throw new RangeError('Choose a listed coprime triple.');
   }
   const triple = triples[tripleIndex];
-  const [a,b,c] = triple;
-  const contacts = arithmeticModel(tripleIndex);
-  const support = contacts.labels.map((label,i) => {
-    const p = Number(label);
-    // For a reduced triple exactly one of a, b, c is divisible by p.
-    const boundary = a % p === 0 ? '0' : b % p === 0 ? '1' : '∞';
-    return primeData(p, boundary, contacts.orders[i]);
-  });
+  const [a,,c] = triple;
+  const support = arithmeticModel(tripleIndex).contacts.map(({p, boundary, depth}) =>
+    primeData(p, boundary, depth));
   const entries = [...support];
   if (includeSeven && !support.some(({place})=>place.p === 7)) {
     entries.push(primeData(7, null, 0));
@@ -66,6 +61,9 @@ export function principleModel(tripleIndex = 0, includeSeven = false) {
     triple: [...triple], places,
     radical: places.reduce((product,place)=>product*place.radicalFactor,1),
     height: Math.max(a,c), logHeight: Math.log(Math.max(a,c)),
+    // h([x:1]) = Σ log max(1, |x|ᵥ). The reduced denominator supplies
+    // every finite term. Our positive triples have 0 < a/c < 1 at the real place.
+    realHeightTerm: Math.log(Math.max(1, a/c)),
     truncatedCount: places.reduce((total,place)=>total+place.count,0),
     fullCount: places.reduce((total,place)=>total+place.fullCount,0),
     supportEulerProduct: eulerProduct(support), eulerProduct: eulerProduct(entries)

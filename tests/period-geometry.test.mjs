@@ -1,6 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {buildPeriodGeometry} from '../docs/period-geometry.js';
+import {periodRatio} from '../docs/legendre.js';
+import {quotientFiber} from '../docs/isogeny.js';
 
 test('stereographic period tori are finite, indexed, and seam-closed',()=>{
   // This interval includes Im τ for λ=3/128, 1/9 and 1/81.
@@ -43,5 +45,24 @@ test('projected chart preserves the period ratio of the two coordinate tangent l
     const ratio=120*Math.hypot(...b)/(72*Math.hypot(...a));
     assert.ok(Math.abs(ratio-tau)<.02);
     assert.ok(Math.abs(a.reduce((sum,x,i)=>sum+x*b[i],0))/(Math.hypot(...a)*Math.hypot(...b))<.001);
+  }
+});
+
+test('every source and displayed quotient recovers the marked modulus from its actual torus silhouette',()=>{
+  for (const lambda of [3/128,1/9,1/81]) {
+    for (const kernel of ['original','real','imaginary']) {
+      const {ratio} = quotientFiber(periodRatio(lambda),3,kernel);
+      const {positions} = buildPeriodGeometry({tau:ratio,showTrace:false});
+      // At the two equators the Euclidean distances to the center are
+      // R+r and R−r. For a stereographic product torus R/r=√(1+Im(τ)²).
+      // Rotation and the uniform fit to camera cancel in this ratio.
+      const distanceAt = row => {
+        const k = 3*120*row;
+        return Math.hypot(positions[k],positions[k+1],positions[k+2]);
+      };
+      const far = distanceAt(18), near = distanceAt(54);
+      const aspect = (far+near)/(far-near);
+      assert.ok(Math.abs(Math.sqrt(aspect**2-1)-ratio) < 3e-6);
+    }
   }
 });

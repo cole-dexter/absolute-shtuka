@@ -103,6 +103,9 @@ test('algebraic 3-isogeny sends the default fiber to 27/32 and has the displayed
   assert.deepEqual(dual.target,source);
   assert.deepEqual(degreeThreeParameters(25n,-5n),degreeThreeParameters(-5n));
   const [a,c] = source, [z,w] = kernelX;
+  // The two kernel points are conjugate over Q(√−6), although their
+  // subgroup (and hence its quotient) is rational over Q.
+  assert.equal(z*(z-w)*(z*c-a*w)*1152n**2n,-6n*25n**2n*w**3n*c);
   // Clear denominators in the Legendre 3-division polynomial at the selected point.
   assert.equal(3n*z**4n*c**2n - 4n*(c+a)*z**3n*w*c + 6n*a*z**2n*w**2n*c - a**2n*w**4n,0n);
   assert.ok(Math.abs(periodRatio(27/32) - periodRatio(3/128)/3) < 1e-13);

@@ -35,6 +35,7 @@ export function createNavigationMotion() {
     if (active && active !== document.body && active !== main && active !== intent.link && active !== intent.focus) return;
     const experiment = {
       '#research/height': '#height-window > details > summary',
+      '#observatory/local': '#local-leg > summary',
       '#comparison/hodge': '.hodge-tilt > summary',
       '#comparison/norms': '.isogeny-comparison > summary'
     }[intent.hash];

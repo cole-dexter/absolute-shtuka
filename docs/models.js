@@ -16,29 +16,28 @@ export const sources = [
 
 export const modes = {
   absolute: {
-    title:'Absolute shtuka', status:'Conjectural interpretation',
-    text:'Imagine recording which values count as integral at each prime. The weave pictures these local records together. The gold trace stands for a proposed rule comparing the object with a transformed copy.',
-    labels:['A','B','C'], names:['First marked site','Second marked site','Third marked site'],
-    orders:[1,1,1],
-    details:['This mark indicates a place to inspect. A comparison could carry the allowed values here onto a smaller grid.','Here the same comparison could have a different effect on the local data. The distance between the marks is a drawing choice.','This is the third site chosen for this sculpture. The drawing uses three to make them easy to follow.'],
-    formula:'Local lattices · global comparison?',
-    foot:'The loop, its twist, and the three branches are drawing choices. Try changing the visual twist and watching what happens to the marked sites.'
+    title:'Absolute shtuka', status:'Illustration of a proposed object',
+    text:'The weave pictures data that a global comparison might relate. The dashed gold thread marks the missing rule. Following any one strand gives you a question to ask about the construction.',
+    labels:['A','B','C'], names:['A · Where is the base?','B · What changes at a place?','C · How do the places fit together?'],
+    details:['A base gives the data an address. Scholze suggests a richer arithmetic base over which one could measure how a family changes. The punctured parameter sphere in the Legendre experiment is a base where we can already do this calculation.', 'A marked point is where a comparison may change a lattice. In the p-adic leg experiment, one more power of a local parameter adds one order of vanishing. The proposed absolute construction has no published list of such points.', 'A global rule must say how the local data fit together. For the specific degree-three map in the Legendre model, we can compare measurements at finite primes with the complex area. Extending that calculation to the proposed object is open.'],
+    formula:'Base → local data → global comparison?',
+    foot:'A, B and C are three questions pinned to the drawing. Their positions, the twist and the number of branches are design choices. The public announcement assigns them no numerical orders.'
   },
   comparison: {
-    title:'Legendre comparison', status:'Exact complex fiber · projected to 3D',
-    text:'One value of λ selects the elliptic curve drawn here as a torus. The teal and copper loops mark its two basic winding directions. Take λ around a missing value and watch how the gold loop returns.',
+    title:'Legendre comparison', status:'Complex elliptic curve · conformal model',
+    text:'A value of λ selects the source elliptic curve. Teal and copper mark two basic cycles on the displayed torus. Move the source parameter around a puncture to transport a cycle, or choose a subgroup to see its image on the quotient.',
     labels:[], names:[], orders:[], details:[],
     formula:'Eλ(ℂ) ≅ ℂ / (ℤ + τℤ)',
-    foot:'The pair (a, b) counts windings along A and B. The torus proportions come from the computed period ratio. The mesh projects a product of circles from four dimensions into three.'
+    foot:'The period ratio fixes the complex shape in the chosen basis. The 3D drawing preserves angles. Lengths measured on the screen depend on the projection and camera.'
   },
   classical: {
-    title:'Function-field shtuka',status:'Defined example',
-    text:'Work in arithmetic modulo 5. At each place on the curve, the comparison multiplies a local value by f. The marked places show where this multiplier has a zero or a pole.',
+    title:'Function-field shtuka',status:'Rank-one shtuka · projective line over 𝔽₅',
+    text:'Start with the trivial line bundle on the projective t-line over 𝔽₅. Multiplication by f compares its Frobenius pullback with itself. The map is an isomorphism away from 0, 1 and ∞. These three places are the legs.',
     labels:['0','1','∞'],names:['Zero at t = 0','Zero at t = 1','Pole at infinity'],
     orders:[1,1,-2],
     details:['A simple zero contributes +1. Multiplication by f is invertible on the punctured neighborhood.','The factor t − 1 contributes a second simple zero.','With local coordinate u = 1/t, the leading term has order −2. The three signed orders sum to zero.'],
     formula:'div(f) = [0] + [1] − 2[∞]',
-    foot:'Signed orders are exact. Branch direction and length encode sign and size. The base is Spec 𝔽₅, where the parameter Frobenius is the identity.'
+    foot:'Frobenius raises coefficients to the fifth power and fixes t. Here every coefficient in 𝔽₅ stays fixed. The sculpture records the signed orders.'
   },
   arithmetic: {
     title:'Arithmetic contacts',status:'Computed example',
@@ -63,11 +62,11 @@ export function arithmeticModel(id){
    return {name:'p = '+p,value:-exp*Math.log(p),exp};
  });
  logs.push({name:'Real place',value:Math.log(a*b/(c*c)),exp:null});
- return {...modes.arithmetic, logs, labels:values.map(v=>String(v.p)), names:values.map(v=>'Prime '+v.p+' · boundary '+v.boundary), orders:values.map(v=>v.depth),
+ return {...modes.arithmetic, contacts:values, logs, labels:values.map(v=>String(v.p)), names:values.map(v=>'Prime '+v.p+' · boundary '+v.boundary), orders:values.map(v=>v.depth),
    // At each contact prime, a²+ab+b² is a unit. Thus v_p(j) follows
    // from j = 2^8 (a²+ab+b²)^3 / (abc)^2 even at the prime 2.
    jOrders:values.map(({p,depth})=>(p===2?8:0)-2*depth),
-   details:values.map(v=>'For x = '+a+'/'+c+', the local coordinate '+v.local+' has '+v.depth+' '+(v.depth===1?'factor':'factors')+' of '+v.p+' in its reduced numerator. This gives contact depth '+v.depth+' at '+v.boundary+'.'),
+   details:values.map(v=>'For x = '+a+'/'+c+', the local coordinate '+v.local+' has '+v.depth+' '+(v.depth===1?'factor':'factors')+' of '+v.p+' in its reduced numerator. This gives contact depth '+v.depth+' at '+v.boundary+'.'+(v.boundary==='∞'?' Here ∞ is the boundary point reached by reducing x modulo '+v.p+'. The real place is a separate entry in Local balance.':'')),
    formula:a+' + '+b+' = '+c+'   ·   rad(abc) = '+primes.reduce((x,y)=>x*y,1),foot:modes.arithmetic.foot
  };
 }

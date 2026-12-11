@@ -5,33 +5,34 @@ function station(id, pin, name, status, text, links) {
     links: links.map(([href, label]) => ({href, label}))};
 }
 
-export const unifiedOverview = station('whole', '', 'The whole model', 'Conceptual synthesis',
-  'Start at the weave. Follow a dashed thread to a place on the rim where you could inspect the proposed object. The solid paths carry one example, λ = 3/128, into different calculations. Tap a small ring or choose a part from the list to move closer.',
-  [['#tour', 'Take the guided tour'], ['#research', 'Read the evidence']]);
+export const unifiedOverview = station('whole', '', 'The whole model', 'Worked examples and visual analogies',
+  'The weave and dashed threads picture the open arithmetic question. Follow the solid gold paths to see what the fraction 3/128 actually determines. The turquoise path reaches a pendulum with the matching energy. Choose a station to inspect a connection.',
+  [['#tour', 'Take the guided tour'], ['#comparison/hodge', 'Move a differential on a known family'],
+   ['#comparison/norms', 'Compare integral and complex measurements'], ['#research/height', 'Hold four prime readings fixed'], ['#research', 'Read the evidence']]);
 
 export const unifiedStations = [
-  station('weave', 'W', 'The woven center', 'Proposed structure',
-    'Each strand pictures data seen at one place. The gold trace imagines a single rule that compares those data across the whole object. Its path through the weave is a drawing choice. A definition would need to specify how the rule acts at each place.',
+  station('weave', 'W', 'The woven center', 'Interpretive sculpture',
+    'The weave stands for data belonging to one imagined global object. The dashed copper trace pictures a comparison with a transformed copy. Its action on the data is still unknown. The number of strands, the twist and the paths out to the rim are choices for the sculpture.',
     [['#observatory', 'Inspect the original weave'], ['#research', 'Read about the proposal']]),
   station('shell', 'S', 'A place on the shell', 'Visual analogy',
-    'The shell gives places visible addresses. Scholze suggests that the arithmetic base itself should carry a way to measure infinitesimal change. Its geometry is open. For a base we understand, move along the Legendre parameter line and watch what happens to a differential on the fiber.',
+    'The shell gives each illustrated place an address. Scholze suggests a richer arithmetic base where one could measure infinitesimal change. Its geometry is open. Try this on a known base by moving along the Legendre parameter line and measuring what happens to a differential on its elliptic curve.',
     [['#base', 'Read the shell cutaway'], ['#comparison/hodge', 'See a change on a known base'], ['#tour/shell-contacts', 'Follow one contact']]),
   station('classical', 't', 'The classical legs', 'Defined example',
-    'Over the field of five elements, the rule multiplies by t(t − 1). It has simple zeros at 0 and 1 and a double pole at infinity. The three signed orders are +1, +1 and −2. Doubling the multiplier keeps all three marks while changing the rule.',
+    'These legs are three marked points of a projective line over the field of five elements. Each ring marks a point where the comparison on a line bundle may change integral sections. For the multiplier t(t − 1), the two zeros give orders +1, +1 and the pole at infinity gives −2. The signed stacks show those orders.',
     [['#base/legs', 'Inspect the three places'], ['#classical', 'Compare the two rules']]),
   station('primes', 'p', 'The prime contacts', 'Exact arithmetic',
-    'The triple 3 + 125 = 128 gives the point 3/128. The stacks at 2, 3 and 5 record contact depths 7, 1 and 3. Both the abc radical and Vojta’s truncated count register 5 once. In the GRH example a separate input, a character, assigns a sign to 5.',
+    'The three stacks show how 3/128 meets the boundary at primes 2, 3 and 5, with depths 7, 1 and 3. The gold wire leaves their common strip because the full input triple selects the elliptic curve. Try a different triple with these same depths and the same point count at 7.',
     [['#principles/abc?p=5', 'Count 5 in abc'], ['#principles/vojta?p=5', 'Read its contact depth'], ['#principles/grh?p=5', 'Read its Euler factor'], ['#research/height', 'Hold four prime readings fixed']]),
   station('fiber', 'E', 'The complex torus', 'Geometric projection',
-    'Use λ = 3/128 as the address of an elliptic curve. Its complex points form a torus with two independent directions and period ratio τ ≈ 2.07353i. We draw it using four real coordinates. The fourth-coordinate control turns that representation before projection into 3D. The two loops keep their identities.',
-    [['#base/family?lambda=3/128', 'See the curve over its parameter'], ['#tour/transport-cycle', 'Transport a loop']]),
+    'At λ = 3/128, the complex points of the elliptic curve form a real surface with two independent cycles. Their marked period ratio is τ ≈ 2.07353i. The 4D control turns a particular embedding of this torus before projection into 3D. To change the fiber itself, move its parameter in the family.',
+    [['#base/family?lambda=3/128', 'See the curve over its parameter'], ['#tour/transport-cycle', 'Transport a loop'], ['#comparison/hodge', 'Measure a first-order change']]),
   station('quotient', 'E′', 'The degree-three quotient', 'Exact map',
-    'Identify points separated by one third of the B period. This maps the source torus onto a second one with parameter 27/32 on the chosen branch. The B loop winds three times around its image. On the parameter line, a separate tangent calculation sends one source tick to three target ticks.',
+    'Identify points separated by one third of the B period. On this branch the target has parameter 27/32, and the B loop winds three times around its image. The two curves have different rational parameters but the same marked equation modulo 7. Both reduction paths reach the gold bead for their shared point at infinity.',
     [['#tour/cyclic-quotient', 'Construct the quotient'], ['#comparison/rulers', 'Check the tangent rulers'], ['#comparison/norms', 'Measure a differential on the fiber']]),
   station('frobenius', '7', 'Reduction at seven', 'Finite-field calculation',
-    'Read the source equation modulo 7. It has 12 points including infinity, giving Frobenius trace 7 + 1 − 12 = −4. Its twist by −1 has 4 points and trace +4. The sign change uses the same character value, −1 at 7, that enters the separate Dirichlet Euler factor.',
-    [['#tour/arithmetic-twist', 'Count both curves'], ['#principles/grh?p=7&extra=7', 'Inspect the factor at 7'], ['#tour/reconstruct-twist', 'Reconstruct the twist']]),
+    'Both rational curve equations reduce to y² = x(x − 1)(x − 5) at 7. Their gold paths meet at its point at infinity. Count 12 beads on the upper ring to get Frobenius trace 7 + 1 − 12 = −4. The lower ring tallies a separate quadratic twist, with 4 points and trace +4. Bead positions are a way to count.',
+    [['#tour/arithmetic-twist', 'Count both arithmetic forms'], ['#comparison/norms', 'Inspect the quotient at 7'], ['#principles/grh?p=7&extra=7', 'Inspect the factor at 7'], ['#tour/reconstruct-twist', 'Reconstruct the twist']]),
   station('pendulum', 'θ', 'The physical pendulum', 'Physical model',
-    'Release an ideal pendulum from about 17.6° to select λ = 3/128. Its angle and velocity determine a point on the bounded real oval of the very same elliptic curve. During one full swing the point goes around the oval twice. This path connects a measurement to the model through its energy equation.',
+    'Release an ideal pendulum from rest at about 17.6° to select λ = 3/128. Its angle and velocity give a point on the bounded real oval of that elliptic curve. One complete swing traces the oval twice. The turquoise link follows this energy equation. The pendulum supplies a physical example of the curve.',
     [['#base/pendulum?lambda=3/128', 'Play the matching swing']])
 ];

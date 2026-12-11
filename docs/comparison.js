@@ -5,7 +5,7 @@ import {buildPeriodGeometry} from './period-geometry.js';
 import {degreeThreeParameters, quotientFiber, transportKernel} from './isogeny.js';
 import {frobeniusProbe, unitRootComparison} from './frobenius.js';
 import {candidatesAfterPrimes} from './descent.js';
-import {triples} from './models.js?v=legendre-1';
+import {triples} from './models.js?v=accuracy-1';
 
 const $ = id => document.getElementById(id);
 const symbols = {zero:'0', one:'1', infinity:'∞'};
@@ -49,7 +49,7 @@ export function createComparison(repaint) {
       ? 'Degree 3. '+kernelMap+' Source ('+v.join(', ')+') maps to '+target.multiplicity+' × ('+target.primitive.join(', ')+'). Gold traces the primitive image once.'
       : 'A degree-three quotient identifies points in groups of three. The selector offers two of the four possible groups of shifts, one along A and one along B.';
     if (target.kernel==='imaginary' && BigInt(numerator)*rationalExample.source[1] === BigInt(denominator)*rationalExample.source[0]) {
-      $('isogeny-detail').textContent += ' On this branch the algebraic quotient gives λ′ = '+rationalExample.target.join('/')+' exactly, with kernel x-coordinate '+rationalExample.kernelX.join('/')+'.';
+      $('isogeny-detail').textContent += ' The exact target is λ′ = '+rationalExample.target.join('/')+'. The two nonzero kernel points share z = '+rationalExample.kernelX.join('/')+' and have conjugate coordinates over ℚ(√−6). Their subgroup defines the quotient over ℚ.';
     }
     $('matrix-value').textContent = '[ '+a[0]+'   '+b[0]+' ]\n[ '+a[1]+'   '+b[1]+' ]';
     const matrix = [[a[0],b[0]],[a[1],b[1]]];
@@ -87,6 +87,14 @@ export function createComparison(repaint) {
     const p = Number($('probe-prime').value);
     const d = Number($('curve-twist').value);
     const sample = frobeniusProbe(a,c,p,d);
+    if (!sample.good) {
+      for (const id of ['point-count','frob-trace','frob-polynomial']) $(id).textContent = '—';
+      $('fiber-detail').textContent = sample.reason;
+      $('unit-roots').hidden = true;
+      $('unit-explanation').textContent = 'This calculation needs a smooth elliptic fiber in odd characteristic. Choose a prime of good reduction to compare a period with its point count.';
+      refreshDescent();
+      return;
+    }
     $('point-count').textContent = sample.points;
     $('frob-trace').textContent = sample.trace;
     $('frob-polynomial').textContent = 'T² '+(sample.trace===0?'':(sample.trace>0?'− ':'+ ')+Math.abs(sample.trace)+'T ')+'+ '+p;
@@ -94,7 +102,7 @@ export function createComparison(repaint) {
     const roots = unitRootComparison(sample);
     $('unit-roots').hidden = !roots;
     $('unit-explanation').textContent = roots
-      ? 'One calculation uses a period of the curve. The other uses the point count. Compare the two residues below. They give the unit root of the Frobenius polynomial to two base-'+p+' digits.'
+      ? 'One calculation uses a p-adic period of the source curve. The other uses its point count. Their residues give the unit root of the Frobenius polynomial to two base-'+p+' digits.'
       : 'At this prime both roots have positive p-adic valuation. The point count still gives the polynomial above. A comparison of unit roots is available at an ordinary prime.';
     if (roots) {
       $('period-root').textContent = roots.periodRoot+' mod '+roots.modulus;

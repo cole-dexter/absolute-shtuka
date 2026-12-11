@@ -58,3 +58,19 @@ test('the two inspection points track a physical bob and its double-covered oval
     assert.ok(a.paths.every(p=>p.points.every(v=>v.every(Number.isFinite))));
   }
 });
+
+test('the outlined bob is the actual bob a half-period later, and both select one curve point',()=>{
+  for(const phi of [0,37,90,180,272]) {
+    const now=buildPendulumGeometry({lambda:3/128,phase:phi});
+    const later=buildPendulumGeometry({lambda:3/128,phase:phi+180});
+    const ring=now.paths.find(path=>path.closed && path.radius===.013 && path.points.length===37);
+    const center=ring.points[0].map((value,k)=>(value+ring.points[18][k])/2);
+    center.forEach((v,k)=>close(v,later.anchors[0][k]));
+    now.anchors[1].forEach((v,k)=>close(v,later.anchors[1][k]));
+    // Turning points have no speed arrow; at the vertical both states
+    // occupy the same position and the two tangents point opposite ways.
+    const arrows=now.paths.filter(p=>!p.closed && p.points.length===3 && p.radius===.012);
+    assert.equal(arrows.length,phi%180===0?0:2);
+    if(phi===90) close(arrows[0].points[1][0]+arrows[1].points[1][0],2*center[0]);
+  }
+});

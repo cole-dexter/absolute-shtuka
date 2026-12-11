@@ -1,6 +1,6 @@
 // The three diagrams use Y up. Only the parameter points on the family sphere
 // have a canonical coordinate here; the spacing of separate objects is for reading.
-import {buildGeometry} from './geometry.js';
+import {buildWovenPortrait} from './geometry.js?v=accuracy-1';
 import {buildPeriodGeometry} from './period-geometry.js';
 import {periodRatio} from './legendre.js';
 
@@ -182,7 +182,7 @@ function family(lambda,chart) {
   const {normal,selected,anchors}=chart==='plane'?planarChart(mesh,lambda):sphericalChart(mesh,lambda);
   mesh.ball(selected,.055,ink.gold);
   mesh.wire(ring(selected,normal,.093),ink.gold,.011,true);
-  const fiber=buildPeriodGeometry({tau,cycle:[0,1],showTrace:true});
+  const fiber=buildPeriodGeometry({tau,showTrace:false});
   const center=[1.48,.55,.16], factor=.51;
   // Pick an actual point on the torus to attach the projection guide. Use the
   // regular surface vertices at its left rim; the 3-D line itself is symbolic.
@@ -200,39 +200,36 @@ function family(lambda,chart) {
   const [side]=tangentFrame(direction);
   const shoulder=sub(end,scale(direction,.11));
   mesh.wire([add(shoulder,scale(side,.045)),end,sub(shoulder,scale(side,.045))],ink.gold,.014);
-  // Mark the object at its upper rim, leaving the central hole free.
-  anchors.push(add(center,[.02,.60,0]));
+  // Use a sampled point on the upper rim so the fiber marker stays on the
+  // changing torus even when the selected real parameter is near a puncture.
+  const upperRim = fiber.paths[0].points.reduce((best,p)=>p[1]>best[1]?p:best);
+  anchors.push(add(center,scale(upperRim,factor)));
   return combine(mesh.finish(anchors),fiber,center,factor);
 }
 
 function legs() {
   const mesh=new SceneMesh(), anchors=[];
   const orders=[1,1,-2], up=[0,1,0];
-  // Three sampled local charts on the curve. They are spaced for comparison,
-  // with no continuous metric or order on F_5 implied by the baseline.
-  mesh.wire([[-2.15,0,0],[2.15,0,0]],ink.ocean,.012);
-  for(let i=0;i<orders.length;i++) {
-    const order=orders[i], color=order>0?ink.teal:ink.clay;
-    const x=(i-1)*1.65, base=[x,0,0], level=.65;
-    anchors.push(base);
-    for(const r of [.48,.57]) mesh.wire(ring(base,up,r),ink.pale,.012,true);
-    mesh.ball(base,.055,ink.pale);
-    // A local order is an integer. The bright hoops are a countable encoding
-    // of its absolute value; displacement above or below encodes its sign.
-    const point=(u,v)=>{
-      const radius=.085+.34*(1-u)**1.55+.032*sin(Math.PI*u);
-      return [x+radius*cos(turn*v),u*level*order,radius*sin(turn*v)];
-    };
-    for(let k=0;k<16;k++){
-      const strand=Array.from({length:23},(_,j)=>point(j/22,k/16));
-      mesh.wire(strand,k%4===0?color:ink.ocean,k%4===0?.014:.008);
+  // Each stack is the discrete chain of fractional ideals π^k O at ONE
+  // place. A unit in the comparison changes no level. Keep the three charts
+  // physically separate because the spacings between places carry no meaning.
+  for (const [i,order] of orders.entries()) {
+    const x = (i-1)*1.65, step = .65, radius = .38;
+    const color = order>0 ? ink.teal : ink.clay;
+    const at = k => [x,k*step,0];
+    anchors.push(at(0));
+    for (let k=-2; k<=2; k++) {
+      const moved = k*order>0 && Math.abs(k)<=Math.abs(order);
+      mesh.wire(ring(at(k),up,radius), k===0 ? ink.pale : moved ? color : ink.ocean,
+        k===0 ? .033 : moved ? .026 : .009,true);
     }
-    for(let j=0;j<Math.abs(order);j++) {
-      const u=(j+1)/Math.abs(order);
-      mesh.wire(ring([x,u*level*order,0],up,.15),color,.026,true);
-    }
-    mesh.ball([x,level*order,0],.057,color);
-    for(let k=0;k<8;k++) mesh.wire([point(0,k/8),[x+.56*cos(turn*k/8),0,.56*sin(turn*k/8)]],ink.ocean,.009);
+    // The attached arrow starts at O and ends at f O. The coordinates
+    // repeat along the whole filtration; only this one shift is highlighted.
+    const sign=Math.sign(order), y=step*order;
+    mesh.wire([[x-radius,0,0],[x-radius,y,0]],color,.024);
+    mesh.wire([[x-radius-.075,y-sign*.14,0],[x-radius,y,0],[x-radius+.075,y-sign*.14,0]],color,.019);
+    mesh.wire([[x+radius,-2*step,0],[x+radius,2*step,0]],ink.ocean,.006);
+    mesh.ball(at(0),.045,ink.pale);
   }
   return mesh.finish(anchors);
 }
@@ -266,14 +263,13 @@ function analogy(part, contact) {
   }
   // A second lip emphasizes that this is a cutaway rather than an opaque ball.
   mesh.wire(sample(96,t=>position(opening,t*turn,radius-.055)),shellColor(ink.rim),.013,true);
-  const fabric=buildGeometry({orders:[1,1,1]}), factor=.59;
-  const candidates=fabric.paths.filter(p=>!p.closed).flatMap(p=>p.points);
+  const fabric=buildWovenPortrait(), factor=.59;
+  const candidates=fabric.paths.filter(p=>p.role==='weave').flatMap(p=>p.points);
   const anchors=[];
   for(const [index,marker] of fabric.anchors.entries()){
-    const aim=unit(marker);
-    // The support starts at a sampled physical strand, not the annotation marker
-    // floating midway between the undeformed fiber and its drawn tip.
-    const tip=candidates.reduce((best,p)=>dot(p,aim)>dot(best,aim)?p:best,candidates[0]);
+    // The leader ends on the closest woven strand at this selected site.
+    // A dashed comparison curve carries different data from the fabric.
+    const tip=candidates.reduce((best,p)=>hypot(...sub(p,marker))<hypot(...sub(best,marker))?p:best);
     const source=scale(tip,factor), outward=unit(tip);
     const theta=Math.max(opening+.07,Math.acos(Math.max(-1,Math.min(1,dot(axis,outward)))));
     const azimuth=Math.atan2(dot(outward,v),dot(outward,u));

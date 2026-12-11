@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createScenePreparation} from '../docs/scene-preparation.js';
-import {buildGeometry} from '../docs/geometry.js';
+import {buildWovenPortrait} from '../docs/geometry.js';
 
 function harness() {
   const jobs = [];
@@ -66,7 +66,7 @@ test('worker transfers the woven example and its exact path order for the canvas
   await import('../docs/scene-worker.js');
   await scope.onmessage({data:'woven'});
   const prepared = await pending;
-  const direct = buildGeometry({orders:[1,1,1]});
+  const direct = buildWovenPortrait();
   assert.deepEqual(prepared.positions, direct.positions);
   assert.deepEqual(prepared.indices, direct.indices);
   assert.deepEqual(prepared.anchors, direct.anchors);

@@ -3,11 +3,14 @@
 const byId = id => document.getElementById(id);
 const read = id => byId(id).textContent.trim();
 
-function setValue(id, value, event = 'change') {
-  const field = byId(id);
+function setField(field, value, event) {
   if (field.value === String(value)) return;
   field.value = String(value);
   field.dispatchEvent(new Event(event, {bubbles: true}));
+}
+
+function setValue(id, value, event = 'change') {
+  setField(byId(id), value, event);
 }
 
 function check(field, value) {
@@ -31,12 +34,11 @@ function wait(ms, signal) {
 
 // These sliders regenerate the mesh. Sample the current time at most 24 times
 // per second, so a slow frame skips ahead instead of queuing expensive renders.
-function animateRange(id, end, duration, signal, reducedMotion) {
+function animateRange(field, end, duration, signal, reducedMotion) {
   if (signal.aborted) return Promise.resolve();
-  const field = byId(id);
   const start = Number(field.value);
   if (reducedMotion || start === end || typeof requestAnimationFrame !== 'function') {
-    setValue(id, end, 'input');
+    setField(field, end, 'input');
     return Promise.resolve();
   }
   const step = Number(field.step) || 1;
@@ -52,7 +54,7 @@ function animateRange(id, end, duration, signal, reducedMotion) {
       started ??= now;
       const elapsed = now - started;
       if (elapsed >= duration) {
-        setValue(id, end, 'input');
+        setField(field, end, 'input');
         finish();
         return;
       }
@@ -62,7 +64,7 @@ function animateRange(id, end, duration, signal, reducedMotion) {
         const p = elapsed / duration;
         const eased = p*p*(3 - 2*p);
         const value = min + step * Math.round((start + (end-start)*eased - min) / step);
-        setValue(id, value, 'input');
+        setField(field, value, 'input');
       }
       if (!signal.aborted) frame = requestAnimationFrame(draw);
     }
@@ -115,7 +117,8 @@ export function createTourActions({selectSite, clearSelection, focusSite, setTur
         setValue('base-chart', 'sphere');
       }
     }
-    if (['multiplier', 'contacts', 'radical', 'truncate', 'euler', 'loop', 'quotient', 'rulers', 'frobenius', 'descent'].includes(action)) {
+    const comparison = ['loop', 'quotient', 'rulers', 'hodge', 'norms', 'frobenius', 'descent'].includes(action);
+    if (comparison || ['multiplier', 'contacts', 'radical', 'truncate', 'euler'].includes(action)) {
       setValue('variant', 0);
     }
     if (action === 'contacts') {
@@ -125,15 +128,17 @@ export function createTourActions({selectSite, clearSelection, focusSite, setTur
     if (['radical', 'truncate', 'euler'].includes(action)) {
       check(byId('include-seven'), false);
     }
-    if (['loop', 'quotient', 'rulers', 'frobenius', 'descent'].includes(action)) {
+    if (comparison) {
       byId('loop-clear').click();
-      setValue('quotient-kernel', 'original');
+      setValue('quotient-kernel', ['rulers', 'hodge', 'norms'].includes(action) ? 'imaginary' : 'original');
       setValue('probe-prime', 7);
       setValue('curve-twist', 1);
       byId('descent').open = action === 'descent';
       if (action === 'descent') {
         for (const input of byId('descent').querySelectorAll('input')) check(input, false);
       }
+      if (action === 'hodge') setField(document.querySelector('.hodge-tilt input'), 0, 'input');
+      if (action === 'norms') setField(document.querySelector('.isogeny-comparison select'), 'minimal', 'change');
     }
   }
 
@@ -172,7 +177,7 @@ export function createTourActions({selectSite, clearSelection, focusSite, setTur
         await pause(2100);
         if (signal.aborted) return;
         report('Watch the torus while the rest of the scene stays still. The control turns its embedding in four dimensions before projecting it into three.');
-        await animateRange('unified-angle', 60, 1500, signal, reducedMotion);
+        await animateRange(byId('unified-angle'), 60, 1500, signal, reducedMotion);
         if (signal.aborted) return;
         await pause(900);
         if (signal.aborted) return;
@@ -180,7 +185,7 @@ export function createTourActions({selectSite, clearSelection, focusSite, setTur
         return 'The 4D view has turned '+byId('unified-angle').value+'°. The torus still has λ = 3/128. The dashed strands return, showing where a common comparison would have to explain the connections.';
       }
       case 'weave': {
-        await animateRange('twist', 20, 1400, signal, reducedMotion);
+        await animateRange(byId('twist'), 20, 1400, signal, reducedMotion);
         if (signal.aborted) return;
         return 'Visual twist '+read('twistval')+'. All three marks are still attached to the fabric.';
       }
@@ -190,7 +195,7 @@ export function createTourActions({selectSite, clearSelection, focusSite, setTur
         await pause(1900);
         if (signal.aborted) return;
         document.querySelector('[data-shell-part="shell"]').click();
-        report('The gridded shell supplies addresses. Its cutaway lets you see the object being inspected.');
+        report('The grid gives each place an address. A richer arithmetic base would also need a way to measure change. The round outline is a drawing choice.');
         await pause(1700);
         if (signal.aborted) return;
         document.querySelector('[data-shell-part="contact"]').click();
@@ -263,6 +268,20 @@ export function createTourActions({selectSite, clearSelection, focusSite, setTur
       case 'quotient':
         setValue('quotient-kernel', 'imaginary');
         return 'Gold image class '+read('class-value')+'. The B cycle winds three times around its image. On this branch λ′ = 27/32.';
+      case 'hodge': {
+        const slider = document.querySelector('.hodge-tilt input');
+        report('At zero tangent both first-order changes vanish. Watch each gold line as its base tangent grows to one local tick.');
+        await animateRange(slider, Number(slider.max), 1600, signal, reducedMotion);
+        if (signal.aborted) return;
+        return stop.result;
+      }
+      case 'norms': {
+        report('In integral units the pullback factor is 3. The target-to-source complex area ratio is also 3.');
+        await pause(1700);
+        if (signal.aborted) return;
+        setField(document.querySelector('.isogeny-comparison select'), 'legendre', 'change');
+        return stop.result;
+      }
       case 'frobenius': {
         const before = read('point-count'), trace = read('frob-trace');
         report('At 7 the original curve has '+before+' points and Frobenius trace '+trace+'.');

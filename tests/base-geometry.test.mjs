@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {buildBaseGeometry} from '../docs/base-geometry.js';
 import {buildPeriodGeometry} from '../docs/period-geometry.js';
 import {periodRatio} from '../docs/legendre.js';
+import {scalarTwistOverExtension} from '../docs/base-view.js';
 
 const roundNorm = p => Math.hypot(...p);
 const difference = (a,b) => a.map((v,i)=>v-b[i]);
@@ -44,7 +45,7 @@ test('changing the base parameter keeps punctures fixed and changes the conforma
     // On the marked real quadrant, the spherical angle from zero is 2 atan(λ).
     const angle=Math.atan2(dot(direction,one),dot(direction,zero));
     assert.ok(Math.abs(angle-2*Math.atan(lambda))<1e-10);
-    const fiber=buildPeriodGeometry({tau:periodRatio(lambda),cycle:[0,1]});
+    const fiber=buildPeriodGeometry({tau:periodRatio(lambda),showTrace:false});
     const start=g.positions.length-fiber.positions.length;
     const p=g.positions.subarray(start,start+3), q=fiber.positions.subarray(0,3);
     for(let j=0;j<fiber.positions.length;j+=2703){
@@ -55,12 +56,14 @@ test('changing the base parameter keeps punctures fixed and changes the conforma
   assert.throws(()=>buildBaseGeometry({scene:'other'}),RangeError);
 });
 
-test('local order glyphs distinguish two simple zeros and one double pole',()=>{
+test('disjoint local lattice stacks show the exact signed shifts from each local unit ring',()=>{
   const g=buildBaseGeometry({scene:'legs'});
   const hoops=g.paths.filter(p=>p.closed && p.radius===.026);
-  for(const [i,ys] of [[0,[.65]],[1,[.65]],[2,[-.65,-1.30]]]){
+  assert.equal(g.paths.filter(p=>p.closed && p.radius===.033).length,3);
+  assert.ok(g.paths.every(p => Math.max(...p.points.map(v=>v[0]))-Math.min(...p.points.map(v=>v[0])) < 1));
+  for(const [i,ys] of [[0,[.65]],[1,[.65]],[2,[-1.30,-.65]]]){
     const center=g.anchors[i];
-    const local=hoops.filter(p=>Math.abs(p.points[0][0]-center[0])<.3);
+    const local=hoops.filter(p=>Math.abs(p.points[0][0]-center[0])<.5);
     assert.deepEqual(local.map(p=>p.points[0][1]),ys);
   }
 });
@@ -75,13 +78,14 @@ test('the cutaway has three connectors from the sculpture to distinct points on 
     assert.ok(Math.abs(roundNorm(lead.points[1])-radius)<1e-10);
     assert.ok(roundNorm(lead.points[0])<radius-.3);
     // Each lead begins on an actual woven path, not a floating annotation.
-    assert.ok(g.paths.some(p=>p.points.length>4 && p.points.some(v=>roundNorm(difference(v,lead.points[0]))<1e-10)));
+    assert.ok(g.paths.some(p=>p.role==='weave' && p.points.some(v=>roundNorm(difference(v,lead.points[0]))<1e-10)));
   }
 });
 
 test('shell highlights retain all pick targets and distinguish the selected strand from the global trace',()=>{
   const original=buildBaseGeometry({scene:'analogy'});
-  const trace=g=>g.paths.find(path=>path.closed && Math.abs(path.radius-.014*.59)<1e-10).color;
+  const trace=g=>g.paths.find(path=>path.role==='proposed-comparison').color;
+  assert.ok(original.paths.filter(p=>p.role==='proposed-comparison').every(p=>!p.closed));
   const rim=g=>g.paths.find(path=>path.closed && path.radius===.026).color;
   const leads=g=>g.paths.filter(path=>path.points.length===2 && path.radius===.022).map(path=>path.color);
   const [copper]=leads(original);
@@ -111,10 +115,25 @@ test('the affine chart places λ proportionally between 0 and 1, omits infinity,
     const finitePunctures=planar.paths.filter(path=>path.closed && path.radius===.023);
     assert.equal(finitePunctures.length,2);
     assert.ok(planar.paths.some(path=>path.points.length===3 && path.points[1]===infinityGuide));
-    const fiber=buildPeriodGeometry({tau:periodRatio(lambda),cycle:[0,1]});
+    const fiber=buildPeriodGeometry({tau:periodRatio(lambda),showTrace:false});
     assert.deepEqual(planar.positions.subarray(-fiber.positions.length),sphere.positions.subarray(-fiber.positions.length));
     assert.deepEqual(planar.anchors[3],sphere.anchors[3]);
     assert.ok(planar.indices.every(i=>i<planar.positions.length/3));
   }
   assert.throws(()=>buildBaseGeometry({scene:'family',chart:'other'}),RangeError);
+});
+
+test('the scalar forms first become isomorphic over the quartic coefficient extension', () => {
+  for(let d=1; d<=12; d++) {
+    // In a cyclic group of order 5^d−1, 2 is a fourth power precisely
+    // if 2^((5^d−1)/4)=1. Compute it in F_5 with binary exponentiation.
+    let exponent=(5n**BigInt(d)-1n)/4n, value=1n, factor=2n;
+    while(exponent) {
+      if(exponent%2n) value=value*factor%5n;
+      factor=factor*factor%5n;
+      exponent/=2n;
+    }
+    assert.equal(scalarTwistOverExtension(d).isomorphic, value===1n);
+  }
+  assert.deepEqual([1,2,3,4].map(d=>scalarTwistOverExtension(d).multiplier),[2,4,3,1]);
 });

@@ -1,10 +1,10 @@
 // The wire paths are a spatial index of worked examples. A solid connection has
 // an explicit common parameter or calculation. Dashed bridges are analogies.
-import {SceneMesh} from './base-geometry.js';
-import {buildGeometry} from './geometry.js';
+import {SceneMesh} from './base-geometry.js?v=accuracy-1';
+import {buildGeometry} from './geometry.js?v=accuracy-1';
 import {periodRatio} from './legendre.js';
-import {pendulumSample} from './pendulum.js';
-import {principleModel} from './principles.js';
+import {pendulumSample} from './pendulum.js?v=accuracy-1';
+import {principleModel} from './principles.js?v=accuracy-1';
 import {frobeniusProbe} from './frobenius.js';
 import {createUnifiedFiber, drawUnifiedFiber} from './unified-projection.js?v=unified-2';
 
@@ -81,7 +81,7 @@ function fabricSpace(p){
   return add(coreCenter,[k*(p[0]*cos(angle)-p[1]*sin(angle)),k*(p[0]*sin(angle)+p[1]*cos(angle)),k*p[2]]);
 }
 let sourcePaths;
-function fabric(mesh,selected) {
+function fabric(mesh,selected,showConjecture) {
   if(!sourcePaths) {
     // Use the warp coordinates of the same band as the introductory sculpture.
     // Its local deformations are demonstrated separately in the classical view.
@@ -99,7 +99,7 @@ function fabric(mesh,selected) {
     return {point:add(warp(j,k),scale(normal,-.012)),normal};
   },shaded([.095,.29,.27],selected,'weave'));
   const trace=sourcePaths.at(-1);
-  let anchor;
+  const anchor=warp(2*Math.floor(warps.length/4),5*Math.round(steps*.54/5));
   const tips=[null,null], directions=[[-.64,.96,.1],[-.73,-.82,.50]];
   const best=[-Infinity,-Infinity];
   let crossIndex=0;
@@ -108,9 +108,15 @@ function fabric(mesh,selected) {
     if(!path.closed && crossIndex++%3)continue;
     const stride=path.closed?5:6;
     const points=path.points.filter((_,j)=>j%stride===0||j===path.points.length-1).map(fabricSpace);
-    const color=path===trace ? [.91,.65,.33] : path.closed ? [.30,.56,.52] : [.41,.65,.59];
-    mesh.wire(points,shaded(color,selected,'weave'),path===trace?.013:path.closed?.010:.011,path.closed);
-    if(path===trace)anchor=points[Math.round(points.length*.54)];
+    if(path===trace){
+      if(showConjecture){
+        const color=shaded(paint.copper,selected,'weave');
+        for(let j=0;j+3<points.length;j+=5)mesh.wire(points.slice(j,j+4),color,.013);
+      }
+    }else{
+      const color=path.closed ? [.30,.56,.52] : [.41,.65,.59];
+      mesh.wire(points,shaded(color,selected,'weave'),path.closed?.010:.011,path.closed);
+    }
     for(const p of points)for(let k=0;k<2;k++){
       const score=dot(sub(p,coreCenter),directions[k]);
       if(score>best[k]){tips[k]=p;best[k]=score;}
@@ -167,7 +173,9 @@ function mountingStrip(mesh,bases,selected,id) {
     const normal=add(scale(up,cos(turn*v)),scale(forward,sin(turn*v)));
     return {point:add(at(t),add(scale(up,.027*cos(turn*v)),scale(forward,.105*sin(turn*v)))),normal};
   },color);
-  mesh.wire(sample(32,t=>add(at(t*1.16-.08),[0,0,.098])),shaded(paint.rim,selected,id),.009);
+  const lip=sample(32,t=>add(at(t*1.16-.08),[0,0,.098]));
+  mesh.wire(lip,shaded(paint.rim,selected,id),.009);
+  return lip;
 }
 function classical(mesh,selected) {
   const metal=shaded(paint.ivory,selected,'classical');
@@ -194,7 +202,7 @@ function classical(mesh,selected) {
 
 function primeContacts(mesh,selected) {
   const bases=[[-1.58,-1.42,.18],[-1.20,-1.62,.25],[-.79,-1.74,.32]];
-  mountingStrip(mesh,bases,selected,'primes');
+  const strip=mountingStrip(mesh,bases,selected,'primes');
   places.forEach((place,i)=>{
     const base=bases[i], n=unit([-.57+.15*i,-.92,.35]), length=.19+.048*place.depth;
     const color=shaded(paint.teal,selected,'primes');
@@ -205,7 +213,10 @@ function primeContacts(mesh,selected) {
     }
     circle(mesh,base,n,.128,shaded(paint.amber,selected,'primes'),.021);
   });
-  return {entry:bases[0],exit:bases[2]};
+  // The triple selects λ. A single prime observation does not select the fiber.
+  const parameter=strip[23];
+  mesh.ball(parameter,.038,shaded(paint.amber,selected,'primes','fiber'));
+  return {entry:bases[0],parameter};
 }
 
 function probe(mesh,selected) {
@@ -220,7 +231,10 @@ function probe(mesh,selected) {
     ring(mesh,center,x,y,radius,color,.013);
     for(let k=0;k<current.points;k++) {
       const theta=turn*k/current.points;
-      mesh.ball(framePoint(center,x,y,radius*cos(theta),radius*sin(theta)),.032,color);
+      // Assign the identity O to the left bead on the untwisted ring.
+      const identity=d===1 && k===current.points/2;
+      mesh.ball(framePoint(center,x,y,radius*cos(theta),radius*sin(theta)),identity?.043:.032,
+        identity?shaded(paint.amber,selected,'frobenius','fiber','quotient'):color);
     }
   }
   const outer=framePoint(centers[0],x,y,-.24,0);
@@ -286,16 +300,29 @@ function stationary(selected,showConjecture) {
   const markPart=id=>assemblyParts.push({id,end:mesh.positions.length/3,pathEnd:mesh.paths.length});
   function draw(id,builder) {
     const start=mesh.positions.length;
-    const result=builder(mesh,selected);
+    const result=builder(mesh,selected,showConjecture);
     bounds[id]=stationBounds(mesh.positions,start);
     markPart(id);
     return result;
   }
   const {anchor,tips}=draw('weave',fabric), pads=draw('shell',shell);
-  const cls=draw('classical',classical), contacts=draw('primes',primeContacts), prime=contacts.exit;
+  const cls=draw('classical',classical), contacts=draw('primes',primeContacts), prime=contacts.parameter;
   const frob=draw('frobenius',probe), {bob,u}=draw('pendulum',physical);
   const quotient=createUnifiedFiber({angle:0,center:quotientCenter,scale:quotientScale,tau:tau/3});
   drawUnifiedFiber(mesh,quotient,{highlighted:selected==='quotient',muted:selected!=='whole' && selected!=='quotient',compact:true});
+  // The marked source and quotient have the same good reduction at 7:
+  // 3/128 ≡ 27/32 ≡ 5. Show both specializations of the rational identity
+  // when inspecting that connection. Surface inlays run from the rim to O.
+  const compareReductions=selected==='quotient' || selected==='frobenius';
+  let quotientOutlet;
+  if(compareReductions){
+    const inlay=sample(32,t=>{
+      const {point,normal}=quotient.sample(.24*(1-t),-.08*(1-t));
+      return add(point,scale(normal,.009*(1-t)));
+    });
+    quotientOutlet=inlay[0];
+    mesh.wire(inlay,shaded(paint.amber,selected,'quotient','frobenius'),.009);
+  }
   markPart('quotient');
   bounds.quotient={center:quotientCenter,radius:quotientScale*1.03};
   bounds.fiber={center:fiberCenter,radius:fiberScale*1.05};
@@ -308,7 +335,12 @@ function stationary(selected,showConjecture) {
     proposed(mesh,[pads[0],[-1.61,1.43,.01],[-1.60,1.85,-.05],cls],selected,'shell','classical');
     proposed(mesh,[pads[1],[-1.80,-1.21,.14],[-1.75,-1.31,.15],contacts.entry],selected,'shell','primes');
   }
-  if(showConjecture)markPart('leads');
+  if(compareReductions){
+    const controls=[quotientOutlet,add(quotientOutlet,[.46,-.18,.07]),
+      add(frob,[.10,.45,-.05]),frob];
+    connect(mesh,sample(32,t=>bezier(...controls,t)),'amber',selected,'quotient','frobenius');
+  }
+  if(showConjecture || compareReductions)markPart('leads');
   return {geometry:mesh.finish(),assemblyParts,assemblyLeads:mesh.assemblyLeads || [],bounds:unifiedStationIds.map(id=>bounds[id]),anchor,pads,cls,prime,q,frob,bob,u};
 }
 

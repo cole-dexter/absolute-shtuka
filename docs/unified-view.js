@@ -1,5 +1,5 @@
-import {unifiedOverview, unifiedStations} from './unified-model.js?v=base-ks';
-import {unifiedHash} from './unified-route.js?v=scrub-1';
+import {unifiedOverview, unifiedStations} from './unified-model.js?v=accuracy-1';
+import {unifiedHash} from './unified-route.js?v=accuracy-1';
 
 export function createUnifiedView({onSelect, onChange, onReset, onCurrentView}) {
   const byId = id => document.getElementById(id);

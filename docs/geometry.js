@@ -27,16 +27,22 @@ const sitesAt = [
   { angle: tau * 99/104, width: -0.125, dir: [0.98, 0.12, 0.15] },
 ];
 
+// Placeholder sites on the portrait have neither a signed order nor a measured depth.
+export function buildWovenPortrait({twist=1, trace=true}={}) {
+  return buildGeometry({twist, trace, unassignedSites:true});
+}
+
 /**
  * Returns a world-space indexed triangle mesh and the centerlines of its wires.
  * Y is up. The default camera looks down -Z. The body is about 4.5 units wide.
  * "twist" is an illustration parameter, not an arithmetic or topological invariant.
  */
 export function buildGeometry({
-  orders = [1, 1, -2], twist = 1, strands = true, trace = true, sites = true,
+  orders = [1, 1, -2], twist = 1, strands = true, trace = true, sites = true, unassignedSites = false,
 } = {}) {
   const twistAmount = clamp(Number.isFinite(twist) ? twist : 1, 0, 1);
   const legs = sitesAt.map((site, i) => {
+    if (unassignedSites) return {...site, scale:1, sign:0};
     const order = Number.isFinite(orders[i]) ? orders[i] : 0;
     const scale = order === 0 ? 0 : 0.82 + Math.log2(abs(order) + 1) * 0.20;
     return { ...site, scale, sign: Math.sign(order) };
@@ -91,8 +97,8 @@ export function buildGeometry({
   });
 
   const paths = [];
-  function addPath(points,color,radius,closed=false) {
-    paths.push({points,color,radius,closed});
+  function addPath(points,color,radius,closed=false,role) {
+    paths.push({points,color,radius,closed,role});
   }
   const longitudinalSteps = crossCount * 5;
   const frames = Array.from({length:longitudinalSteps+1}, (_,k)=>frame(tau*k/longitudinalSteps));
@@ -106,7 +112,7 @@ export function buildGeometry({
         const t=tau*k/longitudinalSteps;
         return point(t,u,0.008*cos(0.5*crossCount*t + Math.PI*j),f);
       });
-      addPath(pts,color,selvedge ? 0.012 : 0.0095,true);
+      addPath(pts,color,selvedge ? 0.012 : 0.0095,true,'weave');
     }
     for(let k=0;k<crossCount;k++){
       const t=tau*k/crossCount, f=frames[5*k];
@@ -115,7 +121,7 @@ export function buildGeometry({
         const u=-1+2*j/count;
         return point(t,u,-0.008*cos(Math.PI*(k+j/4)),f);
       });
-      addPath(pts,k%5===0 ? palette.pale : palette.deep,0.008);
+      addPath(pts,k%5===0 ? palette.pale : palette.deep,0.008,false,'weave');
     }
   }
 
@@ -125,7 +131,13 @@ export function buildGeometry({
       const t=tau*k/longitudinalSteps;
       return point(t,0.54+0.12*sin(t-0.35),0.025,f);
     });
-    addPath(pts,palette.gold,0.014,true);
+    if (unassignedSites) {
+      for (let i=0; i<longitudinalSteps; i+=20) {
+        addPath(pts.slice(i,i+14),palette.gold,0.014,false,'proposed-comparison');
+      }
+    } else {
+      addPath(pts,palette.gold,0.014,true);
+    }
   }
 
   if (sites) {

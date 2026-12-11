@@ -23,6 +23,9 @@ test('prime reading scenes are finite meshes with the same ordered, independentl
   }
   const withoutAux=buildPrimeGeometry({places:example.slice(0,-1)});
   assert.deepEqual(withoutAux.anchors,scenes[0].anchors.slice(0,-1));
+  // The 1+8=9 preset drops the contact at 5; 7 keeps its own dock.
+  const fewerContacts=buildPrimeGeometry({places:example.filter(place=>place.p!==5)});
+  assert.deepEqual(fewerContacts.anchors,[scenes[0].anchors[0],scenes[0].anchors[1],scenes[0].anchors[3]]);
 });
 
 test('support and truncated counting mark each contact once; only the depth rings track multiplicity',()=>{

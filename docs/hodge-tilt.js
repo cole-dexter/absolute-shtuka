@@ -62,7 +62,7 @@ export function createHodgeTilt(details) {
     <label class="ht-control"><span>Tangent in local ruler units <output data-units aria-hidden="true"></output></span>
       <input type="range" min="-4" max="4" step="1" value="4" aria-label="Tangent in local ruler units">
     </label>
-    <p class="ht-legend">The dashed line marks the original Hodge line. Both plots use the same vertical scale. Height gives the first-order change along [η], measured in each fiber’s own basis.</p>
+    <p class="ht-legend">The dashed line marks the original Hodge line. The gold tip gives the first-order change along [η] in each fiber’s chosen basis. The two plots share a scale. Changing the differential basis can change the drawn angle.</p>
     <details class="ht-calculation">
       <summary>Read the differential</summary>
       <p>On y² = x(x − 1)(x − λ), take ω = dx/y and η = x dx/y. The Gauss–Manin connection compares nearby fibers. Keeping only its component transverse to the Hodge line gives the Kodaira–Spencer map.</p>

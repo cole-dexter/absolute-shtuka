@@ -1,6 +1,6 @@
 // A place is an input to a global formula. The three readings keep that identity fixed.
-import {principleModel} from './principles.js';
-import {buildPrimeGeometry} from './prime-geometry.js';
+import {principleModel} from './principles.js?v=accuracy-1';
+import {buildPrimeGeometry} from './prime-geometry.js?v=accuracy-1';
 
 const $ = id => document.getElementById(id);
 const readings = {
@@ -8,22 +8,22 @@ const readings = {
     status:'abc · distinct prime divisors', title:'The size of c and its prime support',
     text:'One gold collar marks each prime dividing a, b, or c. A prime contributes to the radical once, however many times it divides the triple.',
     formula:'rad(abc) = ∏ p over primes dividing abc',
-    foot:'Gold counts distinct prime divisors. An empty site has no contribution to the radical.',
+    foot:'Gold counts distinct prime divisors. A prime outside the support contributes the factor 1. This example uses positive coprime integers over ℚ.',
     question:'The abc conjecture asks whether c is bounded by a constant times rad(abc) raised to 1 + ε, for every ε > 0 and every coprime positive triple a + b = c. The constant may depend on ε.'
   },
   vojta: {
     status:'Vojta · truncated boundary count', title:'From boundary contact to a height inequality',
     text:'The rational point x = a/c can meet 0, 1, or ∞ when reduced at a prime. Fine hoops record how deeply it meets that boundary. One gold collar marks the contact counted by Vojta’s truncated formula.',
-    formula:'N¹(D, x) = log rad(abc)',
-    foot:'D consists of 0, 1, and ∞. Each contact of positive depth contributes log p to the truncated sum. An empty site contributes zero.',
-    question:'On the projective line with boundary D = {0, 1, ∞}, the truncated Vojta conjecture specializes to the abc height inequality. Here the height is log c and the truncated counting term is exactly log rad(abc).'
+    formula:'N⁽¹⁾(D, x) = log rad(abc)  ·  D = [0] + [1] + [∞]',
+    foot:'The sum includes every finite prime. The boundary point ∞ can be reached at a finite prime, as when 3/128 reduces to ∞ at 2. Each gold collar contributes log p.',
+    question:'For these rational points the truncated boundary count equals log rad(abc) exactly. Vojta’s conjecture on the projective line with this three-point boundary gives the abc inequality up to an ε-dependent constant. The same constant must work across all triples.'
   },
   grh: {
     status:'GRH example · Dirichlet L-function', title:'From a local Euler factor to a question about zeros',
-    text:'Here the sign depends on the remainder after division by 4. Teal marks remainder 1 and sign +1. Copper marks remainder 3 and sign −1. The prime 2 has character zero.',
+    text:'The primitive Dirichlet character χ₋₄ assigns a sign to each odd prime. Teal means 1 modulo 4 and sign +1. Copper means 3 modulo 4 and sign −1. At 2 its value is zero.',
     formula:'L(s, χ₋₄) = ∏ₚ (1 − χ₋₄(p) p⁻ˢ)⁻¹   for Re(s) > 1',
-    foot:'Colors encode χ₋₄(p). The table evaluates the displayed Euler factors at s = 2. The same L-function is used for every triple.',
-    question:'The generalized Riemann hypothesis (GRH) predicts that every nontrivial zero of this L-function has real part 1/2. This experiment evaluates prime factors at s = 2, inside the region where the Euler product converges. Locating zeros requires information about the function on the critical strip.'
+    foot:'The triple selects primes to inspect. The L-function stays fixed. Its full value at s = 2 is Catalan’s constant, 1 − 1/3² + 1/5² − 1/7² + ⋯ ≈ 0.915966.',
+    question:'Dirichlet GRH predicts that nontrivial zeros have real part ½ for every primitive Dirichlet character. Here you can inspect Euler factors for one character at s = 2, where the infinite product converges absolutely. Its nontrivial zeros lie in the critical strip 0 < Re(s) < 1.'
   }
 };
 
@@ -49,7 +49,12 @@ function explain(place, data, lens) {
 }
 function values(lens, data) {
   if (lens==='abc') return [['c',String(data.height)],['Distinct primes',data.places.filter(p=>p.depth).map(v=>v.p).join(' × ')],['Radical',String(data.radical)]];
-  if (lens==='vojta') return [['Height','log '+data.height],['Full contact sum','log '+data.triple.reduce((a,b)=>a*b,1)],['Truncated count','log '+data.radical]];
+  if (lens==='vojta') {
+    const denominatorTerms = data.places.filter(place=>place.vx<0).map(({vx,p})=>
+      (vx===-1?'':(-vx)+' ')+'log '+p);
+    return [['Height','log '+data.height+' = '+denominatorTerms.join(' + ')],
+      ['Full finite contact sum','log '+data.triple.reduce((a,b)=>a*b,1)],['Truncated finite count','log '+data.radical]];
+  }
   return [['Character','χ₋₄ mod 4'],['Evaluation','s = 2'],['Product over displayed primes',data.eulerProduct]];
 }
 
@@ -59,9 +64,8 @@ export function withPrimeLabels(model) {
   const ordered = ['0','1','∞'].map(boundary=>places.find(place=>place.boundary===boundary));
   return {...model,labels:ordered.map(place=>String(place.p)),
     names:ordered.map(place=>'Boundary '+place.boundary+' · depth '+place.depth),
-    details:ordered.map((place,i)=>model.details[i]+' With the example labels, this mark represents prime '+place.p+
-      '. The point x = 3/128 meets '+place.boundary+' there with depth '+place.depth+'.'),
-    foot:model.foot+' The numbered labels come from 3 + 125 = 128. Choosing these positions for its primes is illustrative.'};
+    details:ordered.map(place=>'In the arithmetic overlay, this mark shows prime '+place.p+'. The rational point x = 3/128 meets '+place.boundary+' with depth '+place.depth+' there. Its local coordinate '+place.local+' has valuation '+place.depth+'.'),
+    foot:'The overlay uses the three prime contacts of 3 + 125 = 128. Their positions and branch sizes belong to the sculpture. Switch off the overlay to return to the conceptual labels.'};
 }
 
 export function createPrimeView(pick) {
@@ -99,7 +103,8 @@ export function createPrimeView(pick) {
         const cell=row.insertCell();cell.textContent=value;cell.classList.toggle('current-column',reading===lens);
       }
     }
-    return {...info,labels:data.places.map(p=>String(p.p)),
+    const foot = lens==='vojta' ? info.foot+' Since 0 < x < 1, its real contribution to the projective height is '+data.realHeightTerm+'.' : info.foot;
+    return {...info,foot,labels:data.places.map(p=>String(p.p)),
       names:data.places.map(p=>lens==='grh'?('Prime '+p.p):p.depth?('Boundary '+p.boundary):'Outside the boundary'),
       tags:data.places.map(p=>lens==='abc'?'×'+p.radicalFactor:lens==='vojta'?'depth '+p.depth:'χ = '+chiLabel(p.chi)),
       details:data.places.map(p=>explain(p,data,lens))};

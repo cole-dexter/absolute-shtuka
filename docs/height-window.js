@@ -52,7 +52,8 @@ export function createHeightWindow(host) {
         <summary>Why the four readings agree</summary>
         <p>Put s = (256 × 9 × 625 × 7)t. Set a = 3 + 122s, b = 125 + 122s, and c = a + b. Every common divisor of a and b divides their difference 122, and a leaves remainder 3 modulo 122. The triple is therefore coprime.</p>
         <p>At 2, c ≡ 128 modulo 256 gives exactly seven factors of 2. At 3, a ≡ 3 modulo 9 gives one factor of 3. At 5, b ≡ 125 modulo 625 gives three factors of 5. At 7 the fraction reduces to 3/2 ≡ 5. The same smooth curve y² = x(x − 1)(x − 5) therefore gives the same point count at 7 each time.</p>
-        <p>Since b − a = 122, the distance from λ to ½ is exactly 61/c. As t grows, the real cusp height approaches log 2 while log c grows without bound. Their difference is exactly log a.</p>
+        <p>Since b − a = 122, the distance from λ to ½ is exactly 61/c. As t grows, the real cusp height approaches log 2 while log c grows without bound. Their difference is exactly log a. The fractions are distinct even when their real readings round to the same five decimals.</p>
+        <p>The cusp height measures how close the real parameter comes to 0 or 1. For the usual projective height of [λ:1], the real summand is log max(1, |λ|) = 0 throughout this family. Its finite summands add to log c.</p>
         <p>The abc conjecture uses every prime dividing the triple. At t = 1, for instance, 11 divides b and 13 divides c. Those primes change the radical even while the four displayed readings stay fixed.</p>
       </details>
     </details>`;

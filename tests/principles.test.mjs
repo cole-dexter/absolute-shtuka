@@ -28,6 +28,10 @@ test('truncated and untruncated counts have the correct independent global value
     close(sample.truncatedCount, Math.log(sample.radical));
     close(sample.fullCount,Math.log(a*b*c));
     close(sample.logHeight,Math.log(c));
+    assert.equal(sample.realHeightTerm,0);
+    const finiteHeight = sample.places.reduce((sum,place)=>
+      sum + Math.max(0,-place.vx)*Math.log(place.p),0);
+    close(finiteHeight + sample.realHeightTerm, sample.logHeight);
     for (const place of sample.places) {
       assert.ok(place.depth > 0);
       close(place.count,Math.log(place.p));
@@ -64,4 +68,8 @@ test('switching on the example labels keeps the drawing and assigns 0, 1, infini
   assert.deepEqual(model.names, ['Boundary 0 · depth 1','Boundary 1 · depth 3','Boundary ∞ · depth 7']);
   assert.deepEqual(model.orders, modes.absolute.orders);
   assert.deepEqual(modes.absolute.labels, ['A','B','C']);
+  for (const detail of model.details) {
+    assert.match(detail,/arithmetic overlay/);
+    assert.ok(modes.absolute.details.every(concept=>!detail.includes(concept)));
+  }
 });
