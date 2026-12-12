@@ -4,6 +4,14 @@ Picture a single rule that works across a curve. At a few marked points it can b
 
 “Absolute shtuka” here refers to the candidate in Levent Alpöge’s December 2026 announcement. The shell is this project's interpretation. The classical example, the arithmetic of a rational point, and the elliptic-curve experiments each have their own definitions. You can check their calculations independently. [Guided tour](https://cole-dexter.github.io/absolute-shtuka/#tour) · [Public sources](#what-is-public)
 
+## Why the first jet enters the height estimate
+
+[The two-slot proof](heights/CUBIC-JETS.md) · [The integral matrices](heights/SQUARE-PROBES.md) · [The ordinary correction over ramified fields](deformation/ORDINARY-LOG.md) · [Four halves of one point](heights/FOUR-HALVES.md)
+
+**Our derivation for review.** Move from the three signed entries of the triple to their cube roots after removing fixed coefficients. This places the problem on another elliptic curve mapping to our original one. At a split auxiliary prime its first arithmetic jet has a scalar coordinate. We [identify that coordinate](heights/CUBIC-JETS.md#return-to-the-original-elliptic-curve) with the same Frobenius displacement used in the viewer, up to an explicit unit. Counting zeros proves the base point alone cannot replace it in our homogeneous construction.
+
+We use that coordinate to compare three integral matrices across an entire list of marks. Assuming OpenAI’s finite obstruction for these matrices gives the fixed-orbit estimate. Our earlier argument used abc directly. The new argument derives the input to a theorem within that proof. An independent derivation of the global obstruction remains open.
+
 ## From one point to three boundaries
 
 [Explore the contact atlas](https://cole-dexter.github.io/absolute-shtuka/#transfer/atlas) · [Exact calculation](jets/CONTACT-ATLAS.md) · [Logarithmic differentials in wild towers](deformation/EULER-LENGTH.md) · [Matrix measurements](heights/MATRIX-PROFILE.md)

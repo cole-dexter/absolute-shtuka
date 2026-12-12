@@ -4,6 +4,12 @@
 
 What can interpolation and determinants contribute to a global height bound?
 
+## The cubic comparison
+
+- [How a square factor leads to three integral matrices](SQUARE-PROBES.md)
+- [Two Witt slots and the first elliptic displacement](CUBIC-JETS.md)
+- [A quartic from the four halves of a point](FOUR-HALVES.md)
+
 ## Sections and evaluations
 
 - [Measuring repeated contact with a matrix](MATRIX-PROFILE.md)

@@ -10,6 +10,8 @@ Shtuka Observatory is an interactive 3D viewer and an independent research proje
 
 **December 12 update.** The [new OpenAI manuscripts](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/history.md#december-12-2026) give an independent approach to related questions. We used their Witt weights and Euler differential to [compare two integral lattices on the same line](research/jets/CONTACT-ATLAS.md). The resulting finite module measures how much depth a single differential misses. Its normalized size is unchanged in field towers. Our [Lean proof](formal/OrbitBalance.lean) checks the orbit bound **assuming** a logarithmic abc inequality and the stated arithmetic inputs. We have not independently rebuilt OpenAI’s proof library.
 
+**A step inside the height argument.** We [derive a two-slot polynomial construction](research/heights/CUBIC-JETS.md) for this cubic family. The same Frobenius displacement that moves the dials enters the proof, and we show why dropping it would fail. We then [reduce the orbit estimate to OpenAI’s finite obstruction theorem](research/heights/SQUARE-PROBES.md). This route avoids assuming abc directly. The obstruction remains an external input. [Lean checks the square factor estimates](formal/SquareContact.lean).
+
 ## Explore the models
 
 | Open a scene | What to look for |
@@ -70,7 +72,7 @@ Run the arithmetic checks and viewer tests with Python 3.10+ and Node.js 22.7+. 
 python3 scripts/check_all.py
 ```
 
-For the atlas, run `python3 scripts/check_atlas.py` to certify the primes and `python3 scripts/check_slot_orders.py` to recover the strands from local equations. For a focused check, [the kernel script](scripts/check_jet_kernel.py) tests 625 curve lifts at 5. [The operator script](scripts/check_jet_operators.py) checks the two shifts and composition across fields. See the [full command list](research/RESEARCH-GUIDE.md#reproduce-the-calculations) for the browser, SageMath and PARI/GP checks.
+For the atlas, run `python3 scripts/check_atlas.py` to certify the primes and `python3 scripts/check_slot_orders.py` to recover the strands from local equations. Run `python3 scripts/check_cubic_jets.py` to compare the cubic formula with the elliptic logarithm and solve the auxiliary polynomial at 139. Run `python3 scripts/check_four_halves.py` for the [quartic height calculation](research/heights/FOUR-HALVES.md). For a focused check, [the kernel script](scripts/check_jet_kernel.py) tests 625 curve lifts at 5. [The operator script](scripts/check_jet_operators.py) checks the two shifts and composition across fields. See the [full command list](research/RESEARCH-GUIDE.md#reproduce-the-calculations) for the browser, SageMath and PARI/GP checks.
 
 [Lean 4.24.0 with Mathlib](formal/README.md) verifies selected algebraic steps, including [the row calculations](formal/JetTransfer.lean) and [the Witt congruences](formal/WittComparison.lean). The geometric arguments and global estimates require separate mathematical review.
 

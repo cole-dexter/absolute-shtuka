@@ -39,6 +39,7 @@ lake env lean -DwarningAsError=true /workspace/absolute-shtuka/formal/GlobalSect
 lake env lean -DwarningAsError=true /workspace/absolute-shtuka/formal/WittComparison.lean
 lake env lean -DwarningAsError=true /workspace/absolute-shtuka/formal/JetTransfer.lean
 lake env lean -DwarningAsError=true /workspace/absolute-shtuka/formal/OrbitBalance.lean
+lake env lean -DwarningAsError=true /workspace/absolute-shtuka/formal/SquareContact.lean
 ```
 
 On another machine, the same commands work from a Mathlib v4.24.0 checkout with its pinned Lean toolchain. Pass the paths to your local proof files. To prepare the required Mathlib modules, run the following from the Mathlib checkout.
@@ -46,6 +47,8 @@ On another machine, the same commands work from a Mathlib v4.24.0 checkout with 
 ```bash
 lake exe cache get Mathlib/Analysis/SpecialFunctions/Log/Basic.lean Mathlib/Tactic/Positivity.lean Mathlib/Data/Nat/Factorial/Basic.lean Mathlib/Algebra/Order/Field/Defs.lean Mathlib/Tactic/Linarith.lean Mathlib/Algebra/Field/Defs.lean Mathlib/Logic/Function/Iterate.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/FieldSimp.lean Mathlib/AlgebraicGeometry/EllipticCurve/VariableChange.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean Mathlib/Computability/Partrec.lean Mathlib/Algebra/Module/Basic.lean Mathlib/Algebra/Module/LinearMap/Basic.lean Mathlib/Tactic/Abel.lean Mathlib/GroupTheory/QuotientGroup/Defs.lean Mathlib/Algebra/Group/End.lean Mathlib/Data/Fintype/BigOperators.lean Mathlib/Data/Finset/SymmDiff.lean Mathlib/Data/Finset/Max.lean Mathlib/Algebra/Group/Subgroup/Ker.lean
 ```
+
+[SquareContact.lean](SquareContact.lean) checks the [square factor bounds](../research/heights/SQUARE-PROBES.md#a-square-factor-measures-the-problem). At a good prime the exponent in the square root of the largest square divisor bounds the Euler loss below and its multiple by 5/2 bounds it above. The upper factor is necessary at 5. The file also checks the weighted bounds, the split of denominator powers between two charts, the numerical contradiction from counting zeros, and the margin between the archimedean cost and the finite savings. It does not formalize the geometry, the construction of the integral matrices or the external obstruction.
 
 [OrbitBalance.lean](OrbitBalance.lean) verifies the [finite height identity and conditional asymptotic bound](../research/jets/CONTACT-ATLAS.md#the-relation-to-the-global-height). It assumes the triple and cube factorizations over the reals. For the final theorem it additionally assumes a common quadratic upper bound on log height and the logarithmic abc inequalities on the sequence for every positive epsilon. It does not import or verify the upstream OpenAI proofs.
 

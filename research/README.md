@@ -2,13 +2,14 @@
 
 [Project overview](../README.md) · [Research and viewer guide](RESEARCH-GUIDE.md) · [Public sources](RESEARCH.md#what-is-public) · [Lean proofs](../formal/README.md)
 
-Start with [what we can reconstruct](RESEARCH.md) for the mathematical background and the limits of the public evidence. The elliptic candidate is an independent proposal. Our [December 12 comparison](jets/CONTACT-ATLAS.md) gives a conditional route to the orbit estimate. A derivation from the candidate and identification with Alpöge’s definition remain open.
+Start with [what we can reconstruct](RESEARCH.md) for the mathematical background and the limits of the public evidence. The elliptic candidate is an independent proposal. Our [two-slot construction](heights/CUBIC-JETS.md) uses the first elliptic displacement to [reduce the orbit estimate to a finite matrix theorem](heights/SQUARE-PROBES.md). The matrix theorem is an external input. A fully independent global proof and identification with Alpöge’s definition remain open.
 
 ## Follow the example at 163 and 181
 
 1. [Turn the two dials](https://cole-dexter.github.io/absolute-shtuka/#transfer) to see why 181 contributes an extra factor.
 2. [Read the Witt calculation](jets/WITT-COMPARISON.md) and [derive the multiplier](jets/JET-TRANSFER.md).
 3. [Follow the height problem](orbits/FIXED-ORBIT.md) from two primes to the entire orbit.
+4. [See how the same displacement enters the auxiliary polynomial](heights/CUBIC-JETS.md#return-to-the-original-elliptic-curve).
 
 ## Browse by subject
 

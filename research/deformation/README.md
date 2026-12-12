@@ -6,6 +6,7 @@ How can we distinguish a change in the curve from motion of the marked point?
 
 ## Deforming the curve and the mark
 
+- [Two cotangent lattices over a wild field](ORDINARY-LOG.md)
 - [Logarithmic differentials in ramified towers](EULER-LENGTH.md)
 - [Separating deformation of a curve from motion of a point](HIGHER-KS.md)
 - [When a logarithm measures a Frobenius obstruction](ARITHMETIC-KS.md)
