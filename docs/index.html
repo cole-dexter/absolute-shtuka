@@ -458,11 +458,14 @@
 <p>We checked 46 primes where the same 21st multiple first meets one of three boundary values. In the contact atlas, each prime receives a bead on the corresponding rim. At 163 the local expansion first shows a linear term in slot 2. At 181 it takes until slot 4. The shapes illustrate our construction. Two composite factors are still unresolved.</p>
 <p>The <a href="https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/history.md#december-12-2026">December 12 OpenAI manuscripts</a> give an independent approach to the height question. Their abc bound would control the extra layers on our orbit. We checked the <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/formal/OrbitBalance.lean">conditional deduction in Lean</a>. We have not independently verified the external proofs or identified Alpöge’s definition.</p>
 <h3>Can the same dial help with the height problem?</h3>
-<p><strong>Our derivation.</strong> At an auxiliary prime, we can use the first displacement on the dial to construct a polynomial on a second elliptic curve. At 139 we found one polynomial that meets 207 boundary conditions and gives the value 1 at multiples 3, 6 and 21. The <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/heights/CUBIC-JETS.md#why-the-displacement-cannot-be-discarded">degree calculation</a> explains why the base point alone cannot do this job in the general construction.</p>
+<p><strong>Our derivation.</strong> At an auxiliary prime, we can use the first displacement on the dial to construct a polynomial on a second elliptic curve. At 139, a polynomial with 210 coefficients meets 207 boundary conditions and gives the value 1 at multiples 3, 6 and 21. We tested 15,012 possible targets over that field. For 98 we needed the first derivative. The value alone worked for the rest. A <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/heights/CUBIC-WRONSKIAN.md">count of zeros</a> explains why every eligible target works at sufficiently large primes.</p>
+<p>At some primes, including 5, there is no consistent way to pick a zero for the dial across the whole curve. We can still <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/heights/CUBIC-TORSOR.md">compare two lifts</a>. Try adding ε in the arithmetic digits experiment below to see what changes.</p>
 <p><strong>Conditional result.</strong> The <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/heights/SQUARE-PROBES.md">new argument</a> uses a finite matrix theorem from the OpenAI manuscript. Deriving that step independently remains open. Two slots suffice at the auxiliary prime. Measuring the original contacts can still take arbitrarily many digits.</p>
 <p><strong>A test at 5.</strong> Two points on this orbit can agree to any fixed number of 5-adic digits while their Euler readings still differ. The <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/jets/CONTACT-ATLAS.md#no-fixed-number-of-digits-can-determine-the-euler-image">proof and numerical test</a> show why a fixed number of digits cannot replace the full local point.</p>
 <a class="jump" href="#transfer/atlas">See the 46 contacts</a>
-<a class="jump" href="#research/arithmetic-digits?jet=2">Compute the components</a>
+<a class="jump" href="#research/arithmetic-digits?jet=2">Compare lifts and try ε</a>
+<h3>Can we reconstruct the space behind the dials?</h3>
+<p><strong>Our local result.</strong> At each finite order, take the reduced elliptic curve and a list of Witt digits. A <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/jets/JET-PUSHOUT.md">finite group scheme tells us how to glue them together</a>. Its map measures an obstruction to lifting torsion. The order of the kernel alone misses information. In 15,625 tests at 5, dropping a Frobenius correction kept those counts but broke agreement between levels 10,000 times.</p>
 <h3>How the multiplier appears</h3>
 <p><strong>Established mathematics.</strong> Arithmetic jets encode a point and successive arithmetic data. Over the rationals one can describe an order m jet by m + 1 points called ghosts. Witt Frobenius F drops the first ghost. Integrality places extra conditions on which lists of ghosts are possible.</p>
 <p><strong>Our derivation for review.</strong> Take an elliptic curve over ℚ with good reduction at p ≥ 5. Start with a first jet and ask for an origin-preserving map to jets of order r + 1 over ℤ localized at p. After r shifts the result must be the original pair multiplied by a positive integer D. We derive a unique map at the minimum D = pʳ.</p>
@@ -907,6 +910,20 @@
     </table>
     <p class="ad-verdict" role="status" aria-atomic="true"></p>
     <p>The two tests first detect a unit at the same step. The residues differ because the logarithm ℓ uses the differential <i>dX</i>/(2<i>Y</i>). Near (0, −24) the leading digit of <i>X</i> is divided by −48. The polynomial test negates it at every step.</p>
+    <div class="ad-fibre">
+      <h3>Can the same digit hide two different rules?</h3>
+      <p>Keep the point fixed and change its first lift by <i>t</i>. This test uses ordinary <i>p</i>-typical jets, even at 5. We show only the change in the global reading, measured in the elliptic differential frame.</p>
+      <div class="ad-controls">
+        <label>Shift <select id="ad-shift"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+        <button type="button" id="ad-epsilon" aria-pressed="false">Add ε</button>
+      </div>
+      <div class="ad-compare" role="status" aria-atomic="true">
+        <span>163 · Split<strong id="ad-linear"></strong></span>
+        <span>5 · Inert<strong id="ad-fifth"></strong></span>
+      </div>
+      <p id="ad-motion"></p>
+      <p><a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/heights/CUBIC-TORSOR.md#the-same-rational-operator-reads-both-kinds-of-prime">Our derivation</a> uses a global function of degree one along the lifts at 163 and degree five at 5. Both give the first logarithm digit on the measured points above.</p>
+    </div>
     <details class="jp-method">
       <summary>How the table is computed</summary>
       <p>Write α for the multiplier of ψ on this differential. The additive difference has constant ghosts <i>y</i> = ℓ(<i>A</i> − ψ<i>A</i>)/<i>p</i> = (1 − α)ℓ(<i>A</i>)/<i>p</i>. Since <i>p</i> divides α, a contact of depth <i>m</i> gives <i>y</i> of depth <i>m</i> − 1.</p>

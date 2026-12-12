@@ -40,6 +40,9 @@ lake env lean -DwarningAsError=true /workspace/absolute-shtuka/formal/WittCompar
 lake env lean -DwarningAsError=true /workspace/absolute-shtuka/formal/JetTransfer.lean
 lake env lean -DwarningAsError=true /workspace/absolute-shtuka/formal/OrbitBalance.lean
 lake env lean -DwarningAsError=true /workspace/absolute-shtuka/formal/SquareContact.lean
+lake env lean -DwarningAsError=true /workspace/absolute-shtuka/formal/CubicTorsor.lean
+lake env lean -DwarningAsError=true /workspace/absolute-shtuka/formal/MaskBudget.lean
+lake env lean -DwarningAsError=true /workspace/absolute-shtuka/formal/JetPushout.lean
 ```
 
 On another machine, the same commands work from a Mathlib v4.24.0 checkout with its pinned Lean toolchain. Pass the paths to your local proof files. To prepare the required Mathlib modules, run the following from the Mathlib checkout.
@@ -47,6 +50,12 @@ On another machine, the same commands work from a Mathlib v4.24.0 checkout with 
 ```bash
 lake exe cache get Mathlib/Analysis/SpecialFunctions/Log/Basic.lean Mathlib/Tactic/Positivity.lean Mathlib/Data/Nat/Factorial/Basic.lean Mathlib/Algebra/Order/Field/Defs.lean Mathlib/Tactic/Linarith.lean Mathlib/Algebra/Field/Defs.lean Mathlib/Logic/Function/Iterate.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/FieldSimp.lean Mathlib/AlgebraicGeometry/EllipticCurve/VariableChange.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean Mathlib/Computability/Partrec.lean Mathlib/Algebra/Module/Basic.lean Mathlib/Algebra/Module/LinearMap/Basic.lean Mathlib/Tactic/Abel.lean Mathlib/GroupTheory/QuotientGroup/Defs.lean Mathlib/Algebra/Group/End.lean Mathlib/Data/Fintype/BigOperators.lean Mathlib/Data/Finset/SymmDiff.lean Mathlib/Data/Finset/Max.lean Mathlib/Algebra/Group/Subgroup/Ker.lean
 ```
+
+[JetPushout.lean](JetPushout.lean) checks the [gluing formula](../research/jets/JET-PUSHOUT.md) on abelian groups. After a base lift is given, it verifies the unique vertical coordinate, precisely which pairs are identified, invariance of the recurrence and the unique last-slot correction. It assumes exactness and the indicated maps. Faithfully flat descent, the geometric kernels and the Witt formulas require separate arguments.
+
+[CubicTorsor.lean](CubicTorsor.lean) verifies the exponent tests in the [two affine charts](../research/heights/CUBIC-TORSOR.md), including the unique Laurent monomial with poles on both sides and the allocation of denominator powers. The translation class, differential and geometric conclusions are paper arguments.
+
+[MaskBudget.lean](MaskBudget.lean) proves the geometric summation and the final [bound on decoding rules](../research/heights/MASK-BUDGET.md) under explicit height, rank and per-label inequalities. The determinant and rank arguments and the passage from the transport data remain outside Lean.
 
 [SquareContact.lean](SquareContact.lean) checks the [square factor bounds](../research/heights/SQUARE-PROBES.md#a-square-factor-measures-the-problem). At a good prime the exponent in the square root of the largest square divisor bounds the Euler loss below and its multiple by 5/2 bounds it above. The upper factor is necessary at 5. The file also checks the weighted bounds, the split of denominator powers between two charts, the numerical contradiction from counting zeros, and the margin between the archimedean cost and the finite savings. It does not formalize the geometry, the construction of the integral matrices or the external obstruction.
 

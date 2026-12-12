@@ -10,6 +10,9 @@ Start with [what we can reconstruct](RESEARCH.md) for the mathematical backgroun
 2. [Read the Witt calculation](jets/WITT-COMPARISON.md) and [derive the multiplier](jets/JET-TRANSFER.md).
 3. [Follow the height problem](orbits/FIXED-ORBIT.md) from two primes to the entire orbit.
 4. [See how the same displacement enters the auxiliary polynomial](heights/CUBIC-JETS.md#return-to-the-original-elliptic-curve).
+5. [Compare split and inert primes](heights/CUBIC-TORSOR.md) and [see why every target works](heights/CUBIC-WRONSKIAN.md).
+6. [Reconstruct the elliptic jet on the special fibre at every order](jets/JET-PUSHOUT.md).
+7. Check the two partial results on [polynomial degree](heights/WITT-DEGREE.md) and [decoding rules](heights/MASK-BUDGET.md).
 
 ## Browse by subject
 

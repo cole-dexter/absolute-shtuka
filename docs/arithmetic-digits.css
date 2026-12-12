@@ -95,3 +95,14 @@
   .ad-witt .ad-controls button { padding-inline: .3rem; }
   .ad-witt .ad-compare strong { font-size: 1.14rem; }
 }
+
+.ad-fibre { margin: 1.15rem 0; padding: 1rem; background: var(--surface); border-top: 2px solid var(--teal); }
+#ad-heading ~ #arithmetic-digits .ad-fibre h3 { margin: 0; }
+#arithmetic-digits .ad-fibre p:last-child { margin-bottom: 0; }
+.ad-fibre .ad-controls { justify-content: start; gap: .75rem; }
+.ad-fibre .ad-compare strong { font-variant-numeric: tabular-nums; }
+@container (max-width: 24rem) {
+  .ad-fibre { padding: .8rem; }
+  .ad-fibre .ad-controls { display: grid; grid-template-columns: 1.2fr 1fr; }
+  .ad-fibre .ad-controls select { min-width: 3rem; }
+}

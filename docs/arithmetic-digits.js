@@ -69,6 +69,17 @@ export function wittReading(p,order) {
   return {alpha,y,components,unit,depth};
 }
 
+// Translation of the global generator in the elliptic frame on the first
+// p-typical jet. Compute in F_p[ε]/(ε²), keeping the two coefficients apart.
+export function liftChange(p,t,epsilon) {
+  if (!contacts.has(p) || !Number.isInteger(t) || t < 0 || t >= p || typeof epsilon !== 'boolean') {
+    throw new RangeError('Choose a contact prime, a residue and an infinitesimal setting.');
+  }
+  const power = p%3 === 1 ? 1 : p;
+  return {power, value:Number(BigInt(t)**BigInt(power)%BigInt(p)),
+    tangent:epsilon && power === 1 ? 1 : 0};
+}
+
 export function createArithmeticDigits(root) {
   const get = selector => root.querySelector(selector);
   const select = get('#ad-m');
@@ -76,11 +87,30 @@ export function createArithmeticDigits(root) {
   const buttons = root.querySelectorAll('[data-ad-p]');
   const comparison = get('.ad-witt');
   const orders = comparison.querySelectorAll('[data-ad-order]');
-  let current, order;
+  const shift = get('#ad-shift');
+  const epsilon = get('#ad-epsilon');
+  let current, order, infinitesimal;
+  function renderFibre(enabled) {
+    infinitesimal = enabled;
+    epsilon.setAttribute('aria-pressed',String(enabled));
+    const t = Number(shift.value);
+    const label = (v,e) => e ? (v ? v+' + ε' : 'ε') : String(v);
+    for (const [p,id] of [[163,'#ad-linear'],[5,'#ad-fifth']]) {
+      const {power,value,tangent} = liftChange(p,t,enabled);
+      get(id).textContent = (power === 1 ? 't' : 't⁵')+' = '+label(value,tangent);
+    }
+    get('#ad-motion').textContent = enabled
+      ? 'The input is '+label(t,true)+'. The split reading keeps ε. At 5, raising to the fifth power erases ε because ε² = 0 and the mixed terms are multiples of 5.'
+      : 'Both readings agree for each shift from 0 to 4. Add ε, a nonzero symbol with ε² = 0, to see whether the readings detect a tiny change.';
+  }
   function saveState() {
     if (!location.hash.startsWith('#research')) return;
     const params = new URLSearchParams(current);
-    if (comparison.open) params.set('jet',order);
+    if (comparison.open) {
+      params.set('jet',order);
+      if (shift.value !== '2') params.set('shift',shift.value);
+      if (infinitesimal) params.set('eps','1');
+    }
     history.replaceState(history.state,'','#research/arithmetic-digits?'+params);
   }
   function renderJets(k) {
@@ -135,11 +165,17 @@ export function createArithmeticDigits(root) {
     if (save) saveState();
   }
   function restore(query) {
-    const jet = new URLSearchParams(query).get('jet');
+    const params = new URLSearchParams(query);
+    const jet = params.get('jet');
+    const t = params.get('shift');
+    shift.value = /^[0-4]$/.test(t) ? t : '2';
+    renderFibre(params.get('eps') === '1');
     render(arithmeticRoute(query),false);
     renderJets(jet === '2' ? 2 : 1);
     comparison.open = jet === '1' || jet === '2';
   }
+  shift.addEventListener('change', () => { renderFibre(infinitesimal); saveState(); });
+  epsilon.addEventListener('click', () => { renderFibre(!infinitesimal); saveState(); });
   for (const button of orders) button.addEventListener('click',() => {
     renderJets(+button.dataset.adOrder);
     saveState();

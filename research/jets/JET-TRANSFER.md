@@ -8,6 +8,8 @@
 
 This reads the deformation of the curve from group schemes, without specifying a torsion probe or a differential in the definition. Both enter the proof. It is a project derivation for review. We cannot attribute it to Alpöge or derive a global height bound from it.
 
+**A converse on the special fibre.** The [finite group scheme calculation](JET-PUSHOUT.md) reconstructs the extension at every order from a map on the kernel of Verschiebung, and gives explicit generators for its global regular functions. The finite map can also be read by lifting torsion.
+
 ## Classification at all finite orders
 
 Take any elliptic curve $E/\mathbf Q$ with good reduction at $p\ge5$. Work over $\mathbf Z_{(p)}$ with the elliptic model and ordinary $p$-typical [arithmetic jet spaces](WITT-COMPARISON.md#established-inputs-and-conventions). The base matters since a completion could admit additional CM coefficients. Put

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {arithmeticReading, arithmeticRoute, wittReading} from '../docs/arithmetic-digits.js';
+import {arithmeticReading, arithmeticRoute, liftChange, wittReading} from '../docs/arithmetic-digits.js';
 
 test('direct iteration of (z^q−z)/p reaches the specified unit after exactly m steps', () => {
   for (const [p,q] of [[163,163],[181,181],[5,25]]) {
@@ -113,4 +113,21 @@ test('two Witt components recover the constant ghosts from measured points in th
     assert.notEqual(components[depth-1],unit);
   }
   for (const args of [[163,0],[181,3],[5,1.5],[7,1]]) assert.throws(() => wittReading(...args),RangeError);
+});
+
+test('dual numbers separate the two fibre degrees despite identical residue changes', () => {
+  for (const p of [5, 163, 181]) {
+    for (let t = 0; t < p; ++t) {
+      for (const eps of [false,true]) {
+        const power = p === 5 ? 5 : 1;
+        let a = 1, b = 0;
+        for (let j = 0; j < power; ++j) [a,b] = [a*t%p,(b*t+a*Number(eps))%p];
+        assert.deepEqual(liftChange(p,t,eps),{power,value:a,tangent:b});
+        assert.equal(a,t);
+      }
+    }
+  }
+  for (const args of [[5,5,true],[5,1.5,true],[7,0,false],[163,1,'1']]) {
+    assert.throws(() => liftChange(...args),RangeError);
+  }
 });

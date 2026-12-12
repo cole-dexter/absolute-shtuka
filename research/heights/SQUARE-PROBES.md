@@ -1,6 +1,6 @@
 # From an elliptic point to three integral matrices
 
-[Two-slot construction](CUBIC-JETS.md) · [The contact atlas](../jets/CONTACT-ATLAS.md) · [Height comparisons](README.md)
+[Strengthened two-slot lemma](CUBIC-WRONSKIAN.md) · [Both kinds of primes](CUBIC-TORSOR.md) · [The contact atlas](../jets/CONTACT-ATLAS.md) · [Height comparisons](README.md)
 
 **Project derivation for review, 12 December 2026.** We construct a simultaneous comparison for the rational orbit using only **two Witt slots at an auxiliary prime**. The key is to work on a smooth diagonal cubic. A polynomial along its first arithmetic jet can vanish at all three points over a chosen coordinate hyperplane at low cost. A large square factor of that coordinate then forces a measurable saving. The three matrices are fixed *before* choosing the auxiliary prime or the target.
 
@@ -59,9 +59,7 @@ $$
  \max_i\deg g_i\le k/3+3,\qquad
  (k/3+3)(3+4/M^2)\le \mu:=k(1+2/M^2).
 $$
-All ratios $u_1/u_2$ can be taken distinct by taking distinct heights. For given coefficients the ratio determines $u_3/u_2$ by (2), and the positive primitive tuple is then unique.
-
-We will obtain aspect ratio at most $3(8k/\rho)^{1+4(k+1)}$. Take the list parameters supplied by the obstruction for these bounds. Select $L+6000M^3$ labels as far apart and as large as required, increasing the starting height for the archimedean estimate below. For every sufficiently large split $p$, all entries are units modulo $p$ and the ratios remain distinct. Their Witt vectors satisfy the cubic exactly, by the integer map $\mathbf Z\to W_2(\mathbf F_p)$. The [two-slot lemma](CUBIC-JETS.md#statement) provides at least $L$ possible targets for all multiples of $T_0$. By the infinite pigeonhole principle one fixed sublist of $L$ works at arbitrarily large $p$. Retain it.
+We will obtain aspect ratio at most $3(8k/\rho)^{1+4(k+1)}$. Take the list parameters supplied by the obstruction for these bounds. Select $L$ labels as far apart and as large as required, increasing the starting height for the archimedean estimate below. For every sufficiently large $p$, all entries are units modulo $p$. Their Witt vectors satisfy the cubic exactly, by the integer map $\mathbf Z\to W_2(\mathbf F_p)$. The [strengthened two-slot lemma](CUBIC-WRONSKIAN.md#strengthened-two-slot-lemma) gives every target for all multiples of $T_0$, even if two base points coincide modulo $p$. We use the split primes for the stated external theorem. The [torsor construction](CUBIC-TORSOR.md) supplies the polynomial identities at the inert primes too.
 
 ## Integral matrices and the saving
 
@@ -133,6 +131,8 @@ The last sum uses good primes at their first contact only, so it is bounded by $
 
 **A smaller target for an independent proof.** It suffices to exclude (3) with the specific Taylor rows (4), the four digit factors from (2), and certificates obtained from the first jet of the cubic. The [identification of its coordinate with our own elliptic comparison](CUBIC-JETS.md#return-to-the-original-elliptic-curve) explains how the arithmetic section enters the construction. The integral rows still use a choice of base for the digits, and the global incompatibility of their placewise savings with the certificates needs a proof. An inequality for an isolated label cannot suffice. At one label the three disjoint full rank blocks admit separate constant left inverses modulo every sufficiently large prime. Combining the inverses realizes the identity without any polynomial variation.
 
+**Two independent restrictions.** The [second-slot degree bound](WITT-DEGREE.md) rules out long separated lists if the second-slot degree is uniformly below $\rho T$ by a fixed proportion of $T$. The [determinant estimate](MASK-BUDGET.md) rules out the later transport data when few output masks suffice. The constructed polynomials can use high degree, and the manuscript's transport uses many masks. Neither restriction implies the full obstruction.
+
 ### Checking the external formulation
 
 The release also gives the [Lean statement](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ABC/Obstruction.lean) and [its reduction to two further results](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ABC/FiniteObstruction.lean). We checked the declarations. We have not replayed this external proof library. The precise Lean statement starts at Witt length $s=10^6$. The following observation bridges that difference.
@@ -143,6 +143,6 @@ In the [explicit scale convention](https://github.com/openai/math/blob/0a7d702ba
 
 **Finite version conditional on that precise statement.** For a single coefficient pattern and four fixed digit counts, impose $\log u\ge(1-M^{-2})h$ directly. There cannot be
 $$
- \left\lceil\exp(1000 n_0 S^{200})\right\rceil+6000M^3
+ \left\lceil\exp(1000 n_0 S^{200})\right\rceil
 $$
-labels satisfying the above bounds and (2), with successive log heights separated by factors at least $1+64S\lceil\exp(100 n_0 S^{200})\rceil$. This follows by the same sublist selection without any infinite sequence or use of Roth. The size makes clear why simply increasing the number of computed orbit points would not test the full argument.
+labels satisfying the above bounds and (2), with successive log heights separated by factors at least $1+64S\lceil\exp(100 n_0 S^{200})\rceil$. This follows by using every label as a target, without any infinite sequence or use of Roth. The size makes clear why simply increasing the number of computed orbit points would not test the full argument.

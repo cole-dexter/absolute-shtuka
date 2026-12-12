@@ -4,13 +4,19 @@ Picture a single rule that works across a curve. At a few marked points it can b
 
 “Absolute shtuka” here refers to the candidate in Levent Alpöge’s December 2026 announcement. The shell is this project's interpretation. The classical example, the arithmetic of a rational point, and the elliptic-curve experiments each have their own definitions. You can check their calculations independently. [Guided tour](https://cole-dexter.github.io/absolute-shtuka/#tour) · [Public sources](#what-is-public)
 
+## How much local structure can we recover?
+
+**Our derivation for review.** At every finite order we [reconstruct the special fibre](jets/JET-PUSHOUT.md) of the elliptic jet by gluing a curve and an additive Witt group along one finite group scheme. The gluing map records which torsion points lift. Its image determines which Witt components are global functions on the extension. At supersingular primes all the geometric point values on the finite kernel vanish, yet the gluing is essential. We need the full group scheme to see it.
+
 ## Why the first jet enters the height estimate
 
 [The two-slot proof](heights/CUBIC-JETS.md) · [The integral matrices](heights/SQUARE-PROBES.md) · [The ordinary correction over ramified fields](deformation/ORDINARY-LOG.md) · [Four halves of one point](heights/FOUR-HALVES.md)
 
 **Our derivation for review.** Move from the three signed entries of the triple to their cube roots after removing fixed coefficients. This places the problem on another elliptic curve mapping to our original one. At a split auxiliary prime its first arithmetic jet has a scalar coordinate. We [identify that coordinate](heights/CUBIC-JETS.md#return-to-the-original-elliptic-curve) with the same Frobenius displacement used in the viewer, up to an explicit unit. Counting zeros proves the base point alone cannot replace it in our homogeneous construction.
 
-We use that coordinate to compare three integral matrices across an entire list of marks. Assuming OpenAI’s finite obstruction for these matrices gives the fixed-orbit estimate. Our earlier argument used abc directly. The new argument derives the input to a theorem within that proof. An independent derivation of the global obstruction remains open.
+At an inert prime this scalar cannot be defined by a global choice of zero. We [compute the obstruction](heights/CUBIC-TORSOR.md) and find a global function of degree $p$ along each fibre, with differential equal to the invariant differential from the base. Both rules recover the same first logarithm digit on rational marks. A [determinant on the curve](heights/CUBIC-WRONSKIAN.md) now lets every eligible point serve as a target in both cases.
+
+We use this construction to compare three integral matrices across an entire list of marks. Assuming OpenAI’s finite obstruction for these matrices gives the fixed-orbit estimate. Our earlier argument used abc directly. The new argument derives the input to a theorem within that proof. Our independent arguments exclude [low second-slot degree](heights/WITT-DEGREE.md) and [a small number of output masks](heights/MASK-BUDGET.md) under explicit hypotheses. A proof of the full obstruction remains open.
 
 ## From one point to three boundaries
 
