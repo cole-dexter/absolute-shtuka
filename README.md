@@ -1,10 +1,10 @@
 # Shtuka Observatory
 
-**[Explore the 3D transfer model](https://cole-dexter.github.io/absolute-shtuka/#transfer)** · [Take the guided tour](https://cole-dexter.github.io/absolute-shtuka/#tour) · [Read the proposed definition](ABSOLUTE-CANDIDATE.md) · [Browse the research guide](RESEARCH-GUIDE.md)
+**[Explore the 3D transfer model](https://cole-dexter.github.io/absolute-shtuka/#transfer)** · [Take the guided tour](https://cole-dexter.github.io/absolute-shtuka/#tour) · [Read the proposed definition](research/foundations/ABSOLUTE-CANDIDATE.md) · [Browse research by subject](research/README.md)
 
 At the 21st multiple of one elliptic point, two primes meet the same boundary for the first time. At **163** the contact is one layer deep. At **181** it is two. Why does one prime contribute an extra factor, and how could a single mathematical object record the difference?
 
-Shtuka Observatory is an interactive 3D viewer and an independent research project on absolute shtukas. It pairs visual models with exact arithmetic, mathematical arguments and selected Lean proofs. Our [elliptic construction](JET-TRANSFER.md) is a candidate for review. The [public sources we checked](RESEARCH.md#what-is-public) leave Levent Alpöge’s proposed definition unspecified.
+Shtuka Observatory is an interactive 3D viewer and an independent research project on absolute shtukas. It pairs visual models with exact arithmetic, mathematical arguments and selected Lean proofs. Our [elliptic construction](research/jets/JET-TRANSFER.md) is a candidate for review. The [public sources we checked](research/RESEARCH.md#what-is-public) leave Levent Alpöge’s proposed definition unspecified.
 
 [![Two woven dials show the extra copper band at 181 in the interactive comparison.](docs/media/transfer-model.jpg)](https://cole-dexter.github.io/absolute-shtuka/#transfer)
 
@@ -20,7 +20,7 @@ Shtuka Observatory is an interactive 3D viewer and an independent research proje
 | [Arithmetic digits](https://cole-dexter.github.io/absolute-shtuka/#research/arithmetic-digits?jet=2) | For the moving point, the first two Witt components modulo the prime are $(23,60)$ at 163 and $(0,73)$ at 181. The initial zero reveals the extra layer. |
 | [Two tests at 53](https://cole-dexter.github.io/absolute-shtuka/#research/lift53?digit=37) | Switch from digit 37 to 47. The number of geometric components rises from 53 to 2,809 while the marked point leaves the group. |
 
-Drag to orbit, scroll or pinch to zoom, and select a marker to inspect it. With the canvas focused, use the arrow keys and **+** or **−**. The [viewer guide](RESEARCH-GUIDE.md#tour-and-controls) covers controls, sharing and image export.
+Drag to orbit, scroll or pinch to zoom, and select a marker to inspect it. With the canvas focused, use the arrow keys and **+** or **−**. The [viewer guide](research/RESEARCH-GUIDE.md#tour-and-controls) covers controls, sharing and image export.
 
 ## What the comparison measures
 
@@ -28,16 +28,26 @@ For an elliptic curve over the rationals and a good prime $p\ge5$, arithmetic je
 
 **Our derivation.** Among integral maps $s:J_1 E\to J_{r+1}E$ over $\mathbf Z_{(p)}$ preserving the origin and satisfying $F^r\circ s=[D]$, we obtain a unique map at the least positive multiplier $D=p^r$. At order two in several primes, the minimum is their product. This recovers the *radical*, counting each selected prime once. The construction covers curves with and without complex multiplication.
 
-- [Classification and proof](JET-TRANSFER.md) · [Compatibility in field towers](JET-TRANSFER.md#the-comparison-through-intermediate-fields) · [When a pointed lift exists](JET-RIGIDITY.md)
-- [Witt coordinates and the two lifts](WITT-COMPARISON.md) · [Arithmetic Kodaira–Spencer theory](HIGHER-KS.md) · [Comparison across primes](JET-OPERATORS.md)
+- [Classification and proof](research/jets/JET-TRANSFER.md) · [Compatibility in field towers](research/jets/JET-TRANSFER.md#the-comparison-through-intermediate-fields) · [When a pointed lift exists](research/jets/JET-RIGIDITY.md)
+- [Witt coordinates and the two lifts](research/jets/WITT-COMPARISON.md) · [Arithmetic Kodaira–Spencer theory](research/deformation/HIGHER-KS.md) · [Comparison across primes](research/jets/JET-OPERATORS.md)
 
-**Open problem.** On the curve $Y^2=X^3+576$, follow the multiples of $P=(-15/4,183/8)$. Write $r_p$ for the first multiple that reduces to one of $O,(0,24),(0,-24)$ at $p$, and $k_p$ for the number of layers beyond that first contact. The missing [height estimate](FIXED-ORBIT.md) is
+**Open problem.** On the curve $Y^2=X^3+576$, follow the multiples of $P=(-15/4,183/8)$. Write $r_p$ for the first multiple that reduces to one of $O,(0,24),(0,-24)$ at $p$, and $k_p$ for the number of layers beyond that first contact. The missing [height estimate](research/orbits/FIXED-ORBIT.md) is
 
 $$
 \sum_{p\ge5,\ r_p=n} k_p\log p=o(n^2).
 $$
 
-The least multiplier gives an exact way to express this discrepancy. Bounding it across the entire orbit remains open. Our [tests against the announcement](RELEASE-TESTS.md) and [benchmarks](BENCHMARKS.md) explain the limited consequences established so far. The project makes no claim to have proved abc, Vojta’s conjecture or ERH.
+The least multiplier gives an exact way to express this discrepancy. Bounding it across the entire orbit remains open. Our [tests against the announcement](research/benchmarks/RELEASE-TESTS.md) and [benchmarks](research/benchmarks/BENCHMARKS.md) explain the limited consequences established so far. The project makes no claim to have proved abc, Vojta’s conjecture or ERH.
+
+## Find your way around
+
+| Folder | What you’ll find |
+| --- | --- |
+| [Research library](research/README.md) | Reading lists by subject, the [research overview](research/RESEARCH.md) and the [viewer guide](research/RESEARCH-GUIDE.md). |
+| [Formal proofs](formal/README.md) | Lean files, the results they check and the arguments that still need mathematical review. |
+| [Calculations](scripts/) | Python, SageMath and PARI/GP checks for the worked examples. |
+| [Interactive site](docs/) | The 3D viewer, research experiments and images served by GitHub Pages. |
+| [Viewer tests](tests/) | Tests for the geometry, arithmetic and interactive controls. |
 
 ## Run locally
 
@@ -57,7 +67,7 @@ Run the arithmetic checks and viewer tests with Python 3.10+ and Node.js 22.7+. 
 python3 scripts/check_all.py
 ```
 
-For a focused check, [the kernel script](scripts/check_jet_kernel.py) tests 625 curve lifts at 5. [The operator script](scripts/check_jet_operators.py) checks the two shifts and composition across fields. See the [full command list](RESEARCH-GUIDE.md#reproduce-the-calculations) for the browser, SageMath and PARI/GP checks.
+For a focused check, [the kernel script](scripts/check_jet_kernel.py) tests 625 curve lifts at 5. [The operator script](scripts/check_jet_operators.py) checks the two shifts and composition across fields. See the [full command list](research/RESEARCH-GUIDE.md#reproduce-the-calculations) for the browser, SageMath and PARI/GP checks.
 
 [Lean 4.24.0 with Mathlib](formal/README.md) verifies selected algebraic steps, including [the row calculations](formal/JetTransfer.lean) and [the Witt congruences](formal/WittComparison.lean). The geometric arguments and global estimates require separate mathematical review.
 

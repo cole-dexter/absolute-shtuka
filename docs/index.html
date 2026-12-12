@@ -337,7 +337,7 @@
     <p id="cover-proof"></p>
     <p>For the second test, require integral differentials to stay integral under pullback to a larger field and trace back. Try a quadratic extension that doubles the depth at an odd prime. The two ways to measure the change can differ by at most one lattice layer.</p>
     <p id="cover-local"></p>
-    <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/RESEARCH.md#when-two-tests-force-one-count-per-prime">Read the assumptions and proof</a>
+    <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/RESEARCH.md#when-two-tests-force-one-count-per-prime">Read the assumptions and proof</a>
   </details>
   <a href="#research/isogenies">Does it work for other degrees?</a>
   <a href="#research/fields">What changes over a larger field?</a>
@@ -390,7 +390,7 @@
 <h3>Compare the same places</h3>
 <div class="prime-table-wrap"><table id="prime-table"><thead><tr><th scope="col">Prime</th><th scope="col" data-lens="abc">abc<br><small>radical factor</small></th><th scope="col" data-lens="vojta">Vojta<br><small>truncated term</small></th><th scope="col" data-lens="grh">GRH example<br><small>factor at s = 2</small></th></tr></thead><tbody></tbody></table></div>
 <p id="prime-twist-bridge" hidden>The same character also appears in the Legendre experiment. At λ = 3/128 the quadratic twist by −1 changes the Frobenius trace at 7 from −4 to +4, since χ₋₄(7) = −1. <a href="#comparison">Inspect the Frobenius calculation</a></p>
-<p class="prime-scope">The highlighted places have computed arithmetic data. Assigning them to the proposed absolute shtuka would require its global comparison rule. <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/RESEARCH.md#one-prime-in-three-global-questions">Derivations and sources</a></p>
+<p class="prime-scope">The highlighted places have computed arithmetic data. Assigning them to the proposed absolute shtuka would require its global comparison rule. <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/RESEARCH.md#one-prime-in-three-global-questions">Derivations and sources</a></p>
 </section>
 <section class="experiment" id="fiber-experiment" hidden>
 <div class="probe-head"><div><span class="kicker">ARITHMETIC DESCENT</span><h2>One complex torus, two arithmetic forms</h2><p>The curves y² = d·z(z − 1)(z − λ) become isomorphic over ℂ. These counts and descent tests always use the original Legendre fiber. Change d to see whether a finite prime distinguishes the two forms.</p></div>
@@ -424,13 +424,13 @@
 <p><strong>Our derivation for review.</strong> Take an elliptic curve over ℚ with good reduction at p ≥ 5. Start with a first jet and ask for an origin-preserving map to jets of order r + 1 over ℤ localized at p. After r shifts the result must be the original pair multiplied by a positive integer D. We derive a unique map at the minimum D = pʳ.</p>
 <p>For one shift, write a = p + 1 − #E(𝔽ₚ). The map sends (X, Y) to (aX − Y, pX, pY) in ghosts. Here X and Y are points on the curve. Dropping the first entry leaves p times the original pair. The clocks test this formula on a cyclic subgroup of order 19. The minimum requires a separate integrality argument.</p>
 <a class="jump" href="#transfer/jet">Move the two inputs</a>
-<a class="jump" href="https://github.com/cole-dexter/absolute-shtuka/blob/main/JET-TRANSFER.md">Read the classification</a>
+<a class="jump" href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/jets/JET-TRANSFER.md">Read the classification</a>
 <h3>What the example leaves open</h3>
 <p>One shift for each of these two primes gives 163 × 181 = 29,503. Letting the marked point determine the number of shifts gives 163 × 181² = 5,340,043. These are two selected primes at rank 21. The full height problem asks whether the sum of the extra logarithmic costs over all primes of first rank n grows more slowly than n².</p>
 <p>The smooth closure of the recurrence lets us ask two different questions. How many connected components appear over an algebraic closure of the residue field? Does the constant jet of the mark land in the closure on reduction? At 53 the component count can increase while the mark leaves. The count alone cannot give the missing bound.</p>
 <a class="jump" href="#research/lift53?digit=37">Test the distinction at 53</a>
 <a class="jump" href="#unified/jets">Find the dials in the connected model</a>
-<p><strong>Scope.</strong> This is an independent candidate. We have no identification with Alpöge’s proposed definition. The <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/JET-RIGIDITY.md">obstruction to a pointed lift</a> motivates the use of two ghosts. The <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/WITT-COMPARISON.md">Witt calculation</a> explains the hands. Further tests cover <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/TRANSLATED-EVALUATIONS.md">limits of determinant estimates</a>, <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/OCTIC-TEST.md">the exponent-eight exception</a> and <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/SPECTRAL-RESTORATION.md">failed positivity in our signed spectral model</a>.</p>
+<p><strong>Scope.</strong> This is an independent candidate. We have no identification with Alpöge’s proposed definition. The <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/jets/JET-RIGIDITY.md">obstruction to a pointed lift</a> motivates the use of two ghosts. The <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/jets/WITT-COMPARISON.md">Witt calculation</a> explains the hands. Further tests cover <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/heights/TRANSLATED-EVALUATIONS.md">limits of determinant estimates</a>, <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/benchmarks/OCTIC-TEST.md">the exponent-eight exception</a> and <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/spectral/SPECTRAL-RESTORATION.md">failed positivity in our signed spectral model</a>.</p>
 </section>
 </div>
 <div class="notes-group" data-note-group="Field experiments">
@@ -460,7 +460,7 @@
       <p id="ft-shifts"></p>
     </div>
     <details><summary>How to read the bars</summary><p>Without the average requirement, the first bar gives a lower bound on distance. The second gives an upper bound on the same linear scale. It can shrink to less than one pixel. In the larger field we measure root mean square distance across both signs of √P. If their average must meet the original remainder conditions, the distances are identical and both bars show the same lower bound. The normalized product refers to the original contact and discriminant data.</p></details>
-    <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/RAMIFICATION.md#same-product-arbitrarily-different-minima">See the family and proof</a>
+    <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/descent/RAMIFICATION.md#same-product-arbitrarily-different-minima">See the family and proof</a>
   </div>
   <div id="ft-residue" hidden>
     <h3>How many layers survive squaring?</h3>
@@ -474,7 +474,7 @@
       <p id="ft-residue-note"></p>
     </div>
     <details><summary>Why try this at 2?</summary><p>For the original pair 3/128 and 27/32, the contact depths become 119 and 85. Both exceed 17, so the same 17 layers appear on each side. Every step gives matching counts. Only the last step removes everything that eventually vanishes. The trace remainder measures the gap from the full lattice permitted by tracing back.</p></details>
-    <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/CONTACTS.md">Read the one-count test and its assumptions</a>
+    <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/orbits/CONTACTS.md">Read the one-count test and its assumptions</a>
   </div>
   <div id="ft-flat" hidden>
     <h3>Which comparison survives at 2?</h3>
@@ -492,7 +492,7 @@
       <div class="ft-row">Pull back the differential <strong id="ft-differential"></strong></div>
       <p id="ft-flat-note"></p>
     </div>
-    <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/RAMIFICATION.md#two-different-lattices-at-2">Check the integral models and correction</a>
+    <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/descent/RAMIFICATION.md#two-different-lattices-at-2">Check the integral models and correction</a>
   </div>
   <div id="ft-tower" hidden>
     <h3>Does a permitted shift survive averaging?</h3>
@@ -522,7 +522,7 @@
       <p id="ft-outward-note"></p>
     </div>
     <p>Each leg multiplies the coefficient by −½, since the three cube roots sum to zero. After <i>n</i> round trips the coefficient is 3/4<sup>n</sup>. The distinct returns approach zero in every embedding. An integral lattice is discrete there, so it cannot contain all the returns.</p>
-    <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/TOWERS.md">Read the tower calculation</a>
+    <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/descent/TOWERS.md">Read the tower calculation</a>
   </div>
 </section>
 </section>
@@ -530,7 +530,7 @@
 <h2 id="one-count-heading" tabindex="-1">What could force a prime to count just once?</h2>
 <p>Try following three points on one torus to a single point on another. Across this family of degree-three maps, two measurements agree. One measures how a small step along the parameter line changes. The other measures a ratio of areas computed with integral differentials.</p>
 <p>Both curves in each pair have the same set of contact primes. Counting each prime twice also gives agreement. A second test asks whether differentials stay integral when pulled up to a larger number field and traced back. If a positive integer weight depends only on the rational prime and contact depth and uses the same rule in every field, the two tests force one count. Letting the rule depend on the field changes the answer.</p>
-<a class="jump" href="#correspondence">Move three points together</a> <a class="jump" href="https://github.com/cole-dexter/absolute-shtuka/blob/main/RESEARCH.md#when-two-tests-force-one-count-per-prime">Read the conditional proof</a>
+<a class="jump" href="#correspondence">Move three points together</a> <a class="jump" href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/RESEARCH.md#when-two-tests-force-one-count-per-prime">Read the conditional proof</a>
 </section>
 <section class="research-note" data-note-route="isogenies" data-note-label="Comparing isogenies">
 <h2 id="prime-check-heading" tabindex="-1">Does the comparison survive a change of field?</h2>
@@ -561,7 +561,7 @@
     <p id="pc-math"></p>
     <p id="pc-trace"></p>
   </details>
-  <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/ISOGENIES.md">Read the proof and reproduce the examples</a>
+  <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/descent/ISOGENIES.md">Read the proof and reproduce the examples</a>
 </section>
 <p>The comparison works for every odd degree when the map carries the three marked points of order two to the target. For a test of its limits, try degree 2 before and after adjoining √2. Then try degree 3 with the extension and switch between the first two counting rules. Both rules pass there even though the counts differ.</p>
 </section>
@@ -582,14 +582,14 @@
 <div id="log-mark"></div>
 <p><strong>What stays fixed.</strong> After removing the two Tate factors ζ(<i>s</i> − 1)², the continued product is ζ(<i>s</i>)<i>B</i><sub>x</sub>(<i>s</i>). Every zero of the finite correction lies on Re(<i>s</i>) = 0, where a power <i>p</i><sup>−<i>s</i></sup> can equal 1. In the open strip 0 &lt; Re(<i>s</i>) &lt; 1 the zeros are exactly those of ζ, with the same multiplicities for every mark.</p>
 <p>This comparison gives neither the location of those zeta zeros nor the missing global height bound. Which comparisons Alpöge uses remains open.</p>
-<a class="jump" href="https://github.com/cole-dexter/absolute-shtuka/blob/main/LOGARITHMIC-MARK.md">Read the logarithmic model and proofs</a>
+<a class="jump" href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/foundations/LOGARITHMIC-MARK.md">Read the logarithmic model and proofs</a>
 </section>
 <section class="research-note" data-note-route="new-primes" data-note-label="New contact primes" aria-labelledby="frobenius-heading">
 <h2 id="frobenius-heading" tabindex="-1">Can one map keep the reading at 7 and add other contacts?</h2>
 <p>On the cubic cover we can write down a degree-seven map that reduces to <i>x</i> ↦ <i>x</i>⁷ at one prime above 7. The starting fraction 3/128 reduces to 5, and 5⁷ still gives 5 there. Yet its image acquires nine new prime ideals, each at depth three. This project example uses a chosen quadratic field. Identifying an absolute comparison and proving a height bound remain open.</p>
 <p><strong>Our calculation for this orbit.</strong> At every sufficiently late step, each of 0, 1 and ∞ receives at least one new prime ideal. A new depth of three uses exactly one denominator layer in the logarithmic differential. The unresolved part is how much extra depth accumulates at primes with depth six or more.</p>
-<a class="jump" href="https://github.com/cole-dexter/absolute-shtuka/blob/main/ITERATES.md">Follow the repeated map</a>
-<a class="jump" href="https://github.com/cole-dexter/absolute-shtuka/blob/main/FROBENIUS.md">Check the map and all nine contacts</a>
+<a class="jump" href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/orbits/ITERATES.md">Follow the repeated map</a>
+<a class="jump" href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/foundations/FROBENIUS.md">Check the map and all nine contacts</a>
 </section>
 <section class="research-note" data-note-route="frobenius" data-note-label="Cubic twists">
 <h2 id="cubic-heading" tabindex="-1">Can we identify Frobenius from the base?</h2>
@@ -790,7 +790,7 @@
 <a class="jump" href="#research/derivatives">Try repeated derivatives at 5</a>
 <a class="jump" href="#research/continuity">Compare two possible marks</a>
 <a class="jump" href="#research/frobenius?t=2">Test a marked lift</a>
-<a class="jump" href="https://github.com/cole-dexter/absolute-shtuka/blob/main/RESEARCH.md#can-we-verify-a-replication">Review the evidence</a>
+<a class="jump" href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/RESEARCH.md#can-we-verify-a-replication">Review the evidence</a>
 </section>
 <section class="research-note" data-note-route="derivatives" data-note-label="Repeated derivatives at 5" aria-labelledby="derivatives-heading">
 <h2 id="derivatives-heading" tabindex="-1">When does another derivative tell us more?</h2>
@@ -923,11 +923,13 @@
 <a class="notes-return" href="#research">Back to contents <span aria-hidden="true">↑</span></a>
 </div>
 <section class="sources research-note" data-note-route="sources" data-note-label="Sources" aria-labelledby="notes-sources-heading">
-<h2 id="notes-sources-heading" tabindex="-1">Sources</h2><div id="sources"></div>
+<h2 id="notes-sources-heading" tabindex="-1">Sources</h2>
+<a class="jump" href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/README.md">Browse all research by subject</a>
+<div id="sources"></div>
 <a class="notes-return" href="#research">Back to contents <span aria-hidden="true">↑</span></a>
 </section>
 </article></div></main>
 <footer><span>Shtuka Observatory</span><a href="#research/sources">Evidence &amp; sources</a><a href="https://github.com/cole-dexter/absolute-shtuka">Project on GitHub</a></footer>
 <noscript><p>This interactive guide uses JavaScript to draw and move its models. <a href="https://github.com/cole-dexter/absolute-shtuka#readme">Read the illustrated introduction on GitHub.</a></p></noscript>
-<script type="module" src="./app.js?v=jets-1"></script>
+<script type="module" src="./app.js?v=library-1"></script>
 <script type="module" src="./notes-navigation.js?v=jets-1"></script></body></html>

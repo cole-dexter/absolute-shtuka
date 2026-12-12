@@ -59,8 +59,8 @@ export function createCubicProbe(root) {
     </div>
     <div class="cp-mark-reading"></div>
     <div class="cp-note">
-      <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/POINTED.md">Why a mark selects the lift</a>
-      <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/FROBENIUS.md#a-twist-invisible-on-the-parameter-line">Derive the twist correction</a>
+      <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/foundations/POINTED.md">Why a mark selects the lift</a>
+      <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/foundations/FROBENIUS.md#a-twist-invisible-on-the-parameter-line">Derive the twist correction</a>
     </div>
     <div class="cp-sr cp-status" role="status"></div>`;
 

@@ -1,6 +1,6 @@
 // Each preset is a reduced point x=a/c of P¹(Q) with 1−x=b/c.
 // The Dirichlet character is fixed across triples; only the displayed primes vary.
-import {arithmeticModel, triples} from './models.js?v=jets-1';
+import {arithmeticModel, triples} from './models.js?v=library-1';
 
 function reducedFraction(n, d) {
   let a = n, b = d;

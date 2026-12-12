@@ -95,7 +95,7 @@ export function createNodeSieve(host) {
         </tr>`).join('')}</tbody>
       </table>
       <p>The degree-three map pulls a target shift back by the rule <i>m</i> ↦ 12 + 3<i>m</i>. So ${signed(bestTarget)} becomes <strong>${signed(pulled)}</strong>. It passes all three tests, yet lands one full step of 30 away from the source’s closest choice, ${signed(bestSource)}.</p>
-      <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/RESEARCH.md#one-condition-per-prime">Check the equations and the metric</a>
+      <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/RESEARCH.md#one-condition-per-prime">Check the equations and the metric</a>
     </details>`;
   const select = host.querySelector('select');
   const inputs = [...host.querySelectorAll('input')];

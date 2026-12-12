@@ -105,7 +105,7 @@ export function createHeightWindow(host) {
         <p data-twist-primes></p>
       </div>
       <p>The original triple 3 + 125 = 128 gives another point on this cubic, (−15/4, 183/8). Its product is 6 × 20³.</p>
-      <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/SYMMETRY.md">Read the fixed-twist calculation</a>
+      <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/foundations/SYMMETRY.md">Read the fixed-twist calculation</a>
     </details>`;
 
   const select = host.querySelector('[data-height-setting]');
