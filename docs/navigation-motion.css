@@ -15,7 +15,8 @@
   transform: translate(-50%, -50%);
   object-fit: contain;
 }
-#scene-arrival[data-scene="unified"] img { left: 52.3%; top: 50%; width: 86%; height: 88%; }
+#scene-arrival[data-scene="unified"] img { left: 51%; top: 50%; width: 90%; height: 88%; }
+#scene-arrival[data-scene="transfer/pair"] img { left: 50%; top: 50%; width: 86%; height: 84%; }
 #scene-arrival[data-scene="unified/bare"] img { left: 49%; top: 52.7%; height: 77%; }
 @media (max-width: 720px) {
   #viewport:has(#tour-panel:not([hidden])) #scene-arrival,

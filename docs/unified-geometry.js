@@ -6,11 +6,12 @@ import {buildGeometry} from './geometry.js?v=cover-1';
 import {periodRatio} from './legendre.js';
 import {pendulumSample} from './pendulum.js?v=cover-1';
 import {principleModel} from './principles.js?v=cover-1';
+import {wittReading} from './arithmetic-digits.js';
 import {frobeniusProbe} from './frobenius.js';
 import {createUnifiedFiber, drawUnifiedFiber} from './unified-projection.js?v=cover-1';
 
 export const unifiedStationIds = [
-  'weave', 'shell', 'classical', 'primes', 'fiber', 'quotient', 'frobenius', 'pendulum'
+  'weave', 'shell', 'classical', 'primes', 'fiber', 'quotient', 'frobenius', 'pendulum', 'jets'
 ];
 const stations = new Set(unifiedStationIds);
 const turn = 2 * Math.PI;
@@ -235,6 +236,42 @@ function primeContacts(mesh,selected) {
   return {entry:bases[0],parameter};
 }
 
+// This is a separate branch from the shared fraction. For each of the two
+// rank-21 primes, the first nonzero component of the divided displacement
+// sets the hand. The inner hoop counts a second digit only where needed.
+function jetComparison(mesh,selected) {
+  const paintAt=color=>shaded(paint[color],selected,'jets');
+  const x=unit([1,.02,-.04]), y=unit(cross([.03,.04,1],x));
+  const center=[-2.80,-1.22,.48], across=[.23,-.34,.045];
+  const pivot=add(center,[.02,.015,.025]);
+  const gold=paintAt('amber'), rim=paintAt('rim');
+  for(const [index,p] of [163,181].entries()){
+    const {components}=wittReading(p,2);
+    const step=components.findIndex(digit=>digit!==0);
+    const hub=add(center,scale(across,index?1:-1));
+    const at=(fraction,radius,lift=0)=>framePoint(add(hub,[0,0,lift]),x,y,
+      radius*sin(turn*fraction),radius*cos(turn*fraction));
+    // A bronze swivel in the middle carries both dials on one shaft.
+    mesh.wire([pivot,hub],rim,.021);
+    const metal=paintAt('teal');
+    ring(mesh,hub,x,y,.32,metal,.018,80);
+    if(step===1)ring(mesh,add(hub,[0,0,.035]),x,y,.235,paintAt('copper'),.017,72);
+    for(let tick=0;tick<p;tick++){
+      const start=at(tick/p,.336);
+      mesh.wire([start,at(tick/p,tick===0?.40:tick%10===0?.377:.352)],
+        tick===0?gold:rim,tick===0?.009:.003);
+    }
+    const dial=components[step]/p;
+    const pin=at(dial,step===0?.32:.235,.052);
+    const axle=at(0,0,.052);
+    mesh.wire([hub,axle,pin],gold,.014);
+    mesh.ball(axle,.037,gold);
+    mesh.ball(pin,.030,gold);
+  }
+  mesh.ball(pivot,.041,gold);
+  return pivot;
+}
+
 function probe(mesh,selected) {
   // A bead stands for a point, including the point at infinity, on each
   // finite-field curve. Their positions around the two loops only give a tally.
@@ -324,6 +361,7 @@ function stationary(selected,showConjecture) {
   }
   const {anchor,marks,portraitWeave}=draw('weave',fabric), pads=draw('shell',shell);
   const cls=draw('classical',classical), contacts=draw('primes',primeContacts), prime=contacts.parameter;
+  const jets=draw('jets',jetComparison);
   const frob=draw('frobenius',probe), {bob,u}=draw('pendulum',physical);
   const quotient=createUnifiedFiber({angle:0,center:quotientCenter,scale:quotientScale,tau:tau/3});
   drawUnifiedFiber(mesh,quotient,{highlighted:selected==='quotient',muted:selected!=='whole' && selected!=='quotient',compact:true});
@@ -361,8 +399,10 @@ function stationary(selected,showConjecture) {
       add(frob,[.10,.45,-.05]),frob];
     connect(mesh,sample(32,t=>bezier(...controls,t)),'amber',selected,'quotient','frobenius');
   }
-  if(showConjecture || compareReductions)markPart('leads');
-  return {geometry:mesh.finish(),marks,portraitWeave,assemblyParts,assemblyLeads:mesh.assemblyLeads || [],bounds:unifiedStationIds.map(id=>bounds[id]),anchor,pads,cls,prime,q,frob,bob,u};
+  connect(mesh,sample(36,t=>bezier(prime,[-1.42,-1.48,.65],[-2.02,-1.10,.46],jets,t)),
+    'amber',selected,'primes','jets');
+  markPart('leads');
+  return {geometry:mesh.finish(),marks,portraitWeave,assemblyParts,assemblyLeads:mesh.assemblyLeads || [],bounds:unifiedStationIds.map(id=>bounds[id]),anchor,pads,cls,prime,q,frob,bob,u,jets};
 }
 
 let cache;
@@ -372,7 +412,7 @@ export function buildUnifiedGeometry({angle=0,selected='whole',showConjecture=tr
   if(!cache || cache.selected!==selected || cache.showConjecture!==showConjecture) {
     cache={selected,showConjecture,...stationary(selected,showConjecture)};
   }
-  const {geometry,marks,portraitWeave,assemblyParts,assemblyLeads,bounds,anchor,pads,cls,prime,q,frob,bob,u}=cache;
+  const {geometry,marks,portraitWeave,assemblyParts,assemblyLeads,bounds,anchor,pads,cls,prime,q,frob,bob,u,jets}=cache;
   const fiber=createUnifiedFiber({angle,center:fiberCenter,scale:fiberScale,tau});
   const moving=new SceneMesh();
   drawUnifiedFiber(moving,fiber,{highlighted:selected==='fiber',muted:selected!=='whole' && selected!=='fiber'});
@@ -431,7 +471,7 @@ export function buildUnifiedGeometry({angle=0,selected='whole',showConjecture=tr
   connect(moving,goldUp,'amber',selected,'fiber','quotient');
   connect(moving,goldOut,'amber',selected,'fiber','frobenius');
   connect(moving,aquaIn,'aqua',selected,'pendulum','fiber');
-  const targets=[anchor,pads[0],cls,prime,fiber.point(.24,.37),q,frob,bob];
+  const targets=[anchor,pads[0],cls,prime,fiber.point(.24,.37),q,frob,bob,jets];
   const result=merge(geometry,moving.finish(),targets);
   result.stationBounds=bounds;
   result.portraitWeave=portraitWeave;

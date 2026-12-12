@@ -134,6 +134,13 @@ export const tourStops = [
     result: 'The observations at 7, 13, 17 and 31 leave one twist in this list. For the proposed absolute shtuka, the corresponding comparison and the observations that would identify it are still open.'
   },
   {
+    id: 'jet-transfer', chapter: 'The elliptic candidate', route: '#transfer?count=once', action: 'transfer',
+    title: 'Why does 181 count twice?',
+    text: 'The same elliptic point first reaches a boundary on its 21st multiple at both primes. Each teal band counts one prime once. The gold hands show the first Witt components, 23 and 0. The zero at 181 invites another step.',
+    cue: 'Reveal the second layer',
+    result: 'At 181 the next component is 73. The copper band adds a factor of 181, taking the least multiplier from 29,503 to 5,340,043. We can compute this extra cost. Bounding it across the whole orbit is still open.'
+  },
+  {
     id: 'unified-model', chapter: 'The connected model', route: '#unified', action: 'unified',
     title: 'Explore the connected cutaway',
     text: 'Follow the fraction 3/128 through the prime contacts, the torus and the pendulum experiment. Solid paths carry a shared input or a calculation. The dashed paths ask how these examples might relate to the proposed arithmetic base and its comparison.',

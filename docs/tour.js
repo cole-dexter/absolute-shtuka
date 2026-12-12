@@ -1,6 +1,6 @@
 // The guide has one browser history entry. Moving between stops updates it in place.
-import {tourStops} from './tour-stops.js?v=cover-1';
-import {annotationFor} from './tour-callouts.js?v=cover-1';
+import {tourStops} from './tour-stops.js?v=jets-1';
+import {annotationFor} from './tour-callouts.js?v=jets-1';
 
 const welcomeKey = 'shtuka-observatory.guide-seen.v1';
 const tourRoute = /^#tour(?:\/([a-z0-9-]+))?\/?$/;

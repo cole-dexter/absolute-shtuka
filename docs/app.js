@@ -1,4 +1,6 @@
-import {createCatalogue} from './catalogue.js';
+import {createTransfer} from './transfer.js';
+import {buildTransferGeometry} from './transfer-geometry.js';
+import {createCatalogue} from './catalogue.js?v=jets-1';
 import {buildGeometry,buildWovenPortrait} from './geometry.js?v=cover-1';
 import {createBaseView} from './base-view.js?v=cover-1';
 import {createPrimeView, withPrimeLabels} from './prime-view.js?v=cover-1';
@@ -6,26 +8,38 @@ import {createComparison} from './comparison.js?v=cover-1';
 import {createCoverView} from './cover-view.js';
 import {createNodeSieve} from './node-sieve.js';
 import {createPrimeCheck} from './prime-check.js';
+import {createSharesProbe} from './orbit-shares.js';
+import {createBranchProbe} from './inverse-branches.js';
+import {createSectorProbe} from './cubic-sectors.js';
+import {createDepthProbe, createLiftProbe} from './frobenius-depth.js';
+import {createAffineProbe} from './affine-probe.js';
+import {createDerivativeTest} from './derivatives.js';
+import {createArithmeticDigits} from './arithmetic-digits.js';
+import {createMarkFlow} from './mark-flow.js';
+import {createOrderProbe} from './order-probe.js';
+import {createCMProbe} from './cm-probe.js';
+import {createJetProbe, createDivisionProbe} from './jet-probe.js';
 import {createCubicProbe} from './cubic-probe.js';
 import {createFieldTests} from './field-tests.js?v=towers-2';
-import {createRenderer} from './renderer.js?v=cover-1';
+import {createRenderer} from './renderer.js?v=jets-1';
 import {createAssemblyControls,createAssemblyTrace} from './assembly-controls.js?v=cover-1';
-import {createTour, compactTourQuery} from './tour.js?v=cover-1';
+import {createTour, compactTourQuery} from './tour.js?v=jets-1';
 import {createTourAnnotations} from './tour-annotations.js?v=cover-1';
-import {annotationFor} from './tour-callouts.js?v=cover-1';
-import {createTourActions} from './tour-actions.js?v=cover-1';
+import {annotationFor} from './tour-callouts.js?v=jets-1';
+import {createTourActions} from './tour-actions.js?v=jets-1';
 import {createNavigationMotion} from './navigation-motion.js?v=fields-1';
-import {createScenePreparation} from './scene-preparation.js?v=cover-1';
+import {createScenePreparation} from './scene-preparation.js?v=jets-1';
 import {createScenePresenter} from './scene-presenter.js?v=scrub-1';
-import {createUnifiedView} from './unified-view.js?v=cover-1';
+import {createUnifiedView} from './unified-view.js?v=jets-1';
 import {buildBareGeometry} from './bare-geometry.js?v=cover-1';
-import {buildUnifiedGeometry} from './unified-geometry.js?v=cover-1';
-import {unifiedOverview, unifiedStations} from './unified-model.js?v=cover-1';
-import {readUnifiedRoute, unifiedHash} from './unified-route.js?v=cover-1';
+import {buildUnifiedGeometry} from './unified-geometry.js?v=jets-1';
+import {unifiedOverview, unifiedStations} from './unified-model.js?v=jets-1';
+import {readUnifiedRoute, unifiedHash} from './unified-route.js?v=jets-1';
 import {createTangentRulers} from './tangent-rulers.js?v=accuracy-1';
 import {createHeightWindow} from './height-window.js?v=fixed-twist-1';
+import {createLogMark} from './log-mark.js';
 import {createIsogenyComparison} from './isogeny-comparison.js?v=accuracy-1';
-import {modes,arithmeticModel,triples,sources} from './models.js?v=atlas-1';
+import {modes,arithmeticModel,triples,sources} from './models.js?v=jets-1';
 const $=id=>document.getElementById(id);
 const stage=$('viewport'), workbench=stage.parentElement, buttons=$('sites'), markers=$('markers');
 let mode='absolute', model=modes.absolute, selected=-1, variant=0, auto=false, cameraState=null;
@@ -108,6 +122,11 @@ const presenter=createScenePresenter(renderer,createScenePreparation(),()=>{
 },kind=>kind==='bare'?buildBareGeometry():buildUnifiedGeometry());
 const navigation=createNavigationMotion();
 const comparison = createComparison(()=>redraw(false));
+const transfer = createTransfer($('transfer-controls'),reset=>{
+ if(mode!=='transfer')return;
+ loadModel(reset,!reset&&selected===-1);
+ saveModelHash();
+});
 const cover = createCoverView(()=>redraw(false,true),saveModelHash);
 const baseView = createBaseView({repaint:()=>redraw(false),sceneChanged:()=>loadModel(true)});
 const primeView = createPrimeView(i=>selectSite(i));
@@ -161,6 +180,7 @@ function currentModelHash() {
    if(percent!==(bareForm ? 100 : 0))settings.assembly=percent;
    return unifiedHash(settings);
  }
+ if(mode==='transfer')return transfer.hash();
  if(mode==='correspondence')return cover.hash();
  if(mode==='comparison' && showingRulers){
    if($('norm-comparison').querySelector('details').open)return '#comparison/norms';
@@ -203,6 +223,7 @@ function placePins(){
  });
 }
 function describeScene(){
+ if(mode==='transfer')return {key:mode+'/'+transfer.reading().view,family:mode,build:()=>buildTransferGeometry(transfer.reading())};
  if(mode==='correspondence')return {key:mode,family:mode,build:cover.geometry};
  if(mode==='unified'){
    if(bareForm)return {key:'unified/bare',family:'bare',kind:'bare',build:buildBareGeometry};
@@ -278,7 +299,7 @@ function selectSite(i,focus=true,saveRoute=true,pin=false){
  detail.hidden=false;
  detail.replaceChildren(el('strong','',model.names[i]),model.details[i]+(mode==='arithmetic'?' The elliptic j-invariant has valuation '+model.jOrders[i]+' here.':''));
  if(mode==='absolute' && !usingPrimeLabels){
-   const [route,name]=[['#base/family','Explore a family of curves'],['#observatory/local','Try a p-adic lattice'],['#research/frobenius?t=2','Test a marked lift']][i];
+   const [route,name]=[['#base/family','Explore a family of curves'],['#observatory/local','Try a p-adic lattice'],['#transfer','Test our elliptic comparison']][i];
    const link=el('a','',name+' →');link.href=route;detail.append(link);
  }
  fromCanvas=pin;
@@ -320,6 +341,7 @@ function updateHeading(){
  const inShell=mode==='base' && baseView.hash()==='#base';
  const headings = {
    unified:bareForm ? ['The bare form','One sculpted surface, one handle and three open rims. Scrub the assembly to see how this illustration fits together. The topology of the proposed arithmetic object is open.'] : ['The unified model','Follow the same rational parameter through an elliptic curve, a finite-prime count and a physical swing. Dashed paths show how these examples inform the portrait.'],
+   transfer:['Frobenius transfer',transfer.reading().view==='pair'?'Why does 181 count twice? Compare two primes at the same multiple of an elliptic point.':'Follow the output points of a jet as Frobenius shifts the sequence.'],
    absolute:['The absolute shtuka',usingPrimeLabels?'At 3/128, three primes meet the boundary. Select a prime to inspect its contact depth.':defaultSummary],
    base:inShell?['The shell analogy','The shell gives places an address. Follow a copper thread to inspect one place, or move a point on a known base to see how its fiber changes.']:['Base, fibers & legs','Compare a family of elliptic curves, a classical shtuka and a pendulum you can measure.'],
    principles:['Primes & global questions','Keep one prime in view as you change the question.'],
@@ -332,13 +354,17 @@ function updateHeading(){
  [$('viewer-title').textContent,$('viewer-summary').textContent]=compactGuide
    ? ['Guided tour','Choose Next to explore one stop at a time, or Play tour to follow the demonstrations.']
    : headings[mode];
+ $('transfer-link').hidden=compactGuide||mode!=='absolute';
+ $('transfer-notes-link').hidden=compactGuide||mode!=='transfer';
  $('evidence-link').hidden=compactGuide||mode!=='absolute';
  $('unified-link').hidden=compactGuide||mode==='unified';
  navigation.update();
 }
 function loadModel(resetCamera=true,keepCamera=false){
  const inBase=mode==='base', inPrime=mode==='principles', inUnified=mode==='unified';
- model=inUnified ? (bareForm ? bareModel : unifiedModel) : inBase ? baseView.model() : inPrime ? primeView.prepare(variant) : mode==='arithmetic' ? arithmeticModel(variant) : modes[mode];
+ const inTransfer=mode==='transfer';
+ $('transfer-controls').hidden=!inTransfer;
+ model=inTransfer?transfer.model():inUnified ? (bareForm ? bareModel : unifiedModel) : inBase ? baseView.model() : inPrime ? primeView.prepare(variant) : mode==='arithmetic' ? arithmeticModel(variant) : modes[mode];
  if(!inUnified)assemblyTrace.clear();
  unified.show(inUnified,bareForm);
  const sceneName = bareForm ? 'Illustrative surface with one handle and three openings' : inUnified ? 'Sculpture linking the worked examples' : model.title || model.status;
@@ -355,13 +381,13 @@ function loadModel(resetCamera=true,keepCamera=false){
  markers.dataset.scene=describeScene().key;
  $('capture').disabled=cameraState?.sceneKey!==markers.dataset.scene;
  for(const id of ['prime-lenses','prime-extra','prime-results'])$(id).hidden=!inPrime;
- $('principles-link').hidden=inPrime||inUnified;
+ $('principles-link').hidden=inPrime||inUnified||inTransfer;
  $('base-scenes').hidden=!inBase;
  if(inBase)baseView.updateReadings();
  else {$('base-controls').hidden=true;baseView.stop();}
- $('sites-title').textContent=inPrime||usingPrimeLabels?'Inspect a prime':inBase?'Inspect the scene':mode==='absolute'?'Open questions':'Marked sites';
- $('base-link').hidden=inBase||bareForm;
- markers.hidden=bareForm||(!inBase && !inPrime && !inUnified && !$('labels').checked);
+ $('sites-title').textContent=inTransfer?(transfer.reading().view==='pair'?'Inspect a prime':'Inspect a ghost'):inPrime||usingPrimeLabels?'Inspect a prime':inBase?'Inspect the scene':mode==='absolute'?'Open questions':'Marked sites';
+ $('base-link').hidden=inBase||bareForm||inTransfer;
+ markers.hidden=bareForm||(!inTransfer && !inBase && !inPrime && !inUnified && !$('labels').checked);
  $('defect-picker').hidden=mode!=='arithmetic';
  const inComparison=mode==='comparison';
  const inCover=mode==='correspondence';
@@ -370,9 +396,9 @@ function loadModel(resetCamera=true,keepCamera=false){
  $('show-rulers').hidden=!canCompareRulers;
  if (!canCompareRulers && showingRulers) setRulers(false);
  for(const id of ['transport','period-legend','fiber-experiment','period-value'])$(id).hidden=!inComparison;
- $('appearance').hidden=inComparison||inBase||inPrime||inUnified||inCover;
+ $('appearance').hidden=inComparison||inBase||inPrime||inUnified||inCover||inTransfer;
  $('site-section').hidden=inComparison||inUnified||inCover;
- $('comparison-link').hidden=inComparison||bareForm;
+ $('comparison-link').hidden=inComparison||bareForm||inTransfer;
  if(inComparison)comparison.setTriple(variant);
  $('intro').textContent=model.text;$('foot').textContent=model.foot;$('stagelabel').textContent=model.status;
  if(mode==='arithmetic'&&$('defect').value==='j'){
@@ -384,7 +410,7 @@ function loadModel(resetCamera=true,keepCamera=false){
  clearSelection();buttons.replaceChildren();markers.replaceChildren();
  model.labels.forEach((s,i)=>{
  if(!inUnified){
- const b=el('button','site-row');b.type='button';b.setAttribute('aria-pressed','false');b.append(el('span','sigil',s),el('span','',model.names[i]),el('span','order',inPrime?model.tags[i]:inBase||mode==='absolute'?'›':(mode==='classical'&&model.orders[i]>0?'+':'')+drawnOrders()[i]));b.onclick=()=>selectSite(i);buttons.append(b);
+ const b=el('button','site-row');b.type='button';b.setAttribute('aria-pressed','false');b.append(el('span','sigil',s),el('span','',model.names[i]),el('span','order',inPrime||inTransfer?model.tags[i]:inBase||mode==='absolute'?'›':(mode==='classical'&&model.orders[i]>0?'+':'')+drawnOrders()[i]));b.onclick=()=>selectSite(i);buttons.append(b);
  }
  const p=el('button',inUnified?'sitepin station-pin':'sitepin',inUnified?'':s);
  p.setAttribute('aria-pressed','false');
@@ -412,7 +438,7 @@ function loadModel(resetCamera=true,keepCamera=false){
  redraw(resetCamera,keepCamera);
 }
 function changeMode(v,tripleIndex=0,bare=false){
- if(v!=='base'&&v!=='principles'&&v!=='unified'&&!Object.hasOwn(modes,v))return;
+ if(v!=='transfer'&&v!=='base'&&v!=='principles'&&v!=='unified'&&!Object.hasOwn(modes,v))return;
  presenter.cancelGuide();
  // Move the inspector rail with the sculpture only when crossing between its two views.
  workbench.classList.toggle('unified-handoff',mode==='unified' && v==='unified' && bareForm!==bare);
@@ -420,7 +446,7 @@ function changeMode(v,tripleIndex=0,bare=false){
  if(mode!==v)workbench.querySelector('aside').scrollTop=0;
  mode=v;bareForm=v==='unified'&&bare;variant=tripleIndex;$('mode').value=mode;updateCatalogue();
  workbench.dataset.model=mode;
- $('variants').hidden=mode==='absolute'||mode==='base'||mode==='unified'||mode==='correspondence';$('variant-title').textContent=mode==='classical'?'Comparison map':'Coprime triple';
+ $('variants').hidden=mode==='transfer'||mode==='absolute'||mode==='base'||mode==='unified'||mode==='correspondence';$('variant-title').textContent=mode==='classical'?'Comparison map':'Coprime triple';
  $('variant').replaceChildren();
  const choices=mode==='classical'?['f = t(t − 1)','f = 2t(t − 1)']:triples.map(([a,b,c])=>a+' + '+b+' = '+c);
  choices.forEach((name,i)=>$('variant').add(new Option(name,i)));
@@ -450,10 +476,28 @@ function showRoute(hash){
      $('prime-check-heading').scrollIntoView({block:'start'});
    }
    if(perspective==='height') showHeightWindow(query);
+   if(perspective==='log-mark') showLogMark(query);
    if(perspective==='frobenius') showCubicProbe(query);
+   if(perspective==='jet') showJetProbe(query);
+   if(perspective==='cm') showCMProbe(query);
+   if(perspective==='shares') showSharesProbe(query);
+   if(perspective==='branches') showBranchProbe(query);
+   if(perspective==='sectors') showSectorProbe(query);
+   if(perspective==='depth') showDepthProbe(query);
+   if(perspective==='lift53') showLiftProbe(query);
+   if(perspective==='affine') showAffineProbe(query);
+   if(perspective==='derivatives') showDerivatives(query);
+   if(perspective==='arithmetic-digits') showArithmeticDigits(query);
+   if(perspective==='continuity') showMarkFlow(query);
+   if(perspective==='parity') showOrderProbe(query);
    return;
  }
  if(wasResearch)redraw(false,true);
+ if(destination==='transfer'){
+   transfer.restore(perspective,query);
+   changeMode('transfer');
+   return;
+ }
  if(destination==='correspondence'){
    cover.restore(query);
    changeMode('correspondence');
@@ -515,6 +559,7 @@ function chooseModel(next){
  if(tour.active)tour.takeOver();
  const carryTriple=mode==='arithmetic'&&next==='principles';
  if(carryTriple&&selected>=0)rememberedPrime=Number(model.labels[selected]);
+ if(next==='transfer')transfer.restore();
  changeMode(next,carryTriple?variant:0);
  history.replaceState(null,'',currentModelHash());
 }
@@ -580,7 +625,7 @@ const tourViews = {
  cover:{yaw:0,pitch:.26},
  radical:{yaw:.12,pitch:.13}, truncate:{yaw:.12,pitch:.13}, euler:{yaw:.12,pitch:.13},
  loop:{yaw:-.32,pitch:.28}, quotient:{yaw:.32,pitch:.24}, rulers:{yaw:.16,pitch:.18}, hodge:{yaw:.16,pitch:.18}, norms:{yaw:.16,pitch:.18},
- frobenius:{yaw:.08,pitch:.30}, descent:{yaw:.22,pitch:.18}, unified:{yaw:.16,pitch:.16}
+ transfer:{yaw:.045,pitch:.08}, frobenius:{yaw:.08,pitch:.30}, descent:{yaw:.22,pitch:.18}, unified:{yaw:.16,pitch:.16}
 };
 function frameGuide(pose) {
  presenter.guideTo(pose);
@@ -592,8 +637,22 @@ normHost.id='norm-comparison';
 $('tangent-rulers').append(normHost);
 const isogenyComparison=createIsogenyComparison(normHost);
 const showHeightWindow=createHeightWindow($('height-window'));
+const showLogMark=createLogMark($('log-mark'));
 createNodeSieve($('node-sieve'));
 const showPrimeCheck=createPrimeCheck($('prime-check'));
+createDivisionProbe($('division-probe'));
+const showSharesProbe=createSharesProbe($('shares-probe'));
+const showBranchProbe=createBranchProbe($('branch-probe'));
+const showSectorProbe=createSectorProbe($('sector-probe'));
+const showLiftProbe=createLiftProbe($('lift-probe'));
+const showAffineProbe=createAffineProbe($('affine-probe'));
+const showDerivatives=createDerivativeTest($('derivative-test'));
+const showArithmeticDigits=createArithmeticDigits($('arithmetic-digits'));
+const showMarkFlow=createMarkFlow($('mark-flow'));
+const showOrderProbe=createOrderProbe($('order-probe'));
+const showDepthProbe=createDepthProbe($('depth-probe'));
+const showCMProbe=createCMProbe($('cm-probe'));
+const showJetProbe=createJetProbe($('jet-probe'));
 const showCubicProbe=createCubicProbe($('cubic-probe'));
 const showFieldTests=createFieldTests($('field-tests'));
 function readLocalLeg(){
@@ -675,7 +734,7 @@ tour = createTour({
 $('tour-annotation-jump').addEventListener('click',()=>{if(tour.active)tour.pause()});
 function retireEditedCallout(event){
  if(!event.isTrusted || !tour.active)return;
- if(event.target.closest('#variant, #base-lambda, #defect, #prime-overlay-toggle, #include-seven, #quotient-kernel, #curve-twist, #probe-prime, #descent input, .hodge-tilt input, .isogeny-comparison select, #cover-controls, #cover-turn')){
+ if(event.target.closest('#variant, #base-lambda, #defect, #prime-overlay-toggle, #include-seven, #quotient-kernel, #curve-twist, #probe-prime, #descent input, .hodge-tilt input, .isogeny-comparison select, #cover-controls, #cover-turn, #transfer-controls')){
    clearTourCallout();
  }
 }

@@ -1,0 +1,114 @@
+#jet-probe {
+  container-type: inline-size;
+  margin: 1.2rem 0;
+  padding: clamp(.65rem, 2vw, 1.4rem);
+  border-block: 1px solid var(--line);
+  border-top: 3px solid var(--teal);
+  color: var(--ink);
+}
+.jp-table { border-spacing: .2rem; table-layout: fixed; width: 100%; }
+.jp-table caption { text-align: start; font: 1.45rem/1.2 var(--serif); padding: 0 0 .75rem; }
+.jp-table th {
+  color: var(--muted); font: 500 .88rem/1.2 var(--mono, monospace);
+  text-align: center; padding: .22rem 0;
+}
+.jp-table th:first-child { width: 2.6rem; }
+.jp-table td { padding: 0; }
+.jp-table button {
+  display: grid; place-items: center; width: 100%; min-height: 2.75rem; padding: 0;
+  border-radius: 3px; border: 1px solid transparent;
+  font: 1rem var(--mono, monospace); color: var(--ink);
+  background: var(--hover);
+  background: color-mix(in srgb, var(--teal) var(--jp-tint), var(--surface));
+}
+.jp-table button span { display: grid; place-items: center; width: 1.65em; height: 1.65em; }
+.jp-table button[data-delta="0"] span { border: 1.5px solid var(--teal); border-radius: 50%; }
+.jp-table button:hover { border-color: var(--muted); }
+.jp-table button[aria-pressed="true"] { border: 2px solid var(--copper); }
+.jp-table button:focus-visible { outline: 2px dashed var(--ink); outline-offset: 1px; }
+#jet-probe .jp-key { color: var(--muted); font-size: .88rem; margin: .5rem 0 1rem; }
+.jp-values {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem;
+  margin: 0; padding: .85rem 0; border-block: 1px solid var(--line);
+}
+.jp-values dt { font-size: .88rem; color: var(--muted); }
+.jp-values dd { font: 2.1rem/1.2 var(--serif); margin: .15rem 0 0; }
+.jp-method { margin-top: .7rem; }
+.jp-method summary { font-weight: 600; }
+@container (max-width: 32rem) {
+  .jp-values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jp-table { border-spacing: 2px; }
+  .jp-table th:first-child { width: 2rem; }
+  .jp-table button { min-height: 2.6rem; }
+}
+
+.jp-orbit {
+  border-top: 1px solid var(--line);
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+#jet-probe .jp-orbit h3 { font: 1.55rem/1.15 var(--serif); margin: 0; }
+.jp-orbit label { display: block; font-weight: 600; }
+.jp-count { float: right; font: 1.18rem var(--mono); color: var(--teal); }
+#jp-iterations { width: 100%; margin: .3rem 0 0; accent-color: var(--teal); min-height: 2rem; }
+.jp-compare {
+  display: grid;
+  grid-template-columns: minmax(4rem, 1fr) minmax(8rem, 2fr) minmax(4rem, 1fr);
+  gap: .25rem;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding: .45rem 0;
+}
+.jp-compare:first-child { color: var(--muted); font-size: .84rem; }
+.jp-compare:not(:first-child) { font: 1.3rem var(--serif); }
+.jp-compare > :last-child { text-align: end; }
+.jp-digits { display: flex; gap: .26rem; }
+.jp-digits span {
+  width: min(5rem, 19%);
+  text-align: center;
+  padding: .5rem 0;
+  background: color-mix(in srgb, var(--teal) 9%, var(--paper));
+  font: 1rem var(--mono);
+  border-radius: 3px;
+}
+.jp-digits .jp-new { outline: 2px solid var(--teal); outline-offset: -2px; }
+@container (max-width: 32rem) {
+  .jp-compare:first-child { font-size: .79rem; }
+  .jp-compare:not(:first-child) { font-size: 1.14rem; }
+  .jp-table th:first-child { white-space: nowrap; font-size: .80rem; }
+  .jp-digits { gap: 2px; }
+}
+
+#division-probe {
+  margin: 1.1rem 0;
+  padding: clamp(.7rem, 2vw, 1.35rem);
+  border-block: 1px solid var(--line);
+  border-top: 3px solid var(--teal);
+}
+#division-probe label { display: block; font-weight: 600; }
+#division-f { float: right; color: var(--teal); font: 1.2rem var(--mono); }
+#division-degree { width: 100%; min-height: 2.2rem; margin: .4rem 0 0; accent-color: var(--teal); }
+#division-probe .jp-key { color: var(--muted); font-size: .9rem; }
+.dp-plot {
+  display: grid;
+  grid-template-columns: 4.5rem repeat(3, 1fr);
+  align-items: center;
+  row-gap: .75rem;
+  padding: 1rem 0;
+  border-block: 1px solid var(--line);
+  font: .88rem var(--mono);
+  color: var(--muted);
+}
+.dp-position { display: grid; place-items: center; position: relative; }
+.dp-position::before {
+  content: ''; display: block;
+  background: var(--line); position: absolute; height: 1px; width: 100%;
+}
+.dp-position::after {
+  content: ''; display: block; z-index: 1; width: 1.7rem; height: 1.7rem;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 50%;
+  box-shadow: inset 0 0 0 4px var(--paper);
+}
+.dp-start::after { border: 2px solid var(--teal); }
+.dp-active::after { background: var(--teal); }

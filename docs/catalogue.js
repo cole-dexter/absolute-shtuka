@@ -1,5 +1,6 @@
 // The inspector, catalogue and arrow controls all use the same ordered options.
 const captions = {
+  transfer: 'Compare the depths at 163 and 181, then move the ghosts.',
   absolute: 'Explore three questions in a visual analogy.',
   principles: 'Follow one prime through abc, Vojta and GRH.',
   base: 'Compare a shell, a family of curves and a pendulum.',
@@ -36,7 +37,7 @@ export function createCatalogue(select, choose) {
       card.type = 'button';
       card.value = option.value;
       const image = document.createElement('img');
-      image.src = './media/model-'+option.value+'.webp';
+      image.src = './media/model-'+option.value+'.webp?v=jets-1';
       image.alt = '';
       image.width = 400;
       image.height = 264;

@@ -1,0 +1,120 @@
+#affine-probe {
+  --af-accent: var(--copper, #a04920);
+  container-type: inline-size;
+  margin: 1rem 0;
+  padding: 1rem .25rem;
+  border-block: 1px solid var(--line);
+  border-top: 3px solid var(--teal);
+  font-variant-numeric: tabular-nums;
+}
+#affine-probe > p:first-child { margin: 0 0 1.15rem; }
+.af-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 1.3rem;
+  padding-bottom: 1rem;
+  color: var(--muted);
+  font-size: .91rem;
+}
+.af-group, .af-steps { display: flex; gap: .32rem; margin-top: .4rem; }
+.af-group button, .af-steps button {
+  padding: .35rem;
+  flex: 1 1 0;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: .32rem;
+  font: 500 1rem var(--sans);
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+.af-steps .af-play { flex: 1.65; }
+.af-group button:hover, .af-steps button:hover { background: var(--hover); border-color: var(--teal); }
+.af-group button[aria-pressed="true"], .af-steps .af-play {
+  color: var(--paper);
+  background: var(--teal);
+  border-color: var(--teal);
+}
+.af-steps .af-play:hover { filter: brightness(1.12); }
+.af-steps button:disabled { opacity: .45; cursor: default; }
+.af-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(1rem, 5cqi, 2.4rem);
+  align-items: center;
+  padding: 1.2rem 0;
+  border-block: 1px solid var(--line);
+}
+.af-header, .af-track, .af-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem .75rem;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: .89rem;
+  color: var(--muted);
+}
+.af-equation, .af-prime { font: 1.38rem/1.25 var(--serif); color: var(--ink); }
+.af-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--af-p), 1fr);
+  aspect-ratio: 1;
+  margin-block: .7rem;
+  background: color-mix(in srgb, var(--teal) 4%, var(--paper));
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+}
+.af-grid button {
+  display: grid;
+  place-items: center;
+  position: relative;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  min-width: 0;
+  min-height: 0;
+}
+.af-grid .af-orbit { background: color-mix(in srgb, var(--teal) 9%, transparent); }
+.af-grid button::after, .af-key span::before {
+  content: '';
+  display: block;
+  width: min(38%, 1rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--muted) 56%, var(--paper));
+}
+.af-grid button::before {
+  content: '';
+  position: absolute;
+  width: min(67%, 1.6rem);
+  aspect-ratio: 1;
+  border: 2px solid transparent;
+  border-radius: 50%;
+}
+.af-grid button[aria-pressed="true"]::before { border-color: var(--ink); }
+.af-grid button:hover::before { border-color: var(--teal); }
+.af-grid button:focus-visible { outline-offset: -2px; outline: 2px dashed var(--teal); }
+.af-grid .af-orbit::after, .af-key span:last-child::before { background: var(--teal); }
+.af-grid .af-here::after, .af-key span:nth-child(2)::before { background: var(--af-accent); }
+.af-key { justify-content: center; }
+.af-key span { display: inline-flex; align-items: center; gap: .3rem; }
+.af-key span::before { width: .69rem; }
+.af-key span:first-child::before { border: 2px solid var(--ink); background: transparent; }
+.af-info dl { display: flex; gap: 1.6rem; margin-block: 1rem; }
+.af-info dt { font-size: .9rem; color: var(--muted); }
+.af-info dd { margin: .2rem 0 0; font: 2.4rem/1 var(--serif); color: var(--teal); }
+#affine-probe .af-explain { font-size: .96rem; line-height: 1.5; }
+.af-track { margin-top: .6rem; }
+.af-track strong { font-weight: 600; color: var(--ink); }
+#affine-probe .af-hint { margin: .85rem 0 0; color: var(--muted); font-size: .86rem; line-height: 1.5; }
+@container (max-width: 36rem) {
+  .af-work { grid-template-columns: minmax(0, 1fr); }
+  .af-work > :first-child { width: min(100%, 22rem); margin-inline: auto; }
+  .af-info dl { gap: 1rem; justify-content: space-between; margin-block: .55rem; }
+  .af-info dd { font-size: 2rem; }
+}
+@container (max-width: 30rem) {
+  .af-controls { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+}

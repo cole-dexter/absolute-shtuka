@@ -1,0 +1,43 @@
+#log-mark {
+  container-type: inline-size;
+  border-block: 1px solid var(--line);
+  border-top: 3px solid var(--teal);
+  margin-block: 1rem;
+  padding-block: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.lm-marks, #log-mark label { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; }
+.lm-marks span { margin-right: .35rem; }
+.lm-marks button {
+  min-height: 2.75rem;
+  padding: .4rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: .32rem;
+  color: var(--ink);
+  background: transparent;
+  font: 1rem var(--mono);
+}
+.lm-marks button:hover { border-color: var(--teal); }
+.lm-marks button[aria-pressed=true] { color: var(--paper); background: var(--teal); }
+#log-mark .lm-relation { margin: 1rem 0; border-left: 2px solid var(--copper); padding-left: .85rem; }
+#log-mark table { table-layout: fixed; width: 100%; border-collapse: collapse; }
+#log-mark th, #log-mark td { text-align: center; border-bottom: 1px solid var(--line); padding: .5rem .2rem; }
+#log-mark th { font-size: .92rem; font-weight: 500; color: var(--muted); }
+#log-mark th:first-child { text-align: left; }
+#log-mark thead th + th { font: 1.45rem var(--serif); color: var(--teal); }
+#log-mark td { font: 1.12rem var(--serif); }
+.lm-bar { display: block; width: 90%; margin: .35rem auto 0; height: .44rem; background: var(--line); }
+.lm-bar::before { content: ''; display: block; width: var(--fill); height: 100%; background: var(--teal); }
+.lm-height::before { background: var(--ink); }
+.lm-growth::before { background: var(--copper); }
+#log-mark label { justify-content: space-between; margin-top: .8rem; font-size: .94rem; }
+#log-mark label span { color: var(--teal); }
+#lm-u { width: 100%; margin: .1rem 0; accent-color: var(--teal); min-height: 2.5rem; }
+#log-mark .lm-rule, #log-mark details p { font-size: .93rem; margin: .5rem 0; }
+@container (max-width: 27rem) {
+  .lm-marks span { flex: 1 0 100%; }
+  .lm-marks button { flex: 1; }
+  #log-mark th { font-size: .8rem; }
+  #log-mark td { font-size: 1rem; }
+  #log-mark thead th + th { font-size: 1.19rem; }
+}

@@ -5,7 +5,7 @@ import {buildPeriodGeometry} from './period-geometry.js?v=callouts-1';
 import {degreeThreeParameters, quotientFiber, transportKernel} from './isogeny.js';
 import {frobeniusProbe, unitRootComparison} from './frobenius.js';
 import {candidatesAfterPrimes} from './descent.js';
-import {triples} from './models.js?v=cover-1';
+import {triples} from './models.js?v=jets-1';
 
 const $ = id => document.getElementById(id);
 const symbols = {zero:'0', one:'1', infinity:'∞'};

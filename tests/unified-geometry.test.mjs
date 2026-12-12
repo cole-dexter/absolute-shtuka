@@ -62,6 +62,39 @@ test('the arithmetic, quotient, reduction and physical paths meet the correct ma
   }
 });
 
+test('the two jet dials branch from the shared fraction and point to the first nonzero Witt digits',()=>{
+  const mesh=buildUnifiedGeometry({selected:'jets',showConjecture:false});
+  const lead=mesh.assemblyLeads.find(run=>run.to==='jets');
+  assert.equal(lead.from,'primes');
+  near(mesh.paths[lead.path].points[0],mesh.tourTargets.primes);
+  near(mesh.paths[lead.path].points.at(-1),mesh.tourTargets.jets);
+
+  const k=mesh.assemblyParts.findIndex(part=>part.id==='jets');
+  const paths=mesh.paths.slice(mesh.assemblyParts[k-1].pathEnd,mesh.assemblyParts[k].pathEnd);
+  const hands=paths.filter(path=>path.points.length===3);
+  assert.equal(hands.length,2);
+  const direction=([start,end])=>{
+    const length=distance(start,end);
+    return start.map((v,i)=>(end[i]-v)/length);
+  };
+  const radius=({points})=>distance(points[0],points[(points.length-1)/2])/2;
+  let start=0;
+  for(const [i,[prime,digit]] of [[163,23],[181,73]].entries()){
+    const hand=hands[i];
+    const face=paths.slice(start,paths.indexOf(hand));
+    const ticks=face.filter(path=>path.points.length===2 && distance(...path.points)<.1);
+    assert.equal(ticks.length,prime);
+    near(direction(hand.points.slice(1)),direction(ticks[digit].points));
+    const rings=face.filter(path=>path.closed && radius(path)>.2);
+    assert.equal(rings.length,i+1);
+    const [,center,tip]=hand.points;
+    assert.ok(Math.abs(distance(center,tip)-radius(rings.at(-1)))<1e-9);
+    start=paths.indexOf(hand)+1;
+  }
+  const links=unifiedStations.find(s=>s.id==='jets').links.map(link=>link.href);
+  assert.ok(links.includes('#transfer') && links.includes('#research/transfer'));
+});
+
 test('both rational identities specialize to the same untwisted point at seven',()=>{
   for(const selected of ['quotient','frobenius']){
     const mesh=buildUnifiedGeometry({selected,showConjecture:false});

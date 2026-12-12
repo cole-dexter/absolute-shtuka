@@ -7,7 +7,7 @@ import {createAssemblyGeometry} from '../docs/assembly-geometry.js';
 const point=(buffer,v)=>buffer.subarray(3*v,3*v+3);
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
 const ids=['A','B','C'];
-const examples=['classical','primes','fiber','quotient','frobenius','pendulum'];
+const examples=['classical','primes','fiber','quotient','frobenius','pendulum','jets'];
 
 function faceArea(mesh,begin,end) {
   let area=0;

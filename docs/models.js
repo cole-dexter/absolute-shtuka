@@ -1,4 +1,9 @@
 export const sources = [
+  ['The least multiplier for a Frobenius shift', 'Shtuka Observatory · classification, mark test and field towers', 'https://github.com/cole-dexter/absolute-shtuka/blob/main/JET-TRANSFER.md'],
+  ['Comparing two lifts in Witt coordinates', 'Shtuka Observatory · arithmetic jets and contact depth', 'https://github.com/cole-dexter/absolute-shtuka/blob/main/WITT-COMPARISON.md'],
+  ['The basic geometry of Witt vectors I', 'James Borger · affine case', 'https://arxiv.org/abs/0801.1691'],
+  ['The basic geometry of Witt vectors II', 'James Borger · spaces and arithmetic jets', 'https://arxiv.org/abs/1006.0092'],
+  ['Arithmetic differential characters', 'Alexandru Buium and Santiago R. Simanca · §§1.2 and 3.3', 'https://arxiv.org/abs/0805.0256'],
   ['The marked cubic cover', 'Shtuka Observatory · field extension, differential lines and integral defects', 'https://github.com/cole-dexter/absolute-shtuka/blob/main/POINTED.md'],
   ['New primes along a CM orbit', 'Shtuka Observatory · depth estimates and the remaining height question', 'https://github.com/cole-dexter/absolute-shtuka/blob/main/ITERATES.md'],
   ['Our two comparison tests', 'Shtuka Observatory · worked derivation and assumptions · December 11', 'https://github.com/cole-dexter/absolute-shtuka/blob/main/RESEARCH.md#when-two-tests-force-one-count-per-prime'],
@@ -12,6 +17,8 @@ export const sources = [
   ['The arithmetic fundamental group', 'The Stacks Project · §58.14', 'https://stacks.math.columbia.edu/tag/0BTU'],
   ['Dwork Crystals II', 'Frits Beukers and Masha Vlasenko · equation (1)', 'https://arxiv.org/pdf/1907.10390'],
   ['The Legendre unit root', 'Kiran S. Kedlaya · p-adic Differential Equations, Theorems 0.3.5 and 0.3.8', 'https://assets.cambridge.org/97810091/23341/excerpt/9781009123341_excerpt.pdf'],
+  ['The December 7 announcement', 'Levent Alpöge · eight items and a comment on the method', 'https://x.com/__alpoge__/status/2130080183470411888'],
+  ['The earlier multiplicity argument', 'Levent Alpöge · November note, page 3', 'https://alpo.ge/remark.pdf#page=3'],
   ['The released statements', 'Levent Alpöge · original Lean archive', 'https://alpo.ge/statements_only.tar.gz'],
   ['Forty-one statements and a missing definition', 'Waterloo-hosted reconstruction · §14 · December 9, 2026', 'https://www.math.uwaterloo.ca/~mrubinst/alpoge_41_statements/forty-one-statements-detective.pdf'],
   ['Absolute shtukas reverse engineering', 'José Brox · alternative research program', 'https://github.com/JoseBrox/Absolute-shtukas-reverse-engineering'],
@@ -23,7 +30,7 @@ export const modes = {
     title:'Absolute shtuka', status:'Visual analogy',
     text:'The weave represents local data. The dashed gold thread stands for the missing rule that would connect them globally.',
     labels:['A','B','C'], names:['Where is the base?','What changes at a place?','How do the places fit together?'],
-    details:['A base gives the data an address. Scholze suggests a richer arithmetic base over which one could measure how a family changes. The punctured parameter sphere in the Legendre experiment is a base where we can already do this calculation.', 'A marked point is where a comparison may change a lattice. In the p-adic leg experiment, one more power of a local parameter adds one order of vanishing. The proposed absolute construction has no published list of such points.', 'The same rule on a base can lift to different rules on a curve above it. In our cubic model a marked point picks one lift. Which comparison the proposed absolute object uses remains open.'],
+    details:['A base gives the data an address. Scholze suggests a richer arithmetic base over which one could measure how a family changes. The punctured parameter sphere in the Legendre experiment is a base where we can already do this calculation.', 'A marked point is where a comparison may change a lattice. In the p-adic leg experiment, one more power of a local parameter adds one order of vanishing. The proposed absolute construction has no published list of such points.', 'Our elliptic candidate uses Frobenius shifts. Taking one step at each prime forces a multiplier equal to their product. A deeper contact can force another step. We can measure this extra cost, but its global bound remains open.'],
     formula:'Base → local data → global comparison?',
     foot:'A, B and C are three questions pinned to the drawing. Their positions, the twist and the number of branches are design choices. The public announcement assigns them no numerical orders.'
   },

@@ -1,7 +1,7 @@
 import {prepareBody} from './assembly-body.js?v=identity-1';
 import {seedSleeve} from './assembly-rim.js?v=identity-1';
 import {prepareAssemblyWire} from './assembly-wire.js?v=identity-1';
-import {unifiedStationIds} from './unified-geometry.js?v=cover-1';
+import {unifiedStationIds} from './unified-geometry.js?v=jets-1';
 
 const eased=(start,end,t)=>{
   const u=Math.max(0,Math.min(1,(t-start)/(end-start)));

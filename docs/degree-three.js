@@ -1,6 +1,6 @@
 import {degreeThreeParameters} from './isogeny.js';
 import {periodRatio} from './legendre.js';
-import {primeFactors} from './models.js?v=cover-1';
+import {primeFactors} from './models.js?v=jets-1';
 
 // These integer branches have 0 < α < β < 1. The selected quotient
 // divides the imaginary period by 3. All displayed integers are safe here.

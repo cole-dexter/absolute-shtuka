@@ -1,0 +1,42 @@
+/* Keep the new experiment legible in both themes and in the inspector rail. */
+#transfer-controls { font-size: 14px; margin-top: 12px; font-variant-numeric: tabular-nums; }
+.tr-switch, .tr-inputs { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:5px; }
+.tr-switch button { min-height:42px; background:transparent; color:var(--muted); font-weight:600; border:1px solid var(--line); border-radius:7px; padding:5px; }
+.tr-switch button:hover { background:var(--hover); color:var(--teal); }
+.tr-switch button[aria-pressed=true] { background:var(--teal); color:var(--paper); border-color:var(--teal); }
+.tr-views { margin-bottom:14px; border-bottom:1px solid var(--line); gap:0; }
+.tr-views button { border:none; border-radius:0; border-bottom:3px solid transparent; }
+.tr-views button[aria-pressed=true] { color:var(--teal); background:transparent; border-color:var(--teal); }
+.tr-key { display:flex; flex-wrap:wrap; gap:5px 18px; color:var(--muted); font-size:13px; margin:12px 0; }
+.tr-key span::before { content:''; display:inline-block; width:10px; height:10px; margin-right:7px; border-radius:100%; border:2px solid var(--teal); vertical-align:-1px; }
+.tr-key span+span::before { border-color:var(--copper); }
+.tr-reading { margin:12px 0 9px; border-block:1px solid var(--line); padding:13px 0; display:grid; gap:4px; }
+.tr-reading strong { font:500 38px/1.07 var(--serif); letter-spacing:-.035em; padding-top:3px; }
+#tr-summary, #tr-jet details p { color:var(--muted); font-size:13px; }
+#transfer-controls a, #tr-jet summary { color:var(--teal); font-weight:600; text-underline-offset:3px; cursor:pointer; }
+.tr-inputs { gap:12px; }
+.tr-inputs label { margin-top:12px; font-size:13px; }
+.tr-inputs output { float:right; font-weight:650; color:var(--teal); }
+.tr-inputs input { height:28px; margin:4px 0; }
+.tr-sequence { display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px; }
+.tr-sequence strong { font-family:var(--mono); }
+#tr-jet details { margin-top:8px; font-size:13px; }
+#tr-jet details p { margin:6px 0; line-height:1.55; }
+#tr-jet .tr-switch button { font-size:13px; padding:1px; }
+[data-model="transfer"] #markers .sitepin:not(.station-pin) { min-width:40px; border-radius:16px; }
+[data-model="transfer"] #site-section .sigil { min-width:34px; border-radius:13px; }
+[data-model="transfer"] aside .section { padding-top:12px; }
+#transfer-link { display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:14px; font-weight:650; color:var(--teal); margin-top:10px; }
+#transfer-link svg { width:16px; flex:none; }
+#transfer-link:focus-visible { outline-offset:1px; }
+#catalogue-grid button[value="transfer"] { position:relative; }
+#catalogue-grid button[value="transfer"]::after { content:"New"; position:absolute; top:9px; left:9px; font-size:11px; padding:2px 7px; border-radius:4px; background:#ffe4b5; color:#422608; font-weight:700; }
+@media(min-width:861px) {
+  #catalogue { width:min(861px,94vw); }
+  #catalogue-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 820px) {
+  [data-model="transfer"] .workbench #transfer-controls { min-width:0; }
+  .tr-inputs { gap:10px; }
+  .tr-switch button { min-height:44px; }
+}

@@ -8,7 +8,7 @@ async function prepare(kind) {
       break;
     }
     case 'unified': {
-      const {buildUnifiedGeometry} = await import('./unified-geometry.js?v=cover-1');
+      const {buildUnifiedGeometry} = await import('./unified-geometry.js?v=jets-1');
       mesh = buildUnifiedGeometry();
       break;
     }

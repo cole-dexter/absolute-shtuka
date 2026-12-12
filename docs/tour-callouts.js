@@ -83,6 +83,10 @@ const callouts = {
     candidates: beside('#descent-count', 'Surviving twists', 'Each surviving candidate agrees with every checked observation.'),
     identified: beside('#survivors', 'One squareclass survives', 'These four traces distinguish one twist within the 16 allowed candidates.')
   },
+  transfer: {
+    start: at('dial181', 'A zero at 181', 'The first component vanishes. Check the next layer of this contact.'),
+    layer: at('layer181', 'An extra factor of 181', 'The second component is 73. The contact stops at this layer.')
+  },
   unified: {
     start: at('primes', 'Start with the same triple', 'The triple 3 + 125 = 128 supplies the parameter for the solid path to the torus.'),
     turning: at('fiber', 'The source torus', 'Turning its four-dimensional embedding changes the projection while λ stays fixed.'),

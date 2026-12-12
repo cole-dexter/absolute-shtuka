@@ -1,6 +1,8 @@
 # What a marked point determines
 
-**Project result within the cubic model.** There is a way to choose both the twist and the lift, compatible with field extensions, without adjoining a cube root. It requires the parameter as a marked section. We recover a comparison of differential **lines**. We still lack a distinguished arithmetic **vector** on the base. The distinction can be checked on the same example that produces nine new primes.
+**Project result within the cubic model.** There is a way to choose both the twist and the lift, compatible with field extensions, without adjoining a cube root. It requires the parameter as a marked section. We recover a comparison of differential **lines**. It leaves open how to select an arithmetic **vector** on the base. Our [local direction](LOCAL-DIRECTION.md) and [division extension](MARKED-EXTENSION.md) explore what the logarithm adds. The distinction can be checked on the same example that produces nine new primes.
+
+**Recovering the input map.** The [coefficient construction](COEFFICIENT-DESCENT.md) now determines the local Frobenius map and the divided differential on the completed interior. The global choice of a prime above a split rational prime still matters.
 
 ## The pointed cover
 
@@ -52,6 +54,8 @@ $$
 This ties a first-order comparison to the derivative at the mark. **The unmarked elliptic family is isotrivial.** Over the open parameter line, adjoining $s^3=u(t)$ is finite étale and $v=sw$ makes the curve constant. Its usual elliptic Kodaira–Spencer map is therefore zero. In that trivialization the marked point moves as $(t,s)$, pulling $dz/v^2$ back to $dt/s^2$. This detects motion of a point on a constant curve. It supplies no arithmetic direction in which to differentiate a number-field section. [Arithmetic test](KS-HEIGHT.md)
 
 ## The denominator measures the missing estimate
+
+[A different differential comparison](DIAGONAL-FROBENIUS.md) now obtains one denominator layer per rational contact directly from Frobenius at that prime. Its eventual cost stays fixed through field extensions.
 
 There is a precise integral comparison on the **parameter line**. Use the log cotangent line $\mathcal L=\Omega^1_{\mathbf P^1}(\log D)$ of the smooth three-marked model. Where both marks are interior, the rational map
 $$

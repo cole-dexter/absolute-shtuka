@@ -2,6 +2,8 @@
 
 On a complex curve, differentiating a nonconstant map to the three-punctured line proves a height inequality. The ordinary derivative along a number field vanishes. The [Legendre Kodaira–Spencer calculation](RESEARCH.md#a-global-comparison-we-can-recover-on-the-legendre-family) survives as a deformation in the moduli parameter. To get an arithmetic height estimate from it one would still have to produce a direction on the arithmetic base and control its size. Here is a test of that step.
 
+**A specific comparison ruled out.** [Primitive inertia residues](INERTIA-DIRECTION.md) supply a compatible direction on a finite quotient. Requiring a global lift with the positive radical as the common scale can force norm $\gg R^{1/2}$ on squarefree products, even after weighting each label separately.
+
 ## The function-field calculation
 
 **Classical fact.** Let $x:C\to\mathbf P^1$ be a nonconstant map of smooth projective connected complex curves, with $C$ of genus $g$. Set $D=\{0,1,\infty\}$ and $S=(x^{-1}D)_{\rm red}$. The differential gives a nonzero map of lines

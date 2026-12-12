@@ -1,0 +1,10 @@
+# Local verification outputs
+__pycache__/
+*.py[cod]
+.lake/
+*.olean
+*.ilean
+.pytest_cache/
+.venv/
+node_modules/
+.DS_Store

@@ -1,7 +1,7 @@
 """Optional SageMath check. Run sage -python scripts/verify_frobenius.py."""
 from itertools import combinations
 
-from sage.all import CyclotomicField, EllipticCurve, FunctionField, PolynomialRing, prod
+from sage.all import CyclotomicField, EllipticCurve, FunctionField, GF, PolynomialRing, QQ, prod
 
 
 if not __debug__:
@@ -169,3 +169,42 @@ for ideal, chart in zip(ideals, (R, 1-R, 1/R)):
         group_orders.append(order)
 assert group_orders == [147, 14113764, 21, 21, 968436, 84, 84, 84, 588]
 print("Nine first contacts: log pullbacks have a simple denominator and 21 divides every group order.")
+
+# The extra coordinate in the division extension for 3/128.
+# On the rational twist E_6, P_6 = (-15/4,183/8) reduces to (5,1).
+k7 = GF(7)
+e7 = EllipticCurve(k7, [0, 576])
+mark7 = e7(k7(QQ(-15)/4), k7(QQ(183)/8))
+assert mark7 == e7(5, 1)
+assert e7.cardinality() == 9 and all(3*Q == e7(0) for Q in e7.points())
+assert not any(3*Q == mark7 for Q in e7.points())
+k343 = GF(7**3, "h")
+e343 = e7.change_ring(k343)
+mark343 = e343(5, 1)
+
+
+def frob7(Q):
+    return e343([x**7 for x in Q])
+
+
+thirds = [Q for Q in e343.points() if 3*Q == mark343]
+assert len(thirds) == 9
+shift = frob7(thirds[0])-thirds[0]
+assert shift == e343(3, 1)
+assert shift != e343(0) and 3*shift == e343(0) and frob7(shift) == shift
+for Q in thirds:
+    assert frob7(Q)-Q == shift
+    assert frob7(frob7(Q)) == Q+2*shift != Q
+    assert frob7(frob7(frob7(Q))) == Q
+print(f"All nine thirds of P_6 form three 7-Frobenius orbits of length three. Common shift {shift}.")
+
+
+# Work with division polynomials to avoid enumerating all points over F_(7^9).
+e9 = e7.change_ring(GF(7**9, "j"))
+mark9 = e9(5, 1)
+ninths = [Q for R3 in mark9.division_points(3) for Q in R3.division_points(3)]
+assert len(ninths) == len(set(ninths)) == 81
+for Q in ninths:
+    assert 9*Q == mark9
+    assert all(e9([x**(7**d) for x in Q]) != Q for d in (1, 3))
+print("All 81 ninths have exact residue degree nine.")

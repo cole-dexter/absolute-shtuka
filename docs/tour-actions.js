@@ -98,6 +98,10 @@ export function createTourActions({selectSite, clearSelection, focusSite, setTur
   }
 
   function setup(action) {
+    if (action === 'transfer') {
+      document.querySelector('#transfer-controls [data-setting="view"][value="pair"]').click();
+      byId('tr-once').click();
+    }
     if (action === 'cover') setValue('cover-turn', 0, 'input');
     if (action === 'unified') byId('unified-reset').click();
     if (['weave', 'shell'].includes(action)) {
@@ -170,6 +174,14 @@ export function createTourActions({selectSite, clearSelection, focusSite, setTur
         await animateRange(byId('cover-turn'),360,4200,signal,reducedMotion);
         if (signal.aborted) return;
         annotate('returned');
+        return stop.result;
+      }
+      case 'transfer': {
+        report('Counting both primes once gives a least multiplier of '+read('tr-cost')+'. At 181 the gold hand points to zero.');
+        await pause(1600);
+        if (signal.aborted) return;
+        byId('tr-full').click();
+        annotate('layer');
         return stop.result;
       }
       case 'bare': {

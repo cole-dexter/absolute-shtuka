@@ -1,19 +1,19 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f4f3ed"><script src="./theme.js?v=light-default-1"></script><title>Shtuka Observatory · The absolute shtuka in 3D</title>
-<meta name="description" content="What can a few marked places tell you about a whole mathematical object? Explore shtukas in 3D, from a woven analogy to experiments with primes and elliptic curves.">
+<meta name="description" content="Explore shtukas in 3D and test an independent elliptic candidate. Trace a Frobenius shift, compare prime contacts and follow the calculations behind the models.">
 <link rel="canonical" href="https://cole-dexter.github.io/absolute-shtuka/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Shtuka Observatory · An interactive 3D guide">
-<meta property="og:description" content="Explore the proposed arithmetic base through a sculpture and worked examples of classical legs, elliptic curves and primes.">
+<meta property="og:description" content="Why does 181 count twice? Explore the elliptic candidate through two interactive dials, then trace a Frobenius shift yourself.">
 <meta property="og:url" content="https://cole-dexter.github.io/absolute-shtuka/">
-<meta property="og:image" content="https://cole-dexter.github.io/absolute-shtuka/media/unified-model.jpg?v=identity-1">
+<meta property="og:image" content="https://cole-dexter.github.io/absolute-shtuka/media/transfer-model.jpg?v=jets-1">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1440">
 <meta property="og:image:height" content="898">
-<meta property="og:image:alt" content="The woven center carries marks A, B and C. A cutaway shell and separate stations show prime contacts, curves, point counts and a pendulum.">
+<meta property="og:image:alt" content="Two woven dials at 163 and 181. The extra copper ring at 181 marks a second layer of contact.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://cole-dexter.github.io/absolute-shtuka/media/unified-model.jpg?v=identity-1">
-<meta name="twitter:image:alt" content="Eight labeled parts of a connected mathematical sculpture, from the cutaway shell to the elliptic curves and physical pendulum.">
+<meta name="twitter:image" content="https://cole-dexter.github.io/absolute-shtuka/media/transfer-model.jpg?v=jets-1">
+<meta name="twitter:image:alt" content="Two woven dials at 163 and 181. The extra copper ring at 181 marks a second layer of contact.">
 <link rel="stylesheet" href="./style.css?v=primes-1">
 <link rel="stylesheet" href="./tour.css?v=atlas-1">
 <link rel="stylesheet" href="./shell-key.css?v=atlas-1">
@@ -22,11 +22,12 @@
 <link rel="stylesheet" href="./hodge-tilt.css">
 <link rel="stylesheet" href="./isogeny-comparison.css">
 <link rel="stylesheet" href="./height-window.css">
+<link rel="stylesheet" href="./log-mark.css">
 <link rel="stylesheet" href="./cover.css">
 <link rel="stylesheet" href="./node-sieve.css">
 <link rel="stylesheet" href="./prime-check.css">
 <link rel="stylesheet" href="./field-tests.css?v=towers-2">
-<link rel="stylesheet" href="./navigation-motion.css?v=motion-1">
+<link rel="stylesheet" href="./navigation-motion.css?v=jets-1">
 <link rel="stylesheet" href="./tour-motion.css?v=desktop-1">
 <link rel="stylesheet" href="./assembly-controls.css?v=identity-1">
 <link rel="stylesheet" href="./tour-annotations.css?v=cover-1">
@@ -35,7 +36,19 @@
 <link rel="preload" href="./fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./observatory.css">
 <link rel="stylesheet" href="./notes-navigation.css">
-<link rel="stylesheet" href="./cubic-probe.css"></head>
+<link rel="stylesheet" href="./cubic-probe.css">
+<link rel="stylesheet" href="./jet-probe.css">
+<link rel="stylesheet" href="./cm-probe.css">
+<link rel="stylesheet" href="./orbit-shares.css">
+<link rel="stylesheet" href="./inverse-branches.css">
+<link rel="stylesheet" href="./cubic-sectors.css">
+<link rel="stylesheet" href="./frobenius-depth.css">
+<link rel="stylesheet" href="./affine-probe.css">
+<link rel="stylesheet" href="./order-probe.css">
+<link rel="stylesheet" href="./mark-flow.css">
+<link rel="stylesheet" href="./derivatives.css">
+<link rel="stylesheet" href="./arithmetic-digits.css">
+<link rel="stylesheet" href="./transfer.css"></head>
 <body>
 <header class="mast"><a href="#observatory" class="wordmark" aria-label="Shtuka Observatory home"><svg class="brandmark" aria-hidden="true" viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="1.6">
   <ellipse cx="21" cy="21" rx="8" ry="19" transform="rotate(35 21 21)"/>
@@ -92,13 +105,14 @@
   const first = {
     '':['absolute','woven'], '#observatory':['absolute','woven'],
     '#tour':['absolute','woven'], '#tour/woven-model':['absolute','woven'],
+    '#transfer':['transfer/pair','transfer'],
     '#unified':['unified','unified'], '#tour/unified-model':['unified','unified'],
     '#unified/bare':['unified/bare','bare'], '#tour/bare-form':['unified/bare','bare']
   }[route];
   if (first) {
     const layer = document.getElementById('scene-arrival');
     layer.dataset.scene = first[0];
-    layer.firstElementChild.src = './media/arrival-' + first[1] + '.webp?v=identity-1';
+    layer.firstElementChild.src = './media/arrival-' + first[1] + '.webp?v=jets-1';
     layer.hidden = false;
   }
 }
@@ -248,6 +262,7 @@
   </div>
 </div><div class="select"><select id="mode">
 <option value="absolute">Absolute shtuka</option>
+<option value="transfer">Frobenius transfer</option>
 <option value="principles">Prime readings</option>
 <option value="base">Base, fibers &amp; legs</option>
 <option value="comparison">Legendre comparison</option>
@@ -257,6 +272,46 @@
 <option value="unified">Unified model</option>
 </select></div>
 <p id="intro" aria-live="polite"></p>
+<a id="transfer-link" href="#transfer">Explore the new jet comparison <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+<section id="transfer-controls" hidden aria-label="Explore the Frobenius transfer">
+  <div class="tr-switch tr-views" role="group" aria-label="Transfer experiment">
+    <button type="button" data-setting="view" value="pair">Prime pair</button>
+    <button type="button" data-setting="view" value="jet">Trace a jet</button>
+  </div>
+  <div id="tr-pair">
+    <div class="tr-switch" role="group" aria-label="How to count the contacts">
+      <button type="button" data-setting="full" value="false" id="tr-once">Count once</button>
+      <button type="button" data-setting="full" value="true" id="tr-full">Full depth</button>
+    </div>
+    <div class="tr-key"><span>First band</span><span>Extra layer</span></div>
+  </div>
+  <div id="tr-jet" hidden>
+    <div class="tr-inputs">
+      <div class="tr-switch" role="group" aria-label="Prime">
+        <button type="button" data-setting="p" value="163">163</button>
+        <button type="button" data-setting="p" value="181">181</button>
+      </div>
+      <div class="tr-switch" role="group" aria-label="Frobenius shifts">
+        <button type="button" data-setting="steps" value="1">1 shift</button>
+        <button type="button" data-setting="steps" value="2">2 shifts</button>
+      </div>
+    </div>
+    <div class="tr-inputs">
+      <label for="tr-x">Input X <output id="tr-x-value" for="tr-x"></output><input id="tr-x" type="range" min="0" max="18" step="1" value="3"></label>
+      <label for="tr-y">Input Y <output id="tr-y-value" for="tr-y"></output><input id="tr-y" type="range" min="0" max="18" step="1" value="7"></label>
+    </div>
+    <div class="tr-sequence">Ghosts <strong id="tr-ghosts"></strong></div>
+    <details><summary>How are the clocks calculated?</summary>
+      <p>The input numbers are multiples of one point of order 19. Zero is at the top. Each output ghost follows the recurrence Qᵢ₊₂ = aQᵢ₊₁ − pQᵢ modulo 19, with trace a = <span id="tr-trace"></span>. Start the first pair by applying (X, Y) ↦ (aX − Y, pX) once per shift. The bar separates the dropped ghosts from the two that survive.</p>
+    </details>
+  </div>
+  <div class="tr-reading" role="status" aria-atomic="true">
+    <span class="kicker">Least multiplier</span>
+    <strong id="tr-cost"></strong>
+    <span id="tr-summary"></span>
+  </div>
+  <a href="#research/transfer">How the comparison works <span aria-hidden="true">→</span></a>
+</section>
 <section id="cover-controls" hidden>
   <label for="cover-branch">Pair of curves</label>
   <div class="select small"><select id="cover-branch"></select></div>
@@ -328,7 +383,7 @@
   <p>After inverting ξ, all three lattices give the same line. This calculation illustrates one local modification in known p-adic geometry. Its connection to the proposed absolute object is open. <a href="https://www.math.uni-bonn.de/people/scholze/Berkeley.pdf#page=125">Scholze and Weinstein, Lecture XIV</a>.</p>
 </details>
 </aside></div>
-<div class="under"><div><span class="kicker">MODEL READING</span><p id="formula"></p><p class="note" id="foot"></p><p id="period-value" hidden></p><div class="model-links"><a id="evidence-link" href="#research/definition">What can we verify?</a><a id="unified-link" href="#unified">Explore the unified model</a><a id="principles-link" href="#principles">Compare a prime in three different questions</a><a id="base-link" href="#base">Explore the base, fibers &amp; legs</a><a id="comparison-link" href="#comparison">Explore the Legendre comparison</a></div></div><div class="views"><label for="view">Camera</label><div class="select small"><select id="view"><option value="perspective">Perspective</option><option value="front">Front</option><option value="top">Top</option></select></div></div></div>
+<div class="under"><div><span class="kicker">MODEL READING</span><p id="formula"></p><p class="note" id="foot"></p><p id="period-value" hidden></p><div class="model-links"><a id="transfer-notes-link" href="#research/arithmetic-digits?jet=2" hidden>Verify the two Witt digits</a><a id="evidence-link" href="#research/definition">What can we verify?</a><a id="unified-link" href="#unified">Explore the unified model</a><a id="principles-link" href="#principles">Compare a prime in three different questions</a><a id="base-link" href="#base">Explore the base, fibers &amp; legs</a><a id="comparison-link" href="#comparison">Explore the Legendre comparison</a></div></div><div class="views"><label for="view">Camera</label><div class="select small"><select id="view"><option value="perspective">Perspective</option><option value="front">Front</option><option value="top">Top</option></select></div></div></div>
 <section class="experiment" id="prime-results" hidden>
 <h2 id="prime-result-title"></h2><p id="prime-global-question"></p>
 <dl id="prime-numbers"></dl>
@@ -347,7 +402,7 @@
 <section id="ledger" class="ledger" hidden><div><span class="kicker">EXACT ARITHMETIC</span><h2>Local balance</h2><p>For the example matrix diag(x, 1 − x), the ledger measures its determinant x(1 − x) at every absolute value of ℚ. With |p|ₚ = 1/p, the finite contributions and the ordinary real contribution add to zero after taking logarithms.</p></div><div id="balance"></div></section>
 </main>
 <main id="research" hidden>
-<header class="headrow notes-header"><div><div class="kicker">Research notes</div><h1 tabindex="-1">What the models show</h1></div><p>Research snapshot<br><time datetime="2026-12-11">11 December 2026</time></p></header>
+<header class="headrow notes-header"><div><div class="kicker">Research notes</div><h1 tabindex="-1">What the models show</h1></div><p>Research snapshot<br><time datetime="2026-12-12">12 December 2026 UTC</time></p></header>
 <div class="researchgrid">
 <nav class="notes-index" aria-label="Research contents">
   <details id="notes-contents" open>
@@ -356,6 +411,28 @@
   </details>
 </nav>
 <article class="notes-article">
+<div class="notes-group" data-note-group="Latest derivation">
+<p class="notes-group-title">Latest derivation</p>
+<section class="research-note" data-note-route="transfer" data-note-label="Frobenius transfer" aria-labelledby="transfer-heading">
+<h2 id="transfer-heading" tabindex="-1">Why does 181 count twice?</h2>
+<p>Take P = (−15/4, 183/8) on Y² = X³ + 576. At 163 and 181 the reduced curves both have 189 points. At both primes the first multiple of P to reach the boundary {O, (0, ±24)} is [21]P. It lands at (0, −24). Now ask how close it gets.</p>
+<p>At 163 the horizontal coordinate contains just one factor of 163. At 181 it contains two factors of 181. The gold hands read the successive Witt components of the difference between two lifts of the mark. At 163 the first is 23. At 181 the first is zero and the next is 73. Each dial stops at the first nonzero component when you choose full depth.</p>
+<a class="jump" href="#transfer?count=once">Reveal the extra band</a>
+<a class="jump" href="#research/arithmetic-digits?jet=2">Compute the components</a>
+<h3>How the multiplier appears</h3>
+<p><strong>Established mathematics.</strong> Arithmetic jets encode a point and successive arithmetic data. Over the rationals one can describe an order m jet by m + 1 points called ghosts. Witt Frobenius F drops the first ghost. Integrality places extra conditions on which lists of ghosts are possible.</p>
+<p><strong>Our derivation for review.</strong> Take an elliptic curve over ℚ with good reduction at p ≥ 5. Start with a first jet and ask for an origin-preserving map to jets of order r + 1 over ℤ localized at p. After r shifts the result must be the original pair multiplied by a positive integer D. We derive a unique map at the minimum D = pʳ.</p>
+<p>For one shift, write a = p + 1 − #E(𝔽ₚ). The map sends (X, Y) to (aX − Y, pX, pY) in ghosts. Here X and Y are points on the curve. Dropping the first entry leaves p times the original pair. The clocks test this formula on a cyclic subgroup of order 19. The minimum requires a separate integrality argument.</p>
+<a class="jump" href="#transfer/jet">Move the two inputs</a>
+<a class="jump" href="https://github.com/cole-dexter/absolute-shtuka/blob/main/JET-TRANSFER.md">Read the classification</a>
+<h3>What the example leaves open</h3>
+<p>One shift for each of these two primes gives 163 × 181 = 29,503. Letting the marked point determine the number of shifts gives 163 × 181² = 5,340,043. These are two selected primes at rank 21. The full height problem asks whether the sum of the extra logarithmic costs over all primes of first rank n grows more slowly than n².</p>
+<p>The smooth closure of the recurrence lets us ask two different questions. How many connected components appear over an algebraic closure of the residue field? Does the constant jet of the mark land in the closure on reduction? At 53 the component count can increase while the mark leaves. The count alone cannot give the missing bound.</p>
+<a class="jump" href="#research/lift53?digit=37">Test the distinction at 53</a>
+<a class="jump" href="#unified/jets">Find the dials in the connected model</a>
+<p><strong>Scope.</strong> This is an independent candidate. We have no identification with Alpöge’s proposed definition. The <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/JET-RIGIDITY.md">obstruction to a pointed lift</a> motivates the use of two ghosts. The <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/WITT-COMPARISON.md">Witt calculation</a> explains the hands. Further tests cover <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/TRANSLATED-EVALUATIONS.md">limits of determinant estimates</a>, <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/OCTIC-TEST.md">the exponent-eight exception</a> and <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/SPECTRAL-RESTORATION.md">failed positivity in our signed spectral model</a>.</p>
+</section>
+</div>
 <div class="notes-group" data-note-group="Field experiments">
 <p class="notes-group-title">Field experiments</p>
 <section class="research-note" data-note-route="fields" data-note-label="Lifts and field extensions">
@@ -497,6 +574,15 @@
 <h2 id="height-heading" tabindex="-1">How much do four primes tell us?</h2>
 <p>Keep the original readings at 2, 3, 5 and 7, then change the triple. The real point settles near ½ while the arithmetic height keeps growing. This experiment sharpens a limitation José Brox identified in a reconstruction of the Diophantine side.</p>
 <div id="height-window"></div>
+<a class="jump" href="#research/log-mark">Compare the same primes at two heights</a>
+</section>
+<section class="research-note" data-note-route="log-mark" data-note-label="The logarithmic mark" aria-labelledby="lm-heading">
+<h2 id="lm-heading" tabindex="-1">Can the zeros tell the marks apart?</h2>
+<p>Keep the base field ℚ and change the point <i>x</i>. In our candidate the pair (<i>x</i>, 1 − <i>x</i>) gives both a geometric line and a set of contact primes. The line determines the height. Each contact prime contributes one factor to the finite correction <i>B</i><sub>x</sub>(<i>s</i>).</p>
+<div id="log-mark"></div>
+<p><strong>What stays fixed.</strong> After removing the two Tate factors ζ(<i>s</i> − 1)², the continued product is ζ(<i>s</i>)<i>B</i><sub>x</sub>(<i>s</i>). Every zero of the finite correction lies on Re(<i>s</i>) = 0, where a power <i>p</i><sup>−<i>s</i></sup> can equal 1. In the open strip 0 &lt; Re(<i>s</i>) &lt; 1 the zeros are exactly those of ζ, with the same multiplicities for every mark.</p>
+<p>This comparison gives neither the location of those zeta zeros nor the missing global height bound. Which comparisons Alpöge uses remains open.</p>
+<a class="jump" href="https://github.com/cole-dexter/absolute-shtuka/blob/main/LOGARITHMIC-MARK.md">Read the logarithmic model and proofs</a>
 </section>
 <section class="research-note" data-note-route="new-primes" data-note-label="New contact primes" aria-labelledby="frobenius-heading">
 <h2 id="frobenius-heading" tabindex="-1">Can one map keep the reading at 7 and add other contacts?</h2>
@@ -509,6 +595,149 @@
 <h2 id="cubic-heading" tabindex="-1">Can we identify Frobenius from the base?</h2>
 <p>Each highlighted dot is a solution of the displayed equation over the seven-element field. All six curves share the rule <i>x</i> ↦ <i>x</i>⁷. In our model, marking the point (<i>t</i>, 1) selects the curve and fixes the rule for <i>w</i>. Whether Alpöge uses such a mark remains unknown.</p>
 <section id="cubic-probe" aria-labelledby="cubic-heading"></section>
+<a class="jump" href="#research/jet?t=5">Follow 3/128 one digit further</a>
+</section>
+<section class="research-note" data-note-route="jet" data-note-label="First differences" aria-labelledby="jet-heading">
+<h2 id="jet-heading" tabindex="-1">What changes one digit beyond Frobenius?</h2>
+<p>At our chosen prime above 7, the degree-seven map <i>R</i> fixes every residue modulo 7. Look one digit deeper. The seven entries in a row all have the same first digit. Exactly one agrees with its image modulo 49.</p>
+<section id="jet-probe" aria-labelledby="jet-heading"></section>
+<p><strong>Our model.</strong> Lift the fraction to the cubic, measure its displacement with the 7-adic elliptic logarithm, then project the direction back to the line. After division by 7 its first digit is exactly δ. The Legendre column shows how the Hodge line moves in that direction. This local calculation leaves open how different primes could fit together.</p>
+</section>
+<section class="research-note" data-note-route="division" data-note-label="Dividing the mark" aria-labelledby="division-heading">
+<h2 id="division-heading" tabindex="-1">What does a third coordinate remember?</h2>
+<p>Take the elliptic curve picked out by 3/128 and reduce it at 7. Frobenius fixes all nine points that become zero when tripled. Now ask for points <i>Q</i> that become the <em>marked point</em> (5, 1) when tripled. All nine move.</p>
+<div id="division-probe">
+  <label for="division-degree">Residue field degree <i>f</i> <output for="division-degree" id="division-f">1</output></label>
+  <input id="division-degree" type="range" min="1" max="9" step="1" value="1">
+  <p class="jp-key">Each row follows one orbit. The ring marks the starting third. The filled dot marks its image after <i>f</i> Frobenius steps.</p>
+  <div class="dp-plot" aria-hidden="true"></div>
+  <p class="dp-result" aria-live="polite"></p>
+  <details class="jp-method">
+    <summary>Why does the same shift move every row?</summary>
+    <p>On the reduced curve <i>Y</i>² = <i>X</i>³ + 2, Frobenius sends (X, Y) to (X⁷, Y⁷). For a third of the mark this adds the point (3, 1) by the elliptic group law. Two thirds differ by a point killed by three, which Frobenius fixes. They undergo the same shift. Choosing a different starting third just changes the labels.</p>
+    <p>Two coordinates over the three-element field describe the points killed by three. An extra coordinate lets us track division of the mark. A single step adds the last coordinate to the first and leaves the other two fixed. This explanation applies to our marked curve. Identifying an absolute shtuka remains open.</p>
+  </details>
+</div>
+</section>
+<section class="research-note" data-note-route="cm" data-note-label="Torsion over CM fields" aria-labelledby="cm-heading">
+<h2 id="cm-heading" tabindex="-1">Which points have finite order?</h2>
+<p>One of Alpöge’s released questions asks how many points return to the origin after some number of additions, even when we allow coordinates from all CM fields together. For our family, two Frobenius maps and complex conjugation give an exact answer.</p>
+<div id="cm-probe"></div>
+<p><strong>Our test.</strong> The coefficient 16 gives the original cubic. The fraction 3/128 selects the twist with coefficient 576. Its marked point has infinite order and lies outside the three dots. All these curves have <i>j</i> = 0. This special case does not settle the general torsion problem or identify Alpöge’s proposed definition.</p>
+<a class="jump" href="#research/division">See how Frobenius moves thirds of the mark</a>
+</section>
+<section class="research-note" data-note-route="shares" data-note-label="New contact shares" aria-labelledby="shares-heading">
+<h2 id="shares-heading" tabindex="-1">How much arrives at each label?</h2>
+<p>Start with the point <i>P</i> from 3/128. Take the sum of <i>n</i> copies of it on the same curve, then project back to the fraction <i>a/c</i> in lowest terms. Keep <i>b</i> = <i>c</i> − <i>a</i> and the signs, so the three labels stay in the same order. Compare levels 20 and 21.</p>
+<div id="shares-probe"></div>
+<details class="jp-method">
+<summary>How do we check for repeated factors?</summary>
+<p>Strip away 2, 3 and every prime seen at an earlier level. Take the cube root of what remains, then factor it. A prime appearing twice in this root contributes two copies of its logarithm. Counting it once drops the extra copy.</p>
+<p>At level 14 we can verify every prime. At level 21 the remaining two composite numbers have 143 and 144 digits. Each has at least two different prime factors above 100 million. Including that minimum gives a lower bound on the weight kept. These are finite checks on this orbit. The estimate for all levels remains open.</p>
+</details>
+<details class="jp-method">
+<summary>Why does every third level look different?</summary>
+<p>The three labels lift to a subgroup of order three. Tripling sends all three points to the origin above ∞. More of the contact weight there comes from primes seen at earlier levels. Once we remove those old primes, a smaller share of the new weight remains at ∞.</p>
+<p><strong>Our result for this orbit.</strong> We can predict the total new weight in the limit. To get the corresponding abc estimate, we would still have to show that repeated powers like the extra factor of 181 become negligible in total. The first 60 levels cannot establish that.</p>
+</details>
+<a class="jump" href="#research/branches">Trace the extra layer at 181</a>
+<a class="jump" href="#research/depth">Test the rule at 53</a>
+</section>
+<section class="research-note" data-note-route="branches" data-note-label="Inverse branches" aria-labelledby="branches-heading">
+<h2 id="branches-heading" tabindex="-1">How much can one branch carry?</h2>
+<p>At level 21 the primes 163 and 181 both reach label 1 for the first time. Run the Frobenius lift backwards from 3/128. Each possible starting point gives a branch. Follow it to level 21 and measure its cost as the depth of contact there divided by three.</p>
+<p>The upper strip gives each branch equal width. The lower strip sizes it by cost. Move the slider to include more branches, starting with the costliest.</p>
+<div id="branch-probe"></div>
+<details class="jp-method">
+<summary>Why are the costs so different?</summary>
+<p>For each of these two primes <i>p</i>, the lift has degree <i>p</i> and there are <i>p</i> branches. The branch depths add up to the target depth, which is three at 163 and six at 181. We measure depth in units where <i>p</i> has depth one, so individual depths can be fractions.</p>
+<p>At 163 every depth is 3/163. At 181 there is one depth of three and 180 depths of 1/60. These values follow from our calculation of the inverse roots on this cubic cover. The diagram orders branches by cost. Ties have no preferred order.</p>
+<p>We also checked which branches can be described over the local field at each prime. At 181 the copper branch is the only one defined over the 181-adic numbers. The other 180 belong to a single irreducible factor of the inverse equation. At 163 the whole equation is irreducible. This explains why a local choice can single out one branch at 181.</p>
+</details>
+<p><strong>What remains open.</strong> We can bound the sum of the mean costs weighted by log <i>p</i> as the level grows. The height estimate needs control of the largest costs across all the new primes. This example shows how far a mean can be from a maximum.</p>
+<a class="jump" href="#research/shares?n=21">Return to the contact weights at level 21</a>
+<a class="jump" href="#research/sectors">Separate the primes at one label</a>
+</section>
+<section class="research-note" data-note-route="sectors" data-note-label="Cubic descent" aria-labelledby="sectors-heading">
+<h2 id="sectors-heading" tabindex="-1">Can two tests share primes?</h2>
+<p>Start with the orbit of 3/128. Two auxiliary fractions use only primes from the original triple. A prime greater than 3 can appear in both tests, yet it can reach label 1 in at most one. If it does, its label in the original fraction is ∞.</p>
+<p>Choose a prime to trace it through all three fractions. We show every prime greater than 3 from the two auxiliary triples. At level 4 try 167, then 193.</p>
+<div id="sector-probe"></div>
+<details class="jp-method">
+<summary>Where does the cube come from?</summary>
+<p>On <i>y</i>² = <i>x</i>³ + 9 take <i>H</i> = (3, 6). The original fraction at level <i>d</i> comes from [2<i>d</i>]<i>H</i> by taking (3 − <i>y</i>)/6. For <i>d</i> prime to 3, choose <i>b</i> = ±<i>d</i> with remainder 1 modulo 3. Our descent calculation gives a rational <i>U</i> with <i>y</i>([<i>b</i>]<i>H</i>) = 3(<i>U</i>³ + 1).</p>
+<p>Write <i>U</i> = <i>A</i>/<i>B</i> in lowest terms. The factorization <i>A</i>³ + <i>B</i>³ = (<i>A</i> + <i>B</i>)(<i>A</i>² − <i>AB</i> + <i>B</i>²) gives the two tests. A prime greater than 3 dividing either factor makes the point a nonzero point of order two after reduction. Doubling sends it to the origin, which projects to ∞.</p>
+<p>These are exact finite examples. At level 10 the prime 61 has already appeared at level 2. In the general argument we separate such returns before estimating how much distinct prime weight each group contributes. A bound on the total excess depth is still open.</p>
+</details>
+</section>
+<section class="research-note" data-note-route="depth" data-note-label="Same point modulo 53" aria-labelledby="depth-heading">
+<h2 id="depth-heading" tabindex="-1">How deep is the first return?</h2>
+<p>On the curve from 3/128, at primes greater than 3, each extra layer of normalized contact tells us we can divide the mark once more by the prime. Does that work on another curve? Choose a row below. The depth counts factors of 53 in the denominator of the returning point’s <i>x</i> coordinate.</p>
+<div id="depth-probe"></div>
+<p><strong>What this rules out.</strong> Counting local divisions alone misses every change in this chart. In our proposed model, Frobenius picks out a vector. We multiply it by 53 to make it integral, then count how many digits put it in the Hodge plane. That second reading distinguishes the six marks. This tests our construction. Alpöge’s own comparison remains unpublished.</p>
+<a class="jump" href="#research/lift53">Try changing the curve instead</a>
+</section>
+<section class="research-note" data-note-route="lift53" data-note-label="Two tests at 53" aria-labelledby="lift53-heading">
+<h2 id="lift53-heading" tabindex="-1">Does the point or the curve lift?</h2>
+<p>Keep the mark <i>U</i> = (0, 0) and change the curve <i>y</i>² + <i>y</i> = <i>x</i>³ + <i>Ax</i>. At <i>A</i> = 1271, two things happen modulo 53². Adding 53 copies of <i>U</i> gives the origin, and the Frobenius map on the reduced curve lifts to a map of this curve.</p>
+<p>Can both survive one more digit? Choose <i>j</i> in <i>A</i> = 1271 + 53²<i>j</i>. Each strip shows all 53 choices. The outline follows your choice. The teal tick marks the digit that passes each test modulo 53³.</p>
+<div id="lift-probe">
+<label for="lf-slider"><span>Digit <i>j</i> = <strong class="lf-digit"></strong></span><span>Coefficient <i>A</i> = <strong class="lf-coefficient"></strong></span></label>
+<input id="lf-slider" type="range" min="0" max="52" value="37" step="1">
+<div class="lf-shortcuts" role="group" aria-label="Try the two successful digits">
+<button type="button" data-lift-digit="37">37 · Keep the point</button>
+<button type="button" data-lift-digit="47">47 · Lift Frobenius</button>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<div class="lf-mark"><div class="lf-question"><span>Does 53<i>U</i> return to the origin?</span><span class="lf-result"></span></div><div class="lf-track" aria-hidden="true"></div></div>
+<div class="lf-curve"><div class="lf-question">Does Frobenius lift?<span class="lf-result"></span></div><div class="lf-track" aria-hidden="true"></div></div>
+</div>
+<div class="lf-scale" aria-hidden="true"><span>0</span><span>Digit <i>j</i></span><span>52</span></div>
+<div class="lf-jets">
+  <div class="lf-readout" role="status" aria-atomic="true">
+    <div><span>Geometric components</span><strong class="lf-components"></strong></div>
+    <div><span>Mark in the locus</span><strong class="lf-incidence"></strong></div>
+  </div>
+  <details class="jp-method">
+    <summary>How can one object give both readings?</summary>
+    <p>In our proposed model, record the point and three arithmetic steps. Keep the sequences satisfying the Frobenius recurrence with its integral divisibility conditions. This defines a group called <i>T</i>₃.</p>
+    <p>After reduction at 53, count its connected pieces over an algebraic closure. All choices here give at least 53. Digit 47 lets Frobenius lift one more step, multiplying the count by 53 again.</p>
+    <p>Now keep the mark constant through the three steps. It belongs to this group exactly when 53<i>U</i> returns to the origin modulo 53³. Only digit 37 passes. These are predictions of our construction, independently checked using point arithmetic.</p>
+  </details>
+</div>
+</div>
+<p><strong>The choices separate.</strong> A very deep return of one mark can tell us more about that mark than about the curve. To measure the curve, we use a point of order 53² in a larger residue field.</p>
+<details class="jp-method"><summary>What do the two numbers mean?</summary>
+<p>Each number is a remainder modulo 53. Zero passes the test. For the mark, we compute 35 − 21<i>j</i>. For the curve, we get 33 − 21<i>j</i>. The difference is always two, so both cannot vanish at once.</p>
+<p><strong>One more distinction.</strong> Even modulo 53² the lifted group map moves the mark. Among the 53 possible lifts of the reduced point on this curve, all 53 keep their order and just one is fixed by Frobenius. Our point (0, 0) misses it by two units in the next digit of the local parameter.</p>
+<p>These numbers come from the first possible nonzero digit of the local parameter −<i>x</i>/<i>y</i> after adding a point to itself 53 or 53² times. The second calculation uses a point that reduces to a generator of order 53² whose multiple by 53 is the original reduced mark. Serre–Tate theory explains why that test reads the deformation of the curve. We checked both formulas at all 53 choices.</p>
+</details>
+<a class="jump" href="#research/depth">Hold the curve fixed and move the point</a>
+<a class="jump" href="#research/affine">Watch a whole set of divisions move</a>
+</section>
+<section class="research-note" data-note-route="affine" data-note-label="Dividing a point" aria-labelledby="affine-heading">
+<h2 id="affine-heading" tabindex="-1">Which divisions does Frobenius fix?</h2>
+<p>Dividing a point means finding another point that adds up to it after a given number of copies. Try dividing by five. Start at any dot and step through an orbit. Then change only the target.</p>
+<div id="affine-probe"></div>
+<details class="jp-method">
+<summary>Does this predict what happens at other primes?</summary>
+<p>We tried a second curve, <i>y</i>² + <i>y</i> = <i>x</i>³ − 445<i>x</i>. Among 9,585 eligible primes up to 100,000, the mark could be divided by none of 2, 3 and 5 at 201 primes. The predicted long-run proportion is 8/375, or about 204 in a sample that size.</p>
+<p><strong>What this tests.</strong> The mark records a shift that the action on differences misses. Classical Galois theory gives the same prediction. Agreement checks this part of our reconstruction and cannot identify the unpublished definition.</p>
+</details>
+<a class="jump" href="#research/division">Compare with the cubic example</a>
+<a class="jump" href="#research/parity">Find a mark from odd and even answers</a>
+</section>
+<section class="research-note" data-note-route="parity" data-note-label="Finding a mark" aria-labelledby="parity-heading">
+<h2 id="parity-heading" tabindex="-1">Can five questions find one of 32 points?</h2>
+<p>At each prime, how many copies of a point first add up to the origin? This is its <em>order</em>. Only the answer “odd” or “even” helps us find the target here.</p>
+<div id="order-probe"></div>
+<details class="jp-method">
+<summary>Why five tests or 31?</summary>
+<p>On <i>y</i>² + <i>y</i> = <i>x</i>³ − 445<i>x</i>, start at (0, 0). To make point <i>j</i>, add 2<i>j</i> copies of (−17, 51). At a good prime the labels giving odd order are either absent or spaced by a power of two. They have the same remainder after division by that power.</p>
+<p>Two such sets of labels are disjoint or one contains the other. Each prime in a fixed list can therefore split at most one group of tied labels. We need at least 31 primes to separate all 32 labels. Our first 30 splits occur among the 9,585 good primes above 5 through 100,000. The last one comes at 220,147.</p>
+<p>In the adaptive test each answer tells us which group to split next. Five halvings take us from 32 to one. Four yes-or-no questions can give only 16 different answer sequences.</p>
+</details>
+<p><strong>What the test establishes.</strong> Five answers suffice within this list. Our mathematical argument on this curve uses the answers across <em>all</em> good odd primes to determine any primitive rational point up to sign. A primitive point is a nonzero point that cannot be divided by an integer greater than one over the rationals. This uses classical Galois theory and leaves the absolute comparison open.</p>
 </section>
 <a class="notes-return" href="#research">Back to contents <span aria-hidden="true">↑</span></a>
 </div>
@@ -555,10 +784,137 @@
 <a class="jump" href="#comparison/hodge">Move the Hodge line</a>
 </section>
 <section class="research-note" data-note-route="definition" data-note-label="The missing definition" aria-labelledby="definition-heading">
-<h2 id="definition-heading" tabindex="-1">Where the definition is missing</h2><p>Levent Alpöge’s December 7, 2026 announcement names a candidate notion of absolute shtuki. The accompanying archive of 41 Lean statement files leaves its definition unspecified. The classical theory supplies a comparison away from specified legs. Which base, comparison, and marked places would serve that role in the proposed absolute theory remains open.</p>
-<p><strong>What we can verify.</strong> Our degree-seven formula agrees with an independent calculation using the elliptic group law. A chosen marked point selects one lift in our cubic family. To verify a replication we would need an authoritative definition to compare with, or a characterization that determines the object uniquely.</p>
+<h2 id="definition-heading" tabindex="-1">Where the definition is missing</h2><p>Levent Alpöge’s <a href="https://x.com/__alpoge__/status/2130080183470411888">December 7 announcement</a> lists a candidate notion of absolute shtuki as item 6. He credits a key definition with making the results possible. He leaves the connection between that definition and item 6 implicit. The accompanying archive of 41 Lean statement files leaves its definition unspecified. The classical theory supplies a comparison away from specified legs. Which base, comparison, and marked places would serve that role in the proposed absolute theory remains open.</p>
+<p>Our <a href="#research/transfer">Frobenius transfer</a> gives a precise local comparison on arithmetic jets. The global height inequality remains open.</p>
+<p><strong>Our elliptic candidate.</strong> Begin with a curve and compatible division data at every level. Frobenius acts on three coordinates at each good prime. A separate test asks whether all the data come from one rational point. We can prove when this happens. Identifying the arithmetic base behind the announcement is still open.</p>
+<a class="jump" href="#research/derivatives">Try repeated derivatives at 5</a>
+<a class="jump" href="#research/continuity">Compare two possible marks</a>
 <a class="jump" href="#research/frobenius?t=2">Test a marked lift</a>
 <a class="jump" href="https://github.com/cole-dexter/absolute-shtuka/blob/main/RESEARCH.md#can-we-verify-a-replication">Review the evidence</a>
+</section>
+<section class="research-note" data-note-route="derivatives" data-note-label="Repeated derivatives at 5" aria-labelledby="derivatives-heading">
+<h2 id="derivatives-heading" tabindex="-1">When does another derivative tell us more?</h2>
+<p>Alpöge mentions Stepanov’s method for his newer spectral argument. That method uses repeated vanishing. His <a href="https://alpo.ge/remark.pdf#page=3">earlier note</a> describes powers of a prime dividing derivatives on an elliptic curve. Here is our test on the curve from 3/128.</p>
+<p>Start with the value of a function at one point, then take successive derivatives. Remove guaranteed factors of 5 before reducing modulo 5. A filled dot means this step gives a new independent condition. An open circle means earlier steps already determine it.</p>
+<div id="derivative-test">
+  <label for="derivative-order">Highest derivative order <output for="derivative-order"></output></label>
+  <input id="derivative-order" type="range" min="0" max="49" value="29" step="1">
+  <div class="dr-grids">
+    <div><strong>Fixed frame</strong><div class="dr-dots" aria-hidden="true"></div><span class="dr-count"></span></div>
+    <div><strong>Any frame</strong><div class="dr-dots" aria-hidden="true"></div><span class="dr-count"></span></div>
+  </div>
+  <p class="dr-reading" aria-live="polite"></p>
+</div>
+<details class="jp-method">
+<summary>What changes at order 29?</summary>
+<p>A frame is a local choice of unit for describing a section by a function. With one choice fixed, remove all six guaranteed factors of 5 from derivative 29. When we switch units by multiplying by 1 + <i>z</i>⁴, the rule for rewriting this derivative uses a coefficient with 5 in its denominator. Removing just five factors keeps the change integral.</p>
+<p>In our calculation the fixed frame gives at most 30 independent conditions at 5. Requiring integral changes of frame gives at most 25. Both limits hold even if we keep differentiating forever. This calculation concerns the elliptic curve. How the announced argument gets enough global vanishing remains open.</p>
+</details>
+<a class="jump" href="#research/arithmetic-digits">Trace one arithmetic step at a time</a>
+<a class="jump" href="#research/shares">Compare primes at first contact</a>
+</section>
+<section class="research-note" data-note-route="arithmetic-digits" data-note-label="Arithmetic digits" aria-labelledby="ad-heading">
+<h2 id="ad-heading" tabindex="-1">What does one more digit cost?</h2>
+<p>At level 21, the primes 163 and 181 first reach label 1 at depths three and six. On the elliptic curve we divide by three, giving local depths one and two. Our arithmetic test removes one layer at a time. Each step multiplies the polynomial degree by <i>q</i>, the size of the residue field.</p>
+<div id="arithmetic-digits">
+  <div class="ad-controls">
+    <div role="group" aria-label="Choose a contact prime">
+      <span>Prime</span>
+      <button type="button" data-ad-p="163">163</button>
+      <button type="button" data-ad-p="181">181</button>
+      <button type="button" data-ad-p="5">5</button>
+    </div>
+    <label>Local depth <select id="ad-m"></select></label>
+  </div>
+  <p class="ad-source" aria-live="polite"></p>
+  <div class="ad-track">
+    <div class="ad-step"></div>
+    <div class="ad-nodes" aria-hidden="true"></div>
+    <p class="ad-unit"></p>
+  </div>
+  <label for="ad-limit">Degree limit <i>D</i> <output for="ad-limit"></output></label>
+  <input id="ad-limit" type="range" min="0" step="1" value="2">
+  <p class="ad-reading" role="status" aria-atomic="true"></p>
+  <p class="ad-caption">Move the slider one stop at a time to cross each power of <i>q</i>. The highlighted depth is the smallest possible for <i>F</i>(<i>z</i>) − <i>F</i>(0) among polynomials of degree at most <i>D</i> taking integral values on the entire local ring.</p>
+  <div class="ad-compare">
+    <b class="ad-threshold"></b>
+    <span>Local polynomial<strong class="ad-line"></strong></span>
+    <span>Section on the curve<strong class="ad-curve"></strong></span>
+  </div>
+  <p class="ad-caption ad-explanation"></p>
+  <details class="ad-witt jp-method">
+    <summary>Compare two lifts of the mark in Witt jets</summary>
+    <p>Use the measured point <i>A</i> = [<i>n</i>]<i>P</i> at level 21 for 163 and 181, and level 1 for 5. In one lift the point stays fixed. In the other we repeatedly apply the Frobenius lift ψ. The lists below are their ghost coordinates.</p>
+    <div class="ad-controls">
+      <div role="group" aria-label="Witt jet order">
+        <span>Jet order</span>
+        <button type="button" data-ad-order="1">One step</button>
+        <button type="button" data-ad-order="2">Two steps</button>
+      </div>
+    </div>
+    <div class="ad-compare">
+      <span>Constant lift<strong class="ad-constant"></strong></span>
+      <span>Frobenius graph<strong class="ad-graph"></strong></span>
+    </div>
+    <table>
+      <caption>Residues modulo each prime. The polynomial column always runs to the first unit, even when it takes two steps. Bold marks the first nonzero Witt component of the logarithmic difference.</caption>
+      <thead><tr><th scope="col">Prime</th><th scope="col">Polynomial unit</th><th scope="col">Witt 1</th><th scope="col" class="ad-second">Witt 2</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="ad-verdict" role="status" aria-atomic="true"></p>
+    <p>The two tests first detect a unit at the same step. The residues differ because the logarithm ℓ uses the differential <i>dX</i>/(2<i>Y</i>). Near (0, −24) the leading digit of <i>X</i> is divided by −48. The polynomial test negates it at every step.</p>
+    <details class="jp-method">
+      <summary>How the table is computed</summary>
+      <p>Write α for the multiplier of ψ on this differential. The additive difference has constant ghosts <i>y</i> = ℓ(<i>A</i> − ψ<i>A</i>)/<i>p</i> = (1 − α)ℓ(<i>A</i>)/<i>p</i>. Since <i>p</i> divides α, a contact of depth <i>m</i> gives <i>y</i> of depth <i>m</i> − 1.</p>
+      <p>We compute <i>y</i> modulo <i>p</i>². The first two Witt components are <i>y</i> and (<i>y</i> − <i>y</i><sup><i>q</i></sup>)/<i>p</i>, reduced modulo <i>p</i> after division. The second uses <i>q</i> = 25 at 5. These are local computations in our proposed model.</p>
+    </details>
+  </details>
+</div>
+<details class="jp-method">
+<summary>Why do the degrees jump?</summary>
+<p>We work in the local integers of ℚ(√−3) above <i>p</i>. The primes 163 and 181 split, giving <i>q</i> = <i>p</i>. The prime 5 stays inert, giving <i>q</i> = 25. Testing integrality only on ordinary integers would change this last example.</p>
+<p>Start at the first contact with (0, −24) on <i>Y</i>² = <i>X</i>³ + 576. Take <i>z</i> = <i>X</i>(<i>nP</i>) for <i>P</i> = (−15/4, 183/8). Its order is the local depth <i>m</i>. While the depth is positive, <i>z</i><sup><i>q</i>−1</sup> − 1 is a unit. Multiplying by it and dividing by <i>p</i> lowers the depth by one and negates the leading digit modulo <i>p</i>. We stop at depth zero.</p>
+<p>In our local calculation, products of the successive iterates, with exponents given by base-<i>q</i> digits, form a basis for integer-valued polynomials. Below degree <i>q</i><sup><i>h</i></sup> only earlier iterates can enter. At that degree the <i>h</i>th iterate removes exactly <i>h</i> layers, up to the first unit. This local cost gives no bound on how often extra layers occur across primes.</p>
+</details>
+<a class="jump" href="#research/branches?p=181&amp;k=1">Inspect the exceptional branch at 181</a>
+</section>
+<section class="research-note" data-note-route="continuity" data-note-label="One global mark" aria-labelledby="continuity-heading">
+<h2 id="continuity-heading" tabindex="-1">Can the pieces belong to one point?</h2>
+<p>On the curve from 3/128 the mark is twice a generator <i>H</i>. Compare using 2<i>H</i> everywhere with using it only at powers of 2 and zero at odd levels. Each finite test can find a matching integer multiple of <i>H</i>.</p>
+<p>Divide that integer by the level <i>m</i> and mark the result on a circle, starting at the top. For one fixed integer the distance to the start must shrink to zero as <i>m</i> grows.</p>
+<div id="mark-flow">
+  <div class="mf-controls" role="group" aria-label="Levels to compare">
+    <button type="button" data-flow-family="mixed">4 × odd</button>
+    <button type="button" data-flow-family="two">Powers of 2</button>
+    <button type="button" data-flow-family="odd">Odd levels</button>
+  </div>
+  <div class="mf-faces">
+    <div class="mf-global"><strong>One mark</strong><div class="mf-dial"></div><div class="mf-turns"></div></div>
+    <div class="mf-local"><strong>Mixed data</strong><div class="mf-dial"></div><div class="mf-turns"></div></div>
+  </div>
+  <label for="mf-step">Division level <output for="mf-step"></output></label>
+  <input id="mf-step" type="range" min="2" max="12" step="1" value="2">
+  <p class="mf-reading" aria-live="polite"></p>
+</div>
+<p><strong>Our result.</strong> For compatible residues, approaching the start along every sequence of growing levels also suffices to recover one integer. The proof uses all levels. Checking any finite selection alone cannot certify it.</p>
+<details class="jp-method">
+<summary>Why is a half turn decisive?</summary>
+<p>At level 20 the mixed choice must be 2 modulo 4 and 0 modulo 5. That means 10 modulo 20. The same calculation at every level four times an odd number gives half a turn. No fixed integer can do that. These circles show the free part of the rational point group, with the torsion part fixed at zero.</p>
+</details>
+<details class="jp-method">
+<summary>What would a prime see?</summary>
+<p>Reduce the mixed data on the curve at a prime. Only the part of 2<i>H</i> with order a power of 2 survives. At 11, <i>H</i> has order 12, so this leaves 6<i>H</i> = (6, 0). At 5, 7, 13 and 17 it leaves the origin.</p>
+<figure class="mf-density">
+  <figcaption>Mixed data away from the origin</figcaption>
+  <div><span>Predicted limit</span><strong>20%</strong></div>
+  <div class="mf-track" aria-hidden="true"><span style="width:20%"></span></div>
+  <div><span>Through 1 million</span><strong>19.97%</strong></div>
+  <div class="mf-track" aria-hidden="true"><span style="width:19.97%"></span></div>
+  <small>15,678 of 78,496 good primes, counting each once</small>
+</figure>
+<p>Our calculation gives the exact limit using the action on division points. The finite count checks that prediction. A genuine nonzero rational point can reduce to the origin at only finitely many primes.</p>
+</details>
+<a class="jump" href="#research/shares">See what happens to the contacts</a>
 </section>
 <section class="research-note" data-note-route="reconstruction" data-note-label="Independent reconstructions" aria-labelledby="reconstruction-heading">
 <h2 id="reconstruction-heading" tabindex="-1">A candidate worth testing</h2><p>An independent reconstruction commissioned by Michael Rubinstein studies lattices of differentials with norms at finite and infinite places. A determinant degree combines these local measurements. To turn that outline into a shtuka one would have to construct the actual comparison operator and show how its local defects are constrained. The product formula alone gives no height bound.</p>
@@ -573,5 +929,5 @@
 </article></div></main>
 <footer><span>Shtuka Observatory</span><a href="#research/sources">Evidence &amp; sources</a><a href="https://github.com/cole-dexter/absolute-shtuka">Project on GitHub</a></footer>
 <noscript><p>This interactive guide uses JavaScript to draw and move its models. <a href="https://github.com/cole-dexter/absolute-shtuka#readme">Read the illustrated introduction on GitHub.</a></p></noscript>
-<script type="module" src="./app.js?v=atlas-1"></script>
-<script type="module" src="./notes-navigation.js"></script></body></html>
+<script type="module" src="./app.js?v=jets-1"></script>
+<script type="module" src="./notes-navigation.js?v=jets-1"></script></body></html>

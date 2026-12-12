@@ -37,7 +37,7 @@ const shelves = new Map([
 for (const source of sourceList.querySelectorAll('a')) {
   const {hostname, pathname} = new URL(source.href);
   let group = 'Mathematical background';
-  if (hostname === 'alpo.ge' || hostname === 'mathoverflow.net') group = 'Announcement and first-hand clarification';
+  if (hostname === 'alpo.ge' || hostname === 'mathoverflow.net' || hostname === 'x.com') group = 'Announcement and first-hand clarification';
   else if (hostname === 'github.com' && pathname.startsWith('/cole-dexter/absolute-shtuka/')) group = 'Project calculations';
   else if (hostname === 'www.math.uwaterloo.ca' || pathname.startsWith('/JoseBrox/')) group = 'Independent reconstructions';
   shelves.get(group).push(source);
@@ -123,4 +123,6 @@ research.addEventListener('click', event => {
     note?.querySelector('h2')?.focus({preventScroll: true});
   }
 });
-requestAnimationFrame(applyRoute);
+// Restore deep links after the browser has restored the previous scroll position.
+if (document.readyState === "complete") requestAnimationFrame(applyRoute);
+else window.addEventListener("load", () => requestAnimationFrame(applyRoute), {once: true});

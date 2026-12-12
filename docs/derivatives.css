@@ -1,0 +1,34 @@
+#derivative-test {
+  margin: 1.2rem 0;
+  padding: 1rem 0;
+  border-top: 3px solid var(--teal);
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+#derivative-test label { display: flex; justify-content: space-between; gap: .4rem; }
+#derivative-test output { font-weight: 650; color: var(--teal); }
+#derivative-test input { width: 100%; height: 2.5rem; margin: 0; accent-color: var(--teal); }
+.dr-grids {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  text-align: center;
+}
+.dr-grids > div { color: var(--copper); padding: .8rem .4rem; }
+.dr-grids > div + div { color: var(--teal); border-left: 1px solid var(--line); }
+.dr-dots {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: .55em 4%;
+  max-width: 14rem;
+  margin: 1rem auto;
+  width: 92%;
+}
+.dr-dots i { border: 1px solid currentColor; border-radius: 50%; aspect-ratio: 1; }
+.dr-dots .adds { background: currentColor; }
+.dr-dots .future { background: var(--line); border-color: transparent; }
+.dr-dots .current { outline: 1.5px solid var(--ink); outline-offset: 2px; }
+.dr-count { color: var(--ink); font-size: .88rem; }
+#derivative-test .dr-reading { margin: .8rem 0 0; color: var(--ink); }

@@ -1,5 +1,5 @@
 import {createSceneDissolve} from './scene-dissolve.js?v=callouts-1';
-import {assemblyPhases,createAssemblyGeometry} from './assembly-geometry.js?v=cover-1';
+import {assemblyPhases,createAssemblyGeometry} from './assembly-geometry.js?v=jets-1';
 
 // A perspective camera shared by the lit mesh, the canvas fallback and annotation hit tests.
 const DOT = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
