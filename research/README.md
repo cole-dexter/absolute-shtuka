@@ -2,7 +2,7 @@
 
 [Project overview](../README.md) · [Research and viewer guide](RESEARCH-GUIDE.md) · [Public sources](RESEARCH.md#what-is-public) · [Lean proofs](../formal/README.md)
 
-Start with [what we can reconstruct](RESEARCH.md) for the mathematical background and the limits of the public evidence. The elliptic candidate is an independent proposal. The global height inequality and the identification with Alpöge’s definition remain open.
+Start with [what we can reconstruct](RESEARCH.md) for the mathematical background and the limits of the public evidence. The elliptic candidate is an independent proposal. Our [December 12 comparison](jets/CONTACT-ATLAS.md) gives a conditional route to the orbit estimate. A derivation from the candidate and identification with Alpöge’s definition remain open.
 
 ## Follow the example at 163 and 181
 

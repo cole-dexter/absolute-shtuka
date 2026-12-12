@@ -49,6 +49,29 @@ def verify_transfer(page, width):
     expect(get("#tr-trace")).to_have_text("-25")
     if page.evaluate("document.documentElement.scrollWidth > innerWidth"):
         raise AssertionError(f"Horizontal overflow in jet transfer at {width}px")
+    get('[data-setting="view"][value="atlas"]').click()
+    expect(get("#tr-atlas")).to_be_visible()
+    expect(get("#tr-jet")).to_be_hidden()
+    expect(get("#tr-reading")).to_be_hidden()
+    expect(get("#atlas-depth")).to_have_text("2")
+    expect(get("#atlas-euler")).to_have_text("6")
+    expect(get("#atlas-order")).to_have_text("3")
+    expect(get("#markers button:visible")).to_have_count(3)
+    get('[data-slot="2"]').click()
+    expect(get("#atlas-order")).to_have_text("2")
+    get("#atlas-prime").select_option("163")
+    expect(get("#atlas-order")).to_have_text("1")
+    page.wait_for_url("**/#transfer/atlas?prime=163&slot=2")
+    page.reload(wait_until="networkidle")
+    expect(get("#atlas-prime")).to_have_value("163")
+    expect(get("#atlas-euler")).to_have_text("3")
+    expect(get('[data-slot="2"]')).to_have_attribute("aria-pressed", "true")
+    get("#atlas-prime").select_option(index=45)
+    expect(get("#atlas-prime")).to_have_value("48778668631711189134171854777690867562819769")
+    if page.evaluate("document.documentElement.scrollWidth > innerWidth"):
+        raise AssertionError(f"Horizontal overflow in the atlas at {width}px")
+    get('[data-setting="view"][value="pair"]').click()
+    expect(get("#tr-atlas")).to_be_hidden()
     get('#transfer-controls a[href="#research/transfer"]').click()
     expect(get("#transfer-heading")).to_be_in_viewport()
     expect(get(".notes-index-links a[aria-current]")).to_have_text("Frobenius transfer")
@@ -466,7 +489,7 @@ def verify(browser, url, width, height):
     if errors:
         raise AssertionError(errors)
     page.close()
-    print(f"{width}px: catalogue, camera, pin, unified jets, Frobenius transfer, marked lift, logarithmic mark, first differences, CM torsion, contact shares, inverse branches, cubic descent, first return at 53, affine grid, order search, derivative ranks, arithmetic digits, Witt jets, mark continuity, reload, theme and 22 tour stops passed.")
+    print(f"{width}px: catalogue, camera, pin, unified jets, contact atlas, Frobenius transfer, marked lift, logarithmic mark, first differences, CM torsion, contact shares, inverse branches, cubic descent, first return at 53, affine grid, order search, derivative ranks, arithmetic digits, Witt jets, mark continuity, reload, theme and 22 tour stops passed.")
 
 
 def main():

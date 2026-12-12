@@ -4,6 +4,12 @@ Picture a single rule that works across a curve. At a few marked points it can b
 
 “Absolute shtuka” here refers to the candidate in Levent Alpöge’s December 2026 announcement. The shell is this project's interpretation. The classical example, the arithmetic of a rational point, and the elliptic-curve experiments each have their own definitions. You can check their calculations independently. [Guided tour](https://cole-dexter.github.io/absolute-shtuka/#tour) · [Public sources](#what-is-public)
 
+## From one point to three boundaries
+
+[Explore the contact atlas](https://cole-dexter.github.io/absolute-shtuka/#transfer/atlas) · [Exact calculation](jets/CONTACT-ATLAS.md) · [Logarithmic differentials in wild towers](deformation/EULER-LENGTH.md) · [Matrix measurements](heights/MATRIX-PROFILE.md)
+
+We recover two distinct sublattices of a single cotangent line on the marked cubic. Ordinary expansion through degree two recovers contact depth. A logarithmic differential detects whether that contact order survives modulo the prime. After any finite field extension their quotient has the same normalized logarithmic size. Controlling its growth is equivalent to our fixed-orbit estimate. The [conditional argument](jets/CONTACT-ATLAS.md#the-relation-to-the-global-height) uses an external abc estimate. The unproved step in our construction is to supply this control intrinsically.
+
 ## Recovering two readings from one group
 
 [Compare the prime contacts](https://cole-dexter.github.io/absolute-shtuka/#transfer) · [Trace the transfer in ghosts](https://cole-dexter.github.io/absolute-shtuka/#transfer/jet) · [Read the model assumptions](https://cole-dexter.github.io/absolute-shtuka/#research/transfer)
@@ -241,6 +247,8 @@ In the classical model the mathematical “twist” is the pullback of a bundle 
 **Follow the bob around the real oval.** During the swing let $z=\sin^2(\theta/2)$ and $y=\tfrac12\sqrt{L/g}\,dz/dt$. Conservation of energy gives $\dot\theta^2=4(g/L)(\lambda-z)$. Since $(dz/d\theta)^2=z(1-z)$, the measured angle and velocity determine a point satisfying $y^2=z(1-z)(\lambda-z)=z(z-1)(z-\lambda)$ with $0\leq z\leq\lambda$. At either extreme of the swing the point reaches $(\lambda,0)$, and at each crossing of the vertical it reaches $(0,0)$. The reflected states $(\theta,\dot\theta)$ and $(-\theta,-\dot\theta)$ have the same image. Thus the bob traces the compact real oval twice in one full oscillation. This observable belongs to the Legendre example. Connecting it to the proposed absolute shtuka would require further evidence. [Romik, *MAT 119B*, §1.14.2, p. 38](https://www.math.ucdavis.edu/~romik/teaching-pages/mat119b/lecturenotes-119B.pdf#page=38) · [NIST DLMF §19.2](https://dlmf.nist.gov/19.2)
 
 ## What is public
+
+**December 12, 2026.** The [OpenAI release](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/history.md#december-12-2026) presents independent arguments and Lean material for abc, truncated Vojta and ERH. See [the source comparison and scope of verification](jets/CONTACT-ATLAS.md#how-far-the-public-evidence-goes). We found no definition of Alpöge’s item six in the twelve new manuscripts. Statements below describing an open height problem refer to the independent derivation within this project.
 
 **Scope of the latest comparison.** The renewed check of the [statements archive](https://alpo.ge/statements_only.tar.gz) and the author's [public page](https://alpo.ge/) supplied no definition of item 6. We compared the exclusion in the released four-term equation with the independent [Serious Integers calculation](benchmarks/OCTIC-TEST.md#what-was-released-and-what-we-add). That calculation, like ours, is external to the announcement.
 

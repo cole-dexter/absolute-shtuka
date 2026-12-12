@@ -38,13 +38,16 @@ lake env lean -DwarningAsError=true /workspace/absolute-shtuka/formal/Arithmetic
 lake env lean -DwarningAsError=true /workspace/absolute-shtuka/formal/GlobalSections.lean
 lake env lean -DwarningAsError=true /workspace/absolute-shtuka/formal/WittComparison.lean
 lake env lean -DwarningAsError=true /workspace/absolute-shtuka/formal/JetTransfer.lean
+lake env lean -DwarningAsError=true /workspace/absolute-shtuka/formal/OrbitBalance.lean
 ```
 
 On another machine, the same commands work from a Mathlib v4.24.0 checkout with its pinned Lean toolchain. Pass the paths to your local proof files. To prepare the required Mathlib modules, run the following from the Mathlib checkout.
 
 ```bash
-lake exe cache get Mathlib/Data/Nat/Factorial/Basic.lean Mathlib/Algebra/Order/Field/Defs.lean Mathlib/Tactic/Linarith.lean Mathlib/Algebra/Field/Defs.lean Mathlib/Logic/Function/Iterate.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/FieldSimp.lean Mathlib/AlgebraicGeometry/EllipticCurve/VariableChange.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean Mathlib/Computability/Partrec.lean Mathlib/Algebra/Module/Basic.lean Mathlib/Algebra/Module/LinearMap/Basic.lean Mathlib/Tactic/Abel.lean Mathlib/GroupTheory/QuotientGroup/Defs.lean Mathlib/Algebra/Group/End.lean Mathlib/Data/Fintype/BigOperators.lean Mathlib/Data/Finset/SymmDiff.lean Mathlib/Data/Finset/Max.lean Mathlib/Algebra/Group/Subgroup/Ker.lean
+lake exe cache get Mathlib/Analysis/SpecialFunctions/Log/Basic.lean Mathlib/Tactic/Positivity.lean Mathlib/Data/Nat/Factorial/Basic.lean Mathlib/Algebra/Order/Field/Defs.lean Mathlib/Tactic/Linarith.lean Mathlib/Algebra/Field/Defs.lean Mathlib/Logic/Function/Iterate.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/FieldSimp.lean Mathlib/AlgebraicGeometry/EllipticCurve/VariableChange.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean Mathlib/Computability/Partrec.lean Mathlib/Algebra/Module/Basic.lean Mathlib/Algebra/Module/LinearMap/Basic.lean Mathlib/Tactic/Abel.lean Mathlib/GroupTheory/QuotientGroup/Defs.lean Mathlib/Algebra/Group/End.lean Mathlib/Data/Fintype/BigOperators.lean Mathlib/Data/Finset/SymmDiff.lean Mathlib/Data/Finset/Max.lean Mathlib/Algebra/Group/Subgroup/Ker.lean
 ```
+
+[OrbitBalance.lean](OrbitBalance.lean) verifies the [finite height identity and conditional asymptotic bound](../research/jets/CONTACT-ATLAS.md#the-relation-to-the-global-height). It assumes the triple and cube factorizations over the reals. For the final theorem it additionally assumes a common quadratic upper bound on log height and the logarithmic abc inequalities on the sequence for every positive epsilon. It does not import or verify the upstream OpenAI proofs.
 
 [JetTransfer.lean](JetTransfer.lean) checks nine algebraic results in [the transfer calculation](../research/jets/JET-TRANSFER.md). They cover divisibility in the quadratic order, the two row operators and their iterates, the last two rows and the coefficient test. Rigidity of maps, the geometric image and the calculation of the special kernel and components are paper arguments.
 

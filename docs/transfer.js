@@ -1,5 +1,6 @@
 // JET-TRANSFER.md. The rank-21 calculation and generic 19-torsion example
 // use different inputs to the same comparison.
+import {atlasHash, atlasModel, atlasReading, atlasRoute, createAtlasControls} from './contact-atlas.js';
 import {wittReading} from './arithmetic-digits.js';
 
 const mod = (x,n) => ((x%n)+n)%n;
@@ -36,22 +37,25 @@ function contact(p) {
 
 export const contacts = [163,181].map(contact);
 export const dialSize = 19;
-const initial = {view:'pair', full:true, p:181, steps:1, x:3, y:7};
+const initial = {view:'pair', full:true, p:181, steps:1, x:3, y:7, prime:'181', slot:1};
 
 export function transferRoute(view, query) {
   const params=new URLSearchParams(query);
+  if(view==='atlas') return {...initial,view,...atlasRoute(params)};
   const digit=key=>/^(?:[0-9]|1[0-8])$/.test(params.get(key)) ? +params.get(key) : initial[key];
   return {...initial, view:view==='jet'?'jet':'pair', full:params.get('count')!=='once',
     p:params.get('p')==='163'?163:181, steps:params.get('steps')==='2'?2:1,
     x:digit('x'), y:digit('y')};
 }
 
-export function transferHash({view,full,p,steps,x,y}) {
+export function transferHash({view,full,p,steps,x,y,prime,slot}) {
+  if(view==='atlas') return atlasHash({prime,slot});
   return view==='pair' ? '#transfer'+(full?'':'?count=once')
     : '#transfer/jet?'+new URLSearchParams({p,steps,x,y});
 }
 
-export function transferReading({view, full, p, steps, x, y}) {
+export function transferReading({view, full, p, steps, x, y, prime, slot}) {
+  if(view==='atlas') return atlasReading({prime,slot});
   if(view==='pair') {
     const factors=contacts.map(c=>({...c, exponent:full?c.depth:1}));
     const radical=factors.reduce((n,c)=>n*c.p,1);
@@ -72,6 +76,7 @@ export function transferReading({view, full, p, steps, x, y}) {
 const qName = i=>'Q'+'₀₁₂₃'[i];
 export function transferModel(settings) {
   const r=transferReading(settings);
+  if(r.view==='atlas') return atlasModel(r);
   if(r.view==='pair') return {
     title:'Two prime contacts at the 21st multiple of P', status:'21st multiple of P',
     text:'Each band of ticks adds one prime factor. The gold hand shows the current Witt component, read clockwise from zero at the top.',
@@ -99,12 +104,16 @@ export function createTransfer(root, update) {
   let state={...initial};
   const get=id=>root.querySelector('#tr-'+id);
   const buttons=[...root.querySelectorAll('button[data-setting]')];
+  const showAtlas=createAtlasControls(get('atlas'),set);
   function refresh() {
     const r=transferReading(state);
     const pair=r.view==='pair';
     get('pair').hidden=!pair;
-    get('jet').hidden=pair;
+    get('jet').hidden=r.view!=='jet';
+    get('atlas').hidden=r.view!=='atlas';
+    get('reading').hidden=r.view==='atlas';
     for(const b of buttons) b.setAttribute('aria-pressed', String(String(state[b.dataset.setting])===b.value));
+    if(r.view==='atlas') return showAtlas(r);
     get('cost').textContent=number(r.minimum);
     get('summary').textContent=pair ? (r.ratio>1?'163 × 181²  ·  181 times the first count':'163 × 181  ·  one factor per prime')
       : state.p+(state.steps===2?'²':'')+' × ('+state.x+', '+state.y+') ≡ ('+r.ghosts.slice(-2).join(', ')+') mod 19';

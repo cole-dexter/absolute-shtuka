@@ -7,7 +7,7 @@ function station(id, pin, name, status, text, links) {
 
 export const unifiedOverview = station('whole', '', 'The whole model', 'Worked examples and visual analogies',
   'The weave and dashed threads picture the open arithmetic question. Follow the solid gold paths to see what the fraction 3/128 actually determines. One gold branch leads to the jet comparison on a cubic. Another leads to a Legendre torus and, via the turquoise path, a pendulum. Choose a station to inspect a connection.',
-  [['#unified/jets', 'Inspect the jet comparison'], ['#tour', 'Take the guided tour'], ['#comparison/hodge', 'Move a differential on a known family'],
+  [['#transfer/atlas', 'Trace 46 prime contacts'], ['#unified/jets', 'Inspect the jet comparison'], ['#tour', 'Take the guided tour'], ['#comparison/hodge', 'Move a differential on a known family'],
    ['#comparison/norms', 'Compare integral and complex measurements'], ['#research/height', 'Hold four prime readings fixed'], ['#research', 'Read the evidence']]);
 
 export const unifiedStations = [
@@ -37,5 +37,5 @@ export const unifiedStations = [
     [['#base/pendulum?lambda=3/128', 'Play the matching swing']]),
   station('jets', 'J', 'The jet comparison', 'Our elliptic model · rank 21',
     'The fraction 3/128 lifts to a point P on Y² = X³ + 576. Each dial reads the first nonzero Witt digit of the displacement at [21]P. Count clockwise from gold. At 163 the hand points to 23. At 181 the first digit vanishes and the second is 73. That extra step, shown in copper, multiplies the least transfer factor by 181.',
-    [['#transfer', 'Compare the two multipliers'], ['#research/transfer', 'Read the proposed definition'], ['#research/arithmetic-digits?jet=2', 'Check both Witt digits']])
+    [['#transfer/atlas', 'See the wider orbit'], ['#transfer', 'Compare the two multipliers'], ['#research/transfer', 'Read the proposed definition'], ['#research/arithmetic-digits?jet=2', 'Check both Witt digits']])
 ];

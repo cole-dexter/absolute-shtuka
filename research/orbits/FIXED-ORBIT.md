@@ -1,5 +1,7 @@
 # What the discriminant controls on the fixed orbit
 
+**December 12 update.** The [contact atlas](../jets/CONTACT-ATLAS.md#the-relation-to-the-global-height) derives the required subquadratic estimate conditionally from the abc inequality in OpenAI’s release and gives an equivalent test on a finite quotient of two lattices. The intrinsic argument remains open.
+
 **A test on natural maps.** The [least complex norm of an algebraic jet comparison](../jets/JET-OPERATORS.md#at-exact-rank) at depth one gives $W_n-E_n$ in logarithms up to a vanishing error. Requiring full contact depth instead multiplies the minimum by exactly $\exp(E_n)$. The [minimum nonzero first-stage evaluation](../heights/TRANSLATED-EVALUATIONS.md#the-exact-minimum-at-the-first-modification) gives a second equivalent condition including returns.
 
 **A global evaluation test.** Four rows of [integral-valued sections](../foundations/GRADED-MODEL.md#the-fixed-orbit-as-a-sequence-of-four-evaluations) give degree steps $T_d(n)$ with $E_n=\sum_d\log\gcd(d,T_d(n))$. Each gcd greater than one is the largest prime divisor of that degree. At rank 21 the step at degree 34,209 contributes $\log181$. The range beyond degree $n^{8-\delta}$ is still uncontrolled in general. [Why a small section alone falls short](../heights/GLOBAL-SECTIONS.md#what-would-turn-this-into-a-height-argument)

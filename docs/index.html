@@ -52,7 +52,7 @@
 <link rel="stylesheet" href="./mark-flow.css">
 <link rel="stylesheet" href="./derivatives.css">
 <link rel="stylesheet" href="./arithmetic-digits.css">
-<link rel="stylesheet" href="./transfer.css?v=launch-1"></head>
+<link rel="stylesheet" href="./transfer.css?v=atlas-2"></head>
 <body>
 <header class="mast"><a href="#observatory" class="wordmark" aria-label="Shtuka Observatory home"><svg class="brandmark" aria-hidden="true" viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="1.6">
   <ellipse cx="21" cy="21" rx="8" ry="19" transform="rotate(35 21 21)"/>
@@ -285,6 +285,7 @@
   <div class="tr-switch tr-views" role="group" aria-label="Transfer experiment">
     <button type="button" data-setting="view" value="pair">Prime pair</button>
     <button type="button" data-setting="view" value="jet">Trace a jet</button>
+    <button type="button" data-setting="view" value="atlas">46 primes</button>
   </div>
   <div id="tr-pair">
     <div class="tr-switch" role="group" aria-label="How to count the contacts">
@@ -313,7 +314,34 @@
       <p>The input numbers are multiples of one point of order 19. Zero is at the top. Each output ghost follows the recurrence Qᵢ₊₂ = aQᵢ₊₁ − pQᵢ modulo 19, with trace a = <span id="tr-trace"></span>. Start the first pair by applying (X, Y) ↦ (aX − Y, pX) once per shift. The bar separates the dropped ghosts from the two that survive.</p>
     </details>
   </div>
-  <div class="tr-reading" role="status" aria-atomic="true">
+  <div id="tr-atlas" hidden>
+    <label for="atlas-prime">Prime → boundary</label>
+    <div class="select small"><select id="atlas-prime"></select></div>
+    <div id="slot-label">Witt slot <span>deeper precision →</span></div>
+    <div class="tr-switch" role="group" aria-labelledby="slot-label">
+      <button type="button" data-slot="0">0</button>
+      <button type="button" data-slot="1">1</button>
+      <button type="button" data-slot="2">2</button>
+      <button type="button" data-slot="3">3</button>
+      <button type="button" data-slot="4">4</button>
+    </div>
+    <div role="status" aria-atomic="true">
+      <dl class="atlas-values">
+        <div><dt>Depth</dt><dd id="atlas-depth"></dd></div>
+        <div><dt>Euler value</dt><dd id="atlas-euler"></dd></div>
+        <div><dt>Strands</dt><dd id="atlas-order"></dd></div>
+      </dl>
+      <p id="atlas-explanation"></p>
+    </div>
+    <details>
+      <summary>What do the strands mean?</summary>
+      <p>At each prime the map to the boundary looks like a cube. As we keep more digits, lower powers can appear. The number of gold strands is the degree of the first term we can see.</p>
+      <p>Depth counts the slots with three strands. The Euler value reads three times that depth modulo the prime. The two readings need not contain the same information.</p>
+      <p>This sample includes 46 verified primes where the 21st multiple of P makes the first contact. Two composite factors remain.</p>
+    </details>
+    <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/jets/CONTACT-ATLAS.md">Read the calculation →</a>
+  </div>
+  <div id="tr-reading" class="tr-reading" role="status" aria-atomic="true">
     <span class="kicker">Least multiplier</span>
     <strong id="tr-cost"></strong>
     <span id="tr-summary"></span>
@@ -391,7 +419,7 @@
   <p>After inverting ξ, all three lattices give the same line. This calculation illustrates one local modification in known p-adic geometry. Its connection to the proposed absolute object is open. <a href="https://www.math.uni-bonn.de/people/scholze/Berkeley.pdf#page=125">Scholze and Weinstein, Lecture XIV</a>.</p>
 </details>
 </aside></div>
-<div class="under"><div><span class="kicker">MODEL READING</span><p id="formula"></p><p class="note" id="foot"></p><p id="period-value" hidden></p><div class="model-links"><a id="transfer-notes-link" href="#research/arithmetic-digits?jet=2" hidden>Verify the two Witt digits</a><a id="evidence-link" href="#research/definition">What can we verify?</a><a id="unified-link" href="#unified">Explore the unified model</a><a id="principles-link" href="#principles">Compare a prime in three different questions</a><a id="base-link" href="#base">Explore the base, fibers &amp; legs</a><a id="comparison-link" href="#comparison">Explore the Legendre comparison</a></div></div><div class="views"><label for="view">Camera</label><div class="select small"><select id="view"><option value="perspective">Perspective</option><option value="front">Front</option><option value="top">Top</option></select></div></div></div>
+<div class="under"><div><span class="kicker">MODEL READING</span><p id="formula"></p><p class="note" id="foot"></p><p id="period-value" hidden></p><div class="model-links"><a id="atlas-link" href="#transfer/atlas">Trace 46 prime contacts</a><a id="transfer-notes-link" href="#research/arithmetic-digits?jet=2" hidden>Verify the two Witt digits</a><a id="evidence-link" href="#research/definition">What can we verify?</a><a id="unified-link" href="#unified">Explore the unified model</a><a id="principles-link" href="#principles">Compare a prime in three different questions</a><a id="base-link" href="#base">Explore the base, fibers &amp; legs</a><a id="comparison-link" href="#comparison">Explore the Legendre comparison</a></div></div><div class="views"><label for="view">Camera</label><div class="select small"><select id="view"><option value="perspective">Perspective</option><option value="front">Front</option><option value="top">Top</option></select></div></div></div>
 <section class="experiment" id="prime-results" hidden>
 <h2 id="prime-result-title"></h2><p id="prime-global-question"></p>
 <dl id="prime-numbers"></dl>
@@ -426,6 +454,11 @@
 <p>Take P = (−15/4, 183/8) on Y² = X³ + 576. At 163 and 181 the reduced curves both have 189 points. At both primes the first multiple of P to reach the boundary {O, (0, ±24)} is [21]P. It lands at (0, −24). Now ask how close it gets.</p>
 <p>At 163 the horizontal coordinate contains just one factor of 163. At 181 it contains two factors of 181. The gold hands read the successive Witt components of the difference between two lifts of the mark. At 163 the first is 23. At 181 the first is zero and the next is 73. Each dial stops at the first nonzero component when you choose full depth.</p>
 <a class="jump" href="#transfer?count=once">Reveal the extra band</a>
+<h3>How does that layer fit into a larger picture?</h3>
+<p>We checked 46 primes where the same 21st multiple first meets one of three boundary values. In the contact atlas, each prime receives a bead on the corresponding rim. At 163 the local expansion first shows a linear term in slot 2. At 181 it takes until slot 4. The shapes illustrate our construction. Two composite factors are still unresolved.</p>
+<p>The <a href="https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/history.md#december-12-2026">December 12 OpenAI manuscripts</a> give an independent approach to the height question. Their abc bound would control the extra layers on our orbit. We checked the <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/formal/OrbitBalance.lean">conditional deduction in Lean</a>. We have not independently verified the external proofs or identified Alpöge’s definition.</p>
+<p><strong>A test at 5.</strong> Two points on this orbit can agree to any fixed number of 5-adic digits while their Euler readings still differ. The <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/jets/CONTACT-ATLAS.md#no-fixed-number-of-digits-can-determine-the-euler-image">proof and numerical test</a> show why a fixed number of digits cannot replace the full local point.</p>
+<a class="jump" href="#transfer/atlas">See the 46 contacts</a>
 <a class="jump" href="#research/arithmetic-digits?jet=2">Compute the components</a>
 <h3>How the multiplier appears</h3>
 <p><strong>Established mathematics.</strong> Arithmetic jets encode a point and successive arithmetic data. Over the rationals one can describe an order m jet by m + 1 points called ghosts. Witt Frobenius F drops the first ghost. Integrality places extra conditions on which lists of ghosts are possible.</p>
@@ -939,5 +972,5 @@
 </article></div></main>
 <footer><span>Shtuka Observatory</span><a href="#research/sources">Evidence &amp; sources</a><a href="https://github.com/cole-dexter/absolute-shtuka">Project on GitHub</a></footer>
 <noscript><p>This interactive guide uses JavaScript to draw and move its models. <a href="https://github.com/cole-dexter/absolute-shtuka#readme">Read the illustrated introduction on GitHub.</a></p></noscript>
-<script type="module" src="./app.js?v=launch-1"></script>
+<script type="module" src="./app.js?v=atlas-2"></script>
 <script type="module" src="./notes-navigation.js?v=jets-1"></script></body></html>

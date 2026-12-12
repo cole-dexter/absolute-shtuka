@@ -1,5 +1,7 @@
 # From finite comparisons to one global mark
 
+**December 12 extension.** For the marked cubic we can now put two [compatible lattices](../jets/CONTACT-ATLAS.md#what-is-being-compared) on its logarithmic cotangent line. Their difference measures the height problem up to lower-order terms. The global bound follows conditionally from external abc. The candidate still needs its own global comparison.
+
 **Which data are visible to the announced statements?** In the [logarithmic version](LOGARITHMIC-MARK.md) applied to $t(P)$, the toric 1-motive keeps the compatible roots of $t(P)$ and $1-t(P)$. Its inertia column and its connection on the geometric line produce the two inputs to abc. Its Euler product has a finite correction carrying the radical. This is an extra comparison on the quotient of the elliptic curve. It does not identify the toric and elliptic 1-motives. [Exact tests against the release](../benchmarks/RELEASE-TESTS.md)
 
 **Independent definition for a restricted problem.** Our input no longer contains a marked point. We give an arithmetic object with local Frobenius comparisons at good primes, including ramified ones, and a sharp test for when it describes one global section. This neither defines a general shtuka over $\operatorname{Spec}\mathbf Z$ nor identifies Alpöge's unpublished object.

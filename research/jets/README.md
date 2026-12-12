@@ -6,6 +6,7 @@ How do two consecutive ghost coordinates determine the least multiplier?
 
 ## Start with the transfer
 
+- [One mark, three boundaries and the new height comparison](CONTACT-ATLAS.md)
 - [A forced comparison even without a Frobenius lift](JET-TRANSFER.md)
 - [The mark as a fixed point of arithmetic jets](WITT-COMPARISON.md)
 - [When is the Frobenius orbit forced?](JET-RIGIDITY.md)

@@ -1,4 +1,4 @@
-import {unifiedOverview, unifiedStations} from './unified-model.js?v=jets-1';
+import {unifiedOverview, unifiedStations} from './unified-model.js?v=atlas-2';
 import {unifiedHash} from './unified-route.js?v=jets-1';
 
 export function createUnifiedView({onSelect, onChange, onReset, onCurrentView}) {

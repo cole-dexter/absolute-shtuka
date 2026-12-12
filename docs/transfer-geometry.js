@@ -1,5 +1,6 @@
 import {SceneMesh} from './base-geometry.js?v=cover-1';
-import {dialSize} from './transfer.js?v=launch-1';
+import {dialSize} from './transfer.js?v=atlas-2';
+import {buildAtlasGeometry} from './atlas-geometry.js';
 import {wittReading} from './arithmetic-digits.js';
 
 const tau=Math.PI*2;
@@ -132,6 +133,7 @@ function ghostClocks(mesh,r) {
 }
 
 export function buildTransferGeometry(reading) {
+  if(reading.view==='atlas') return buildAtlasGeometry(reading);
   const mesh=new SceneMesh();
   return reading.view==='pair'?primePair(mesh,reading):ghostClocks(mesh,reading);
 }

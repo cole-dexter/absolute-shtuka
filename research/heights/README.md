@@ -6,6 +6,7 @@ What can interpolation and determinants contribute to a global height bound?
 
 ## Sections and evaluations
 
+- [Measuring repeated contact with a matrix](MATRIX-PROFILE.md)
 - [One small section at all the marks](GLOBAL-SECTIONS.md)
 - [How much can translated evaluations cancel?](TRANSLATED-EVALUATIONS.md)
 - [Reading contact depth from several centers](MULTICENTER.md)

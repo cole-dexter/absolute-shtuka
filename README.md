@@ -1,17 +1,20 @@
 # Shtuka Observatory
 
-**[Explore the 3D transfer model](https://cole-dexter.github.io/absolute-shtuka/#transfer)** · [Take the guided tour](https://cole-dexter.github.io/absolute-shtuka/#tour) · [Read the proposed definition](research/foundations/ABSOLUTE-CANDIDATE.md) · [Browse research by subject](research/README.md)
+**[Open the 46-prime atlas](https://cole-dexter.github.io/absolute-shtuka/#transfer/atlas) · [Explore the 3D transfer model](https://cole-dexter.github.io/absolute-shtuka/#transfer)** · [Take the guided tour](https://cole-dexter.github.io/absolute-shtuka/#tour) · [Read the proposed definition](research/foundations/ABSOLUTE-CANDIDATE.md) · [Browse research by subject](research/README.md)
 
 At the 21st multiple of one elliptic point, two primes meet the same boundary for the first time. At **163** the contact is one layer deep. At **181** it is two. Why does one prime contribute an extra factor, and how could a single mathematical object record the difference?
 
 Shtuka Observatory is an interactive 3D viewer and an independent research project on absolute shtukas. It pairs visual models with exact arithmetic, mathematical arguments and selected Lean proofs. Our [elliptic construction](research/jets/JET-TRANSFER.md) is a candidate for review. The [public sources we checked](research/RESEARCH.md#what-is-public) leave Levent Alpöge’s proposed definition unspecified.
 
-[![Two woven dials show the extra copper band at 181 in the interactive comparison.](docs/media/transfer-model.jpg)](https://cole-dexter.github.io/absolute-shtuka/#transfer)
+[![One marked point with 46 verified prime contacts on three rims. The gold strands follow 181.](docs/media/contact-atlas.jpg)](https://cole-dexter.github.io/absolute-shtuka/#transfer/atlas)
+
+**December 12 update.** The [new OpenAI manuscripts](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/history.md#december-12-2026) give an independent approach to related questions. We used their Witt weights and Euler differential to [compare two integral lattices on the same line](research/jets/CONTACT-ATLAS.md). The resulting finite module measures how much depth a single differential misses. Its normalized size is unchanged in field towers. Our [Lean proof](formal/OrbitBalance.lean) checks the orbit bound **assuming** a logarithmic abc inequality and the stated arithmetic inputs. We have not independently rebuilt OpenAI’s proof library.
 
 ## Explore the models
 
 | Open a scene | What to look for |
 | --- | --- |
+| [The contact atlas](https://cole-dexter.github.io/absolute-shtuka/#transfer/atlas) | Pick a prime and change the Witt slot. At 163 one strand remains in slot 2. At 181 it takes until slot 4. The 46 verified primes are a partial sample. |
 | [The woven model](https://cole-dexter.github.io/absolute-shtuka/#unified) | Follow the triple $3+125=128$ to a torus and a pendulum. Solid paths connect worked examples. Dashed links represent our hypotheses. |
 | [The connected jet station](https://cole-dexter.github.io/absolute-shtuka/#unified/jets) | Read the two dials alongside the other experiments. The elliptic orbit here uses a separate curve from the Legendre torus. |
 | [Classical legs](https://cole-dexter.github.io/absolute-shtuka/#base/legs) | Two comparison rules can give the same zeros and pole with the same orders. Change the field to see when the objects become equivalent. |
@@ -31,13 +34,13 @@ For an elliptic curve over the rationals and a good prime $p\ge5$, arithmetic je
 - [Classification and proof](research/jets/JET-TRANSFER.md) · [Compatibility in field towers](research/jets/JET-TRANSFER.md#the-comparison-through-intermediate-fields) · [When a pointed lift exists](research/jets/JET-RIGIDITY.md)
 - [Witt coordinates and the two lifts](research/jets/WITT-COMPARISON.md) · [Arithmetic Kodaira–Spencer theory](research/deformation/HIGHER-KS.md) · [Comparison across primes](research/jets/JET-OPERATORS.md)
 
-**Open problem.** On the curve $Y^2=X^3+576$, follow the multiples of $P=(-15/4,183/8)$. Write $r_p$ for the first multiple that reduces to one of $O,(0,24),(0,-24)$ at $p$, and $k_p$ for the number of layers beyond that first contact. The missing [height estimate](research/orbits/FIXED-ORBIT.md) is
+**Open problem.** On the curve $Y^2=X^3+576$, follow the multiples of $P=(-15/4,183/8)$. Write $r_p$ for the first multiple that reduces to one of $O,(0,24),(0,-24)$ at $p$, and $k_p$ for the number of layers beyond that first contact. Our target [height estimate](research/orbits/FIXED-ORBIT.md) is
 
 $$
 \sum_{p\ge5,\ r_p=n} k_p\log p=o(n^2).
 $$
 
-The least multiplier gives an exact way to express this discrepancy. Bounding it across the entire orbit remains open. Our [tests against the announcement](research/benchmarks/RELEASE-TESTS.md) and [benchmarks](research/benchmarks/BENCHMARKS.md) explain the limited consequences established so far. The project makes no claim to have proved abc, Vojta’s conjecture or ERH.
+The least multiplier gives an exact way to express this discrepancy. We now have a [conditional route across the entire orbit](research/jets/CONTACT-ATLAS.md#the-relation-to-the-global-height). Deriving it from the candidate itself remains open. Our [tests against the announcement](research/benchmarks/RELEASE-TESTS.md) and [benchmarks](research/benchmarks/BENCHMARKS.md) explain the limited consequences established so far. The project makes no claim to have proved abc, Vojta’s conjecture or ERH.
 
 ## Find your way around
 
@@ -67,7 +70,7 @@ Run the arithmetic checks and viewer tests with Python 3.10+ and Node.js 22.7+. 
 python3 scripts/check_all.py
 ```
 
-For a focused check, [the kernel script](scripts/check_jet_kernel.py) tests 625 curve lifts at 5. [The operator script](scripts/check_jet_operators.py) checks the two shifts and composition across fields. See the [full command list](research/RESEARCH-GUIDE.md#reproduce-the-calculations) for the browser, SageMath and PARI/GP checks.
+For the atlas, run `python3 scripts/check_atlas.py` to certify the primes and `python3 scripts/check_slot_orders.py` to recover the strands from local equations. For a focused check, [the kernel script](scripts/check_jet_kernel.py) tests 625 curve lifts at 5. [The operator script](scripts/check_jet_operators.py) checks the two shifts and composition across fields. See the [full command list](research/RESEARCH-GUIDE.md#reproduce-the-calculations) for the browser, SageMath and PARI/GP checks.
 
 [Lean 4.24.0 with Mathlib](formal/README.md) verifies selected algebraic steps, including [the row calculations](formal/JetTransfer.lean) and [the Witt congruences](formal/WittComparison.lean). The geometric arguments and global estimates require separate mathematical review.
 
