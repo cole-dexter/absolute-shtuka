@@ -1,19 +1,23 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f4f3ed"><script src="./theme.js?v=light-default-1"></script><title>Shtuka Observatory · The absolute shtuka in 3D</title>
-<meta name="description" content="Explore shtukas in 3D and test an independent elliptic candidate. Trace a Frobenius shift, compare prime contacts and follow the calculations behind the models.">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f4f3ed"><script src="./theme.js?v=light-default-1"></script><title>What is an absolute shtuka? · Shtuka Observatory</title>
+<link rel="icon" type="image/svg+xml" href="./media/observatory.svg">
+<meta name="description" content="Explore an independent reconstruction in nine interactive 3D models. Follow a point on an elliptic curve and see why the prime 181 counts twice.">
 <link rel="canonical" href="https://cole-dexter.github.io/absolute-shtuka/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Shtuka Observatory · An interactive 3D guide">
-<meta property="og:description" content="Why does 181 count twice? Explore the elliptic candidate through two interactive dials, then trace a Frobenius shift yourself.">
+<meta property="og:site_name" content="Shtuka Observatory">
+<meta property="og:title" content="What is an absolute shtuka? · Shtuka Observatory">
+<meta property="og:description" content="Explore an independent reconstruction in nine interactive 3D models. Follow a point on an elliptic curve and see why the prime 181 counts twice.">
 <meta property="og:url" content="https://cole-dexter.github.io/absolute-shtuka/">
-<meta property="og:image" content="https://cole-dexter.github.io/absolute-shtuka/media/transfer-model.jpg?v=jets-1">
+<meta property="og:image" content="https://cole-dexter.github.io/absolute-shtuka/media/shtuka-observatory.jpg">
 <meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="1440">
-<meta property="og:image:height" content="898">
-<meta property="og:image:alt" content="Two woven dials at 163 and 181. The extra copper ring at 181 marks a second layer of contact.">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="840">
+<meta property="og:image:alt" content="A gold thread winds through a teal woven surface with three marked places. The illustration introduces an independent reconstruction of an absolute shtuka.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://cole-dexter.github.io/absolute-shtuka/media/transfer-model.jpg?v=jets-1">
-<meta name="twitter:image:alt" content="Two woven dials at 163 and 181. The extra copper ring at 181 marks a second layer of contact.">
+<meta name="twitter:title" content="What is an absolute shtuka? · Shtuka Observatory">
+<meta name="twitter:description" content="Explore an independent reconstruction in nine interactive 3D models. Follow a point on an elliptic curve and see why the prime 181 counts twice.">
+<meta name="twitter:image" content="https://cole-dexter.github.io/absolute-shtuka/media/shtuka-observatory.jpg">
+<meta name="twitter:image:alt" content="A gold thread winds through a teal woven surface with three marked places. The illustration introduces an independent reconstruction of an absolute shtuka.">
 <link rel="stylesheet" href="./style.css?v=primes-1">
 <link rel="stylesheet" href="./tour.css?v=atlas-1">
 <link rel="stylesheet" href="./shell-key.css?v=atlas-1">
@@ -48,7 +52,7 @@
 <link rel="stylesheet" href="./mark-flow.css">
 <link rel="stylesheet" href="./derivatives.css">
 <link rel="stylesheet" href="./arithmetic-digits.css">
-<link rel="stylesheet" href="./transfer.css"></head>
+<link rel="stylesheet" href="./transfer.css?v=launch-1"></head>
 <body>
 <header class="mast"><a href="#observatory" class="wordmark" aria-label="Shtuka Observatory home"><svg class="brandmark" aria-hidden="true" viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="1.6">
   <ellipse cx="21" cy="21" rx="8" ry="19" transform="rotate(35 21 21)"/>
@@ -62,9 +66,9 @@
 <main id="observatory">
 <div class="headrow">
   <div class="heading-copy">
-    <div class="kicker">Arithmetic geometry</div>
+    <div id="viewer-kicker" class="kicker">Independent reconstruction</div>
     <h1 id="viewer-title">The absolute shtuka</h1>
-    <p id="viewer-summary">What might a shtuka over the integers look like? Choose A, B or C to explore an open question.</p>
+    <p id="viewer-summary">What might a shtuka over the integers look like? Explore A, B or C.</p>
   </div>
   <div class="explore-actions">
     <button id="tour-skip" type="button" aria-haspopup="dialog" aria-controls="catalogue">
@@ -272,7 +276,11 @@
 <option value="unified">Unified model</option>
 </select></div>
 <p id="intro" aria-live="polite"></p>
-<a id="transfer-link" href="#transfer">Explore the new jet comparison <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+<a id="transfer-link" href="#transfer">
+  <img src="./media/model-transfer.webp" width="64" height="44" alt="">
+  <span><small>Compare two primes</small>Why does 181 count twice?</span>
+  <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+</a>
 <section id="transfer-controls" hidden aria-label="Explore the Frobenius transfer">
   <div class="tr-switch tr-views" role="group" aria-label="Transfer experiment">
     <button type="button" data-setting="view" value="pair">Prime pair</button>
@@ -931,5 +939,5 @@
 </article></div></main>
 <footer><span>Shtuka Observatory</span><a href="#research/sources">Evidence &amp; sources</a><a href="https://github.com/cole-dexter/absolute-shtuka">Project on GitHub</a></footer>
 <noscript><p>This interactive guide uses JavaScript to draw and move its models. <a href="https://github.com/cole-dexter/absolute-shtuka#readme">Read the illustrated introduction on GitHub.</a></p></noscript>
-<script type="module" src="./app.js?v=library-1"></script>
+<script type="module" src="./app.js?v=launch-1"></script>
 <script type="module" src="./notes-navigation.js?v=jets-1"></script></body></html>

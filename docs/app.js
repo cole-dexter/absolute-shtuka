@@ -1,5 +1,5 @@
-import {createTransfer} from './transfer.js';
-import {buildTransferGeometry} from './transfer-geometry.js';
+import {createTransfer} from './transfer.js?v=launch-1';
+import {buildTransferGeometry} from './transfer-geometry.js?v=launch-1';
 import {createCatalogue} from './catalogue.js?v=jets-1';
 import {buildGeometry,buildWovenPortrait} from './geometry.js?v=cover-1';
 import {createBaseView} from './base-view.js?v=cover-1';
@@ -27,7 +27,7 @@ import {createTour, compactTourQuery} from './tour.js?v=jets-1';
 import {createTourAnnotations} from './tour-annotations.js?v=cover-1';
 import {annotationFor} from './tour-callouts.js?v=jets-1';
 import {createTourActions} from './tour-actions.js?v=jets-1';
-import {createNavigationMotion} from './navigation-motion.js?v=fields-1';
+import {createNavigationMotion} from './navigation-motion.js?v=models-1';
 import {createScenePreparation} from './scene-preparation.js?v=jets-1';
 import {createScenePresenter} from './scene-presenter.js?v=scrub-1';
 import {createUnifiedView} from './unified-view.js?v=jets-1';
@@ -256,6 +256,14 @@ function drawnOrders(){
    ? model.jOrders.map(v=>Math.max(0,-v)) : [...model.orders];
 }
 const narrowInspector=matchMedia('(max-width: 820px)');
+// Keep the first experiment and its controls next to the canvas on small screens.
+// Moving the existing nodes keeps the tab sequence in visual order.
+function dockExperiment(){
+ const before=narrowInspector.matches ? workbench.querySelector('.model-position') : $('cover-controls');
+ before.before($('transfer-link'),$('transfer-controls'));
+}
+narrowInspector.addEventListener('change',dockExperiment);
+dockExperiment();
 let fromCanvas=false;
 function dockReading(){
  const detail=$('detail');
@@ -341,7 +349,7 @@ function updateHeading(){
  const inShell=mode==='base' && baseView.hash()==='#base';
  const headings = {
    unified:bareForm ? ['The bare form','One sculpted surface, one handle and three open rims. Scrub the assembly to see how this illustration fits together. The topology of the proposed arithmetic object is open.'] : ['The unified model','Follow the same rational parameter through an elliptic curve, a finite-prime count and a physical swing. Dashed paths show how these examples inform the portrait.'],
-   transfer:['Frobenius transfer',transfer.reading().view==='pair'?'Why does 181 count twice? Compare two primes at the same multiple of an elliptic point.':'Follow the output points of a jet as Frobenius shifts the sequence.'],
+   transfer:['Frobenius transfer',transfer.reading().view==='pair'?'Why does 181 count twice? Switch between the counts and watch the copper ring.':'Follow the output points of a jet as Frobenius shifts the sequence.'],
    absolute:['The absolute shtuka',usingPrimeLabels?'At 3/128, three primes meet the boundary. Select a prime to inspect its contact depth.':defaultSummary],
    base:inShell?['The shell analogy','The shell gives places an address. Follow a copper thread to inspect one place, or move a point on a known base to see how its fiber changes.']:['Base, fibers & legs','Compare a family of elliptic curves, a classical shtuka and a pendulum you can measure.'],
    principles:['Primes & global questions','Keep one prime in view as you change the question.'],
@@ -351,6 +359,7 @@ function updateHeading(){
    comparison:['Legendre comparison','Follow cycles on a torus and test what changes at a finite prime.']
  };
  const compactGuide=tour?.active && compactLayout.matches;
+ $('viewer-kicker').textContent=mode==='absolute'&&!tour?.active?'Independent reconstruction':'Arithmetic geometry';
  [$('viewer-title').textContent,$('viewer-summary').textContent]=compactGuide
    ? ['Guided tour','Choose Next to explore one stop at a time, or Play tour to follow the demonstrations.']
    : headings[mode];
@@ -414,7 +423,8 @@ function loadModel(resetCamera=true,keepCamera=false){
  }
  const p=el('button',inUnified?'sitepin station-pin':'sitepin',inUnified?'':s);
  p.setAttribute('aria-pressed','false');
- p.setAttribute('aria-label',inPrime||usingPrimeLabels?'Inspect prime '+s:'Inspect '+model.names[i]);
+ p.setAttribute('aria-label',inTransfer ? 'Inspect '+s+', '+model.names[i]
+   : inPrime||usingPrimeLabels?'Inspect prime '+s:'Inspect '+model.names[i]);
  if(inUnified){
    const label=el('span','station-name',model.names[i]);
    label.setAttribute('aria-hidden','true');

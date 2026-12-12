@@ -73,18 +73,18 @@ const qName = i=>'Q'+'₀₁₂₃'[i];
 export function transferModel(settings) {
   const r=transferReading(settings);
   if(r.view==='pair') return {
-    title:'Two prime contacts at rank 21', status:'Elliptic candidate · rank 21',
-    text:'Each ticked band counts one factor. The gold hand shows the last Witt component read, clockwise from zero at the top.',
+    title:'Two prime contacts at the 21st multiple of P', status:'21st multiple of P',
+    text:'Each band of ticks adds one prime factor. The gold hand shows the current Witt component, read clockwise from zero at the top.',
     labels:r.factors.map(c=>String(c.p)),
     names:r.factors.map(c=>'Order '+(1+c.exponent)+' jet'),
     tags:r.factors.map(c=>c.exponent===1?'× '+c.p:'× '+c.p+'²'),
     details:r.factors.map(c=>'On Y² = X³ + 576, the horizontal coordinate of [21]P is '+number(c.x)+' modulo '+c.p+'³. It contains '+(c.depth===1?'one factor':'two factors')+' of '+c.p+'. The gold hand reads '+wittReading(c.p,c.exponent).components.at(-1)+'. '+(c.depth>c.exponent?'The second factor is hidden in the once-only count.':c.exponent===2?'The copper band counts the extra factor of 181.':'The first component is nonzero, so the contact ends here.')),
     formula:'D = '+r.factors.map(c=>c.p+(c.exponent===1?'':'²')).join(' × ')+' = '+number(r.minimum),
-    foot:'For this pair, D is the least positive multiplier allowing an integral lift through the selected Frobenius shifts. These are two of the primes at rank 21. Spacing and connecting threads are illustrative.'
+    foot:'For this pair, D is the least positive multiplier allowing an integral lift through the selected Frobenius shifts. The 21st multiple of P is the first to meet the boundary at either of these primes. Spacing and connecting threads are illustrative.'
   };
   const pair=r.ghosts.slice(-2);
   return {
-    title:'Frobenius transfer on a cyclic subgroup', status:'Order 19 subgroup',
+    title:'Frobenius transfer on a cyclic subgroup', status:'Order 19',
     text:'Each clock shows one output coordinate, called a ghost. Move either input. The shift drops the copper clocks and keeps the last two.',
     labels:r.ghosts.map((_,i)=>qName(i)),
     names:r.ghosts.map((_,i)=>i<r.steps?'Dropped by shift':'Retained by shift'),
@@ -106,7 +106,7 @@ export function createTransfer(root, update) {
     get('jet').hidden=pair;
     for(const b of buttons) b.setAttribute('aria-pressed', String(String(state[b.dataset.setting])===b.value));
     get('cost').textContent=number(r.minimum);
-    get('summary').textContent=pair ? (r.ratio>1?'163 × 181²  ·  181 times the radical':'163 × 181  ·  the radical of this pair')
+    get('summary').textContent=pair ? (r.ratio>1?'163 × 181²  ·  181 times the first count':'163 × 181  ·  one factor per prime')
       : state.p+(state.steps===2?'²':'')+' × ('+state.x+', '+state.y+') ≡ ('+r.ghosts.slice(-2).join(', ')+') mod 19';
     if(!pair) {
       for(const id of ['x','y']) {

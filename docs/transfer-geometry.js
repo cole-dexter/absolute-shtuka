@@ -1,5 +1,5 @@
 import {SceneMesh} from './base-geometry.js?v=cover-1';
-import {dialSize} from './transfer.js';
+import {dialSize} from './transfer.js?v=launch-1';
 import {wittReading} from './arithmetic-digits.js';
 
 const tau=Math.PI*2;

@@ -52,6 +52,13 @@ def verify_transfer(page, width):
     get('#transfer-controls a[href="#research/transfer"]').click()
     expect(get("#transfer-heading")).to_be_in_viewport()
     expect(get(".notes-index-links a[aria-current]")).to_have_text("Frobenius transfer")
+    # Following a link deep in the notes must not leave the new model above the screen.
+    get('a.jump[href="#transfer/jet"]').click()
+    expect(get("#viewer-title")).to_be_focused()
+    expect(get("#scene")).to_be_in_viewport(ratio=0.85)
+    expect(get("#markers button:visible")).to_have_count(3)
+    page.go_back()
+    expect(get("#transfer-heading")).to_be_in_viewport()
 
 
 def verify(browser, url, width, height):
@@ -65,6 +72,18 @@ def verify(browser, url, width, height):
     get = page.locator
     expect(get("#markers button:visible")).to_have_count(3)
     expect(get("#engine-error")).to_be_hidden()
+
+    expect(get("#transfer-link")).to_be_in_viewport(ratio=1)
+    get("#transfer-link").click()
+    expect(get("#mode")).to_have_value("transfer")
+    expect(get("#viewer-title")).to_be_focused()
+    expect(get("#scene")).to_be_in_viewport(ratio=0.85)
+    expect(get("#tr-once")).to_be_in_viewport(ratio=1)
+    expect(get("#tr-cost")).to_be_in_viewport(ratio=1)
+    get("#theme-toggle").focus()
+    page.go_back()
+    expect(get("#mode")).to_have_value("absolute")
+    expect(get("#theme-toggle")).to_be_focused()
 
     get("#tour-skip").press("Enter")
     expect(get("#catalogue")).to_be_visible()

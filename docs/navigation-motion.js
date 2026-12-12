@@ -14,9 +14,11 @@ export function createNavigationMotion() {
     const link = event.target.closest?.('a[href^="#"]');
     if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
     const hash = link.getAttribute('href');
-    if (!/^#(research|observatory|base|principles|classical|arithmetic|comparison|correspondence|unified)(?:$|[/?])/.test(hash)) return;
+    if (!/^#(research|observatory|base|principles|classical|arithmetic|comparison|correspondence|transfer|unified)(?:$|[/?])/.test(hash)) return;
     const page = /^#research(?:$|[/?])/.test(hash) ? 'research' : 'observatory';
-    if (!byId(page).hidden) return;
+    // Links below a sculpture also need to reveal the incoming model. Within
+    // research, let the notes index position the requested section instead.
+    if (window.location.hash === hash || (page === 'research' && !byId(page).hidden)) return;
     const intent = {hash, page, link, focus:document.activeElement};
     pageLink = intent;
     // Default anchor navigation updates the fragment in this task. A link
