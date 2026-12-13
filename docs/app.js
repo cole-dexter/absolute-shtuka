@@ -352,7 +352,7 @@ function updateHeading(){
    transfer:transfer.reading().view==='atlas'
      ? ['One point, 48 primes','The 21st multiple of P meets three boundaries. Change the Witt slot to see how the strands separate.']
      : ['Frobenius transfer',transfer.reading().view==='pair'?'Why does 181 count twice? Switch between the counts and watch the copper ring.':'Follow the output points of a jet as Frobenius shifts the sequence.'],
-   absolute:['The absolute shtuka',usingPrimeLabels?'At 3/128, three primes meet the boundary. Select a prime to inspect its contact depth.':defaultSummary],
+   absolute:['An absolute shtuka?',usingPrimeLabels?'At 3/128, three primes meet the boundary. Select a prime to inspect its contact depth.':defaultSummary],
    base:inShell?['The shell analogy','The shell gives places an address. Follow a copper thread to inspect one place, or move a point on a known base to see how its fiber changes.']:['Base, fibers & legs','Compare a family of elliptic curves, a classical shtuka and a pendulum you can measure.'],
    principles:['Primes & global questions','Keep one prime in view as you change the question.'],
    classical:['Classical shtuka','See where a comparison over a finite field has a zero or a pole.'],
@@ -361,7 +361,7 @@ function updateHeading(){
    comparison:['Legendre comparison','Follow cycles on a torus and test what changes at a finite prime.']
  };
  const compactGuide=tour?.active && compactLayout.matches;
- $('viewer-kicker').textContent=!tour?.active && mode==='transfer' && transfer.reading().view==='atlas' ? 'Contact atlas · partial sample' : mode==='absolute'&&!tour?.active?'Independent reconstruction':'Arithmetic geometry';
+ $('viewer-kicker').textContent=!tour?.active && mode==='transfer' && transfer.reading().view==='atlas' ? 'Contact atlas · partial sample' : mode==='absolute'&&!tour?.active?'Visual analogy':'Arithmetic geometry';
  [$('viewer-title').textContent,$('viewer-summary').textContent]=compactGuide
    ? ['Guided tour','Choose Next to explore one stop at a time, or Play tour to follow the demonstrations.']
    : headings[mode];
@@ -457,6 +457,19 @@ function changeMode(v,tripleIndex=0,bare=false){
  workbench.classList.toggle('unified-handoff',mode==='unified' && v==='unified' && bareForm!==bare);
  if(v==='unified' && mode!=='unified')assemblyControls.update({assemblyProgress:bare?1:0,assemblyPlaying:false,assemblyHeld:false});
  if(mode!==v)workbench.querySelector('aside').scrollTop=0;
+ const [experiment,question]={
+   absolute:['tensor/3','What can one tensor actually recover?'],
+   unified:['tensor/0','See the coordinates behind the mark'],
+   arithmetic:['growth/21','Measure the weight lost by counting once'],
+   transfer:['digits/15','Compare Witt slots with a higher differential'],
+   principles:['growth/21','Separate finite evidence from the height question'],
+   base:['fields/2','Track precision through a field extension'],
+   comparison:['fields/2','Compare with arithmetic base change'],
+   correspondence:['contacts/1','Inspect the three boundary points upstairs'],
+   classical:['digits/5','Compare with contact order at a prime']
+ }[v];
+ $('bridge-link').href='./#lab/'+experiment;
+ $('bridge-link').textContent=question+' →';
  mode=v;bareForm=v==='unified'&&bare;variant=tripleIndex;$('mode').value=mode;updateCatalogue();
  workbench.dataset.model=mode;
  $('variants').hidden=mode==='transfer'||mode==='absolute'||mode==='base'||mode==='unified'||mode==='correspondence';$('variant-title').textContent=mode==='classical'?'Comparison map':'Coprime triple';

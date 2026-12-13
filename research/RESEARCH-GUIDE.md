@@ -8,6 +8,7 @@ The Observatory combines established mathematics, calculations by this project a
 
 | I want to… | Start here |
 | --- | --- |
+| Try the five experiments | [Prime contacts](https://cole-dexter.github.io/absolute-shtuka/) · [Ordered tensor](foundations/ORDERED-TENSOR.md) · [Digits](foundations/ARITHMETIC-DIAGONAL.md) · [Field precision](descent/WILD-PRECISION.md) · [Growth certificates](marks/RANK-CERTIFICATES.md) |
 | Follow the latest derivation | [Arithmetic jets](#arithmetic-jets) · [The tested definition](jets/JET-TRANSFER.md) · [Field changes](jets/JET-TRANSFER.md#the-comparison-through-intermediate-fields) |
 | Compare a curve with its marked point | [Recognizing a mark](#recognizing-a-mark) · [The two tests at 53](https://cole-dexter.github.io/absolute-shtuka/#research/lift53?digit=37) |
 | Investigate the missing height inequality | [The orbit of 3/128](#the-orbit-of-3128) · [Local data and descent](#local-data-and-descent) |

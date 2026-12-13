@@ -21,7 +21,7 @@ def verify_transfer(page, width):
     expect(get("#tr-cost")).to_have_text("5,340,043")
     get("#tr-once").click()
     expect(get("#tr-cost")).to_have_text("29,503")
-    page.wait_for_url("**/#transfer?count=once")
+    page.wait_for_url("**/models.html#transfer?count=once")
     page.reload(wait_until="networkidle")
     expect(get("#tr-once")).to_have_attribute("aria-pressed", "true")
     expect(get("#tr-cost")).to_have_text("29,503")
@@ -38,7 +38,7 @@ def verify_transfer(page, width):
     get("#tr-x").press("ArrowRight")
     get("#tr-y").press("ArrowLeft")
     expect(get("#tr-ghosts")).to_have_text("(3, 12 | 9, 4)")
-    page.wait_for_url("**/#transfer/jet?*")
+    page.wait_for_url("**/models.html#transfer/jet?*")
     page.reload(wait_until="networkidle")
     expect(get("#markers button:visible")).to_have_count(4)
     expect(get("#tr-x")).to_have_value("4")
@@ -61,13 +61,13 @@ def verify_transfer(page, width):
     expect(get("#atlas-order")).to_have_text("2")
     get("#atlas-prime").select_option("163")
     expect(get("#atlas-order")).to_have_text("1")
-    page.wait_for_url("**/#transfer/atlas?prime=163&slot=2")
+    page.wait_for_url("**/models.html#transfer/atlas?prime=163&slot=2")
     page.reload(wait_until="networkidle")
     expect(get("#atlas-prime")).to_have_value("163")
     expect(get("#atlas-euler")).to_have_text("3")
     expect(get('[data-slot="2"]')).to_have_attribute("aria-pressed", "true")
-    get("#atlas-prime").select_option(index=45)
-    expect(get("#atlas-prime")).to_have_value("48778668631711189134171854777690867562819769")
+    get("#atlas-prime").select_option(index=47)
+    expect(get("#atlas-prime")).to_have_value("83633909320877287212432101988347054060421019193828269039095263435848027065963659158234489637139508763257539535559011")
     if page.evaluate("document.documentElement.scrollWidth > innerWidth"):
         raise AssertionError(f"Horizontal overflow in the atlas at {width}px")
     get('[data-setting="view"][value="pair"]').click()
@@ -121,7 +121,7 @@ def verify(browser, url, width, height):
     expect(get("#mode")).to_have_value("unified")
     expect(get("#capture")).to_be_enabled()
     get("#unified-station").select_option("jets")
-    page.wait_for_url("**/#unified/jets")
+    page.wait_for_url("**/models.html#unified/jets")
     expect(get("#unified-text")).to_contain_text("163")
     expect(get('#unified-links a[href="#transfer"]')).to_be_visible()
     page.reload(wait_until="networkidle")
@@ -506,6 +506,44 @@ def verify(browser, url, width, height):
     print(f"{width}px: catalogue, camera, pin, unified jets, contact atlas, Frobenius transfer, marked lift, logarithmic mark, first differences, CM torsion, contact shares, inverse branches, cubic descent, first return at 53, affine grid, order search, derivative ranks, arithmetic digits, Witt jets, mark continuity, reload, theme and 22 tour stops passed.")
 
 
+def verify_lab(browser, url, width, height):
+    page = browser.new_page(viewport={"width": width, "height": height},
+                            reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
+    page.goto(url + "#collection", wait_until="networkidle")
+    get = page.locator
+    expect(get("#library img")).to_have_count(10)
+    expect(get("#value")).to_contain_text("Depth 2")
+    get("#left").click()
+    get("#controls button").first.click()
+    expect(get("#related")).to_have_attribute("href", "./models.html#transfer/atlas?prime=163")
+    get("#choice").select_option("47")
+    page.reload()
+    expect(get("#choice")).to_have_value("47")
+    get("#next").click()
+    expect(get("#headline")).to_contain_text("tensor")
+    get("#controls summary").click()
+    get("#controls button").first.click()
+    expect(get("#entries")).to_contain_text("121303380")
+    for title, expected in [("contact", "order 5"), ("field", "6 and 10"), ("ranks", "84.0%")]:
+        get("#next").click()
+        expect(get("#headline")).to_contain_text(title)
+        expect(get("#value")).to_contain_text(expected)
+        get("#choice").press("Home")
+        expect(get("#quantity")).to_have_text("1")
+        if page.evaluate("document.documentElement.scrollWidth > innerWidth"):
+            raise AssertionError(f"Overflow at {width}px in {title}")
+    page.goto(url + "#transfer/atlas?prime=163&slot=2")
+    page.wait_for_url("**/models.html#transfer/atlas?prime=163&slot=2")
+    expect(get("#mode")).to_have_value("transfer")
+    if errors:
+        raise AssertionError(errors)
+    page.close()
+    print(f"{width}px: five experiments, library and shared links passed.")
+
+
 def main():
     root = Path(__file__).resolve().parents[1] / "docs"
     handler = partial(QuietServer, directory=str(root))
@@ -517,7 +555,8 @@ def main():
                     executable_path=shutil.which("chromium"), headless=True,
                     args=["--enable-unsafe-swiftshader"])
                 for width, height in [(390, 844), (1366, 850)]:
-                    verify(browser, f"http://127.0.0.1:{server.server_port}/", width, height)
+                    verify_lab(browser, f"http://127.0.0.1:{server.server_port}/", width, height)
+                    verify(browser, f"http://127.0.0.1:{server.server_port}/models.html", width, height)
                 browser.close()
         finally:
             server.shutdown()

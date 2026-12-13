@@ -1,12 +1,12 @@
 # Shtuka Observatory
 
-**[Open the 48-prime atlas](https://cole-dexter.github.io/absolute-shtuka/#transfer/atlas) · [Explore the 3D transfer model](https://cole-dexter.github.io/absolute-shtuka/#transfer)** · [Take the guided tour](https://cole-dexter.github.io/absolute-shtuka/#tour) · [Read the proposed definition](research/foundations/ABSOLUTE-CANDIDATE.md) · [Browse research by subject](research/README.md)
+**[Explore the five experiments](https://cole-dexter.github.io/absolute-shtuka/) · [Open the 48-prime atlas](https://cole-dexter.github.io/absolute-shtuka/#transfer/atlas) · [Explore the 3D transfer model](https://cole-dexter.github.io/absolute-shtuka/#transfer)** · [Take the guided tour](https://cole-dexter.github.io/absolute-shtuka/#tour) · [Read the proposed definition](research/foundations/ABSOLUTE-CANDIDATE.md) · [Browse research by subject](research/README.md)
 
 At the 21st multiple of one elliptic point, two primes meet the same boundary for the first time. At **163** the contact is one layer deep. At **181** it is two. Why does one prime contribute an extra factor, and how could a single mathematical object record the difference?
 
 Shtuka Observatory is an interactive 3D viewer and an independent research project on absolute shtukas. It pairs visual models with exact arithmetic, mathematical arguments and selected Lean proofs. Our [elliptic construction](research/jets/JET-TRANSFER.md) is a candidate for review. The [public sources we checked](research/RESEARCH.md#what-is-public) leave Levent Alpöge’s proposed definition unspecified.
 
-[![One marked point with verified prime contacts on three rims. The gold strands follow 181.](docs/media/contact-atlas.jpg)](https://cole-dexter.github.io/absolute-shtuka/#transfer/atlas)
+[![What is an absolute shtuka? Three rings show the first contacts at 21P, with 181 highlighted.](docs/media/reconstruction.jpg)](https://cole-dexter.github.io/absolute-shtuka/)
 
 **December 13 research update.** [Start with the three parts of the candidate](research/foundations/ABSOLUTE-CANDIDATE.md#what-the-current-construction-explains). We can encode a marked elliptic curve in [one tensor](research/foundations/ORDERED-TENSOR.md) and recover repeated-prime weight from [integral maps](research/foundations/GLOBAL-WEIGHTS.md). The [bound for the entire orbit](research/heights/TWO-SLOT-BOUND.md) depends on external tensor geometry. A [one-variable lifting estimate](research/heights/ARTIN-HASSE.md) would give a separate proof and remains open.
 
@@ -28,7 +28,13 @@ Shtuka Observatory is an interactive 3D viewer and an independent research proje
 
 **A step inside the height argument.** We [derive a two-slot polynomial construction](research/heights/CUBIC-JETS.md) for this cubic family. The same Frobenius displacement that moves the dials enters the proof, and we show why dropping it would fail. We then [reduce the orbit estimate to OpenAI’s finite obstruction theorem](research/heights/SQUARE-PROBES.md). This route avoids assuming abc directly. The full obstruction remains an external input. We independently cover two restricted cases involving [second-slot degrees](research/heights/WITT-DEGREE.md) and [the number of decoding rules](research/heights/MASK-BUDGET.md). A [new reduction using lattice volumes](research/heights/FRAME-HEIGHT.md) would suffice for the orbit if one can bound the height of a single Witt jet at zero.
 
-## Explore the models
+## Five experiments with one marked curve
+
+Start with [163 and 181](https://cole-dexter.github.io/absolute-shtuka/#lab/contacts/1). Then inspect the [four tensor slices](https://cole-dexter.github.io/absolute-shtuka/#lab/tensor/3) encoding the marked curve. Change the [depth at 5](https://cole-dexter.github.io/absolute-shtuka/#lab/digits/15) and the [precision in a ramified extension](https://cole-dexter.github.io/absolute-shtuka/#lab/fields/2). Finally, [compare 21 ranks](https://cole-dexter.github.io/absolute-shtuka/#lab/growth/21). Gold bars give lower bounds. The seven unresolved cofactors leave the exact fractions open at four ranks.
+
+Use **Copy link** to share a reading. Open **How the measurement works** for the formula or **Read derivation** for the full argument.
+
+## [3D model library](https://cole-dexter.github.io/absolute-shtuka/#collection)
 
 | Open a scene | What to look for |
 | --- | --- |
@@ -78,7 +84,7 @@ The static viewer needs no build step. From the repository root, run
 python3 -m http.server 3000 --bind 127.0.0.1 --directory docs
 ```
 
-Open [the local transfer model](http://127.0.0.1:3000/#transfer). GitHub Pages serves [docs/](docs/) from the `main` branch. The viewer uses WebGL with a canvas fallback and locally served fonts.
+Open [the local experiments](http://127.0.0.1:3000/). GitHub Pages serves [docs/](docs/) from the `main` branch. The viewer uses WebGL with a canvas fallback and locally served fonts.
 
 ## Reproduce the calculations
 
