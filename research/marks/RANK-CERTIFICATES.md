@@ -4,12 +4,12 @@
 $$
  E(\mathbf Q)=\mathbf ZH\oplus B,\qquad B=\langle T\rangle,\quad T=(0,24).
 $$
-This lets us strengthen the [fixed-orbit reduction](../orbits/DIVISION-DEPTH.md#the-remaining-estimate-stated-as-a-division-problem). The following two **open** statements are equivalent.
+This lets us strengthen the [fixed-orbit reduction](../orbits/DIVISION-DEPTH.md#the-remaining-estimate-stated-as-a-division-problem). The following two statements are equivalent. The [two-slot height calculation](../heights/TWO-SLOT-BOUND.md) gives a conditional proof using external modular tensor geometry.
 
 1. $E_n(P)=o(n^2)$ for the excess defined below.
 2. For every $\varepsilon>0$ some $K_\varepsilon$ works in $c\le K_\varepsilon \operatorname{rad}(abc)^{1+\varepsilon}$ for **every** coprime positive triple $a+b=c$ with $abc=6u^3$, $u\in\mathbf Z$.
 
-The factor 6 is fixed. We obtain neither an effective constant nor a result for arbitrary twists. The [finite certificates](#finite-certificates) include an exact calculation of the excess through rank 14 for $P$ and through rank 22 for $H$.
+The factor 6 is fixed. We obtain neither an effective constant nor a result for arbitrary twists. The [finite certificates](#finite-certificates) include an exact calculation of the excess at ranks 1–16 and 18 for $P$ and through rank 22 for $H$.
 
 ## Changing the mark
 
@@ -74,6 +74,14 @@ gp -fq scripts/verify_rank_certificates.gp
 
 The verifier computes the two orbits independently. From each primitive triple it strips all powers of 2, 3 and earlier primes by gcd, then takes exact cube roots to obtain the labelled factors of $M_n$. To split these further it takes gcds with denominators of $x([a+b\zeta]H+jT)$ using the [CM action](../ranks/IDEAL-MASS.md), $j=0,\pm1$, $\zeta$ a primitive cube root of unity. The norm condition $(a^2-ab+b^2)/\gcd(a,b)=m$ selects ideals of additive exponent $m$ by Smith normal form. Only exact coprimality and product checks on the resulting factors enter the certificate.
 
+Divisor searches used PARI/GP, GMP-ECM and [CADO-NFS](https://cado-nfs.gitlabpages.inria.fr/). A search is never used as a proof of primality. The [independent Python verifier](../../scripts/check_rank_certificates.py) needs only the standard library, the [divisor list](../../scripts/verify_cubic_discriminants.gp) and the [certificate data](../../scripts/atlas-primes.json). It reconstructs the factors directly on the orbit of $P$ without a CM split or the half $H$. It checks both the viewer rows and the table below.
+
+~~~sh
+python3 scripts/check_rank_certificates.py
+~~~
+
+[Primality checks](../../scripts/atlas_primes.py) use trial division through $10^8$ for small candidates and Lucas certificates below $2^{64}$ for the next range. For a larger candidate $N$ each elliptic certificate gives a nonsingular short Weierstrass equation at every prime divisor of $N$ and an affine point $Q$ with $[q]Q=0$, where $q<N$ is proved prime recursively. The chord operations check the invertibility of every denominator modulo $N$ and use only identities valid in each residue field, so $Q$ is nonzero of order $q$ at every prime divisor. If $N$ were composite it would have a prime divisor $p\le\sqrt N$. Hasse's bound gives $q\le(\sqrt p+1)^2\le(N^{1/4}+1)^2$, contradicted by the verified lower bound $q>(\lfloor N^{1/4}\rfloor+2)^2$. GP is needed to regenerate these certificates, not to check them.
+
 GP proves primality of each reported prime, including all supplied divisor hints. It verifies each residual $C_i$ is composite and not a perfect power, and excludes all prime factors up to $10^8$ by gcd with products of primes. Each residual therefore has at least two distinct prime divisors above $10^8$. For $D$ the product of proved distinct primes at rank $n$, $q$ the number of pairwise coprime residuals, and $M=M_n(P)$, the exact bounds are
 $$
  \frac{M}{D\prod_i C_i}\le \exp E_n(P)\le \frac{M}{D\,10^{16q}}.
@@ -82,17 +90,30 @@ The last column uses $R_n=6\prod_{d\mid n}\operatorname{rad} M_d(P)$ and $H_n$ t
 
 | Rank of $P$ | Proved primes | Residual decimal lengths | Upper bound on $E_n/W_n$ | Lower bound on $\log R_n/\log H_n$ |
 |---:|---:|---|---:|---:|
-| 1–14 | all | none | 0 | 0.700 |
-| 15 | 23 | 105 | 0.217 | 0.812 |
-| 16 | 8 | 94, 114 | 0.430 | 0.674 |
-| 17 | 16 | 114, 144 | 0.369 | 0.631 |
-| 18 | 10 | 94, 127, 128 | 0.653 | 0.561 |
+| 1 | 1 | none | 0 | 0.700 |
+| 2 | 4 | none | 0 | 0.921 |
+| 3 | 7 | none | 0 | 0.960 |
+| 4 | 6 | none | 0 | 0.972 |
+| 5 | 10 | none | 0 | 0.976 |
+| 6 | 8 | none | 0 | 0.970 |
+| 7 | 23 | none | 0 | 0.993 |
+| 8 | 10 | none | 0 | 0.990 |
+| 9 | 20 | none | 0 | 0.992 |
+| 10 | 14 | none | 0 | 0.993 |
+| 11 | 17 | none | 0 | 0.997 |
+| 12 | 15 | none | 0 | 0.992 |
+| 13 | 32 | none | 0 | 0.997 |
+| 14 | 21 | none | 0 | 0.998 |
+| 15 | 25 | none | 0 | 0.996 |
+| 16 | 13 | none | 0 | 0.997 |
+| 17 | 19 | 144 | 0.209 | 0.791 |
+| 18 | 17 | none | 0 | 0.996 |
 | 19 | 39 | 118, 146 | 0.303 | 0.697 |
-| 20 | 7 | 193, 158, 204 | 0.827 | 0.403 |
-| 21 | 46 | 143, 144 | 0.315 | 0.724 |
+| 20 | 10 | 129, 151, 193 | 0.693 | 0.499 |
+| 21 | 48 | 144 | 0.160 | 0.859 |
 
-For $H$ the verifier proves $E_{21}(H)=\log181$ and $E_m(H)=0$ at every other $m$ from 1 through 22, as well as at 24, 26 and 28. In particular
+For $H$ the verifier proves $E_{21}(H)=\log181$ and $E_m(H)=0$ at every other $m$ from 1 through 22, as well as at 24, 26, 28, 30, 32 and 36. In particular
 $$
  E_{21}(P)=\log181+E_{42}(H).
 $$
-Both residuals in the last row belong to rank 42 for $H$. They could contain further repeated primes. These are finite bounds and leave the two equivalent asymptotic statements open.
+The residual in the last row belongs to rank 42 for $H$. It could contain further repeated primes. These are unconditional finite bounds. They do not prove either asymptotic statement.

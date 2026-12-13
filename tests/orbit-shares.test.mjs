@@ -4,16 +4,20 @@ import {orbitWeights} from '../docs/orbit-data.js';
 import {orbitCertificate, orbitShareReading, sharesRouteLevel} from '../docs/orbit-shares.js';
 
 test('verified prime counts distinguish exact weights, bounds and untested levels', () => {
-  for (let n = 1; n <= 14; n++) {
+  for (let n = 1; n <= 16; n++) {
     assert.equal(orbitCertificate(n).retained, 1000);
     assert.equal(orbitCertificate(n).composites, 0);
   }
   assert.deepEqual(orbitCertificate(14), {primes: 21, composites: 0, retained: 1000});
-  for (let n = 15; n <= 21; n++) {
+  assert.deepEqual(orbitCertificate(15), {primes: 25, composites: 0, retained: 1000});
+  assert.deepEqual(orbitCertificate(16), {primes: 13, composites: 0, retained: 1000});
+  assert.deepEqual(orbitCertificate(18), {primes: 17, composites: 0, retained: 1000});
+  for (const n of [17, 19, 20, 21]) {
     const {retained, composites} = orbitCertificate(n);
     assert.ok(retained > 0 && retained < 1000 && composites > 0);
   }
-  assert.deepEqual(orbitCertificate(21), {primes: 46, composites: 2, retained: 685});
+  assert.deepEqual(orbitCertificate(20), {primes: 10, composites: 3, retained: 307});
+  assert.deepEqual(orbitCertificate(21), {primes: 48, composites: 1, retained: 840});
   for (let n = 22; n <= 60; n++) assert.equal(orbitCertificate(n), null);
   for (const n of [0, 61, 2.5]) assert.throws(() => orbitCertificate(n), RangeError);
 });

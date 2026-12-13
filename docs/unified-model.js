@@ -7,7 +7,7 @@ function station(id, pin, name, status, text, links) {
 
 export const unifiedOverview = station('whole', '', 'The whole model', 'Worked examples and visual analogies',
   'The weave and dashed threads picture the open arithmetic question. Follow the solid gold paths to see what the fraction 3/128 actually determines. One gold branch leads to the jet comparison on a cubic. Another leads to a Legendre torus and, via the turquoise path, a pendulum. Choose a station to inspect a connection.',
-  [['#transfer/atlas', 'Trace 46 prime contacts'], ['#unified/jets', 'Inspect the jet comparison'], ['#tour', 'Take the guided tour'], ['#comparison/hodge', 'Move a differential on a known family'],
+  [['#transfer/atlas', 'Trace 48 prime contacts'], ['#unified/jets', 'Inspect the jet comparison'], ['#tour', 'Take the guided tour'], ['#comparison/hodge', 'Move a differential on a known family'],
    ['#comparison/norms', 'Compare integral and complex measurements'], ['#research/height', 'Hold four prime readings fixed'], ['#research', 'Read the evidence']]);
 
 export const unifiedStations = [

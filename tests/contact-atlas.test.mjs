@@ -18,15 +18,15 @@ test('an atlas link keeps the exact prime even beyond the safe integer range',()
 });
 
 test('each verified contact has one bead and exactly its weighted number of incoming strands',()=>{
-  const totals=[138,93,47,47,46];
+  const totals=[144,97,49,49,48];
   for(let j=0;j<totals.length;j++){
     const state=transferRoute('atlas','slot='+j+'&prime='+atlasPrimes[j].p);
     const reading=transferReading(state);
-    assert.deepEqual(reading.groups.map(g=>g.length),[12,20,14]);
+    assert.deepEqual(reading.groups.map(g=>g.length),[14,20,14]);
     assert.equal(reading.total,totals[j]);
     assert.deepEqual(transferModel(state).labels,['0','1','∞']);
     const mesh=buildTransferGeometry(reading);
-    assert.equal(mesh.beads.length,46);
+    assert.equal(mesh.beads.length,48);
     assert.equal(mesh.strands.length,totals[j]);
     assert.equal(mesh.anchors.length,3);
     assert.equal(mesh.stationBounds.length,3);

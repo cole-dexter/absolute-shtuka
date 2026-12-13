@@ -285,7 +285,7 @@
   <div class="tr-switch tr-views" role="group" aria-label="Transfer experiment">
     <button type="button" data-setting="view" value="pair">Prime pair</button>
     <button type="button" data-setting="view" value="jet">Trace a jet</button>
-    <button type="button" data-setting="view" value="atlas">46 primes</button>
+    <button type="button" data-setting="view" value="atlas">48 primes</button>
   </div>
   <div id="tr-pair">
     <div class="tr-switch" role="group" aria-label="How to count the contacts">
@@ -337,7 +337,7 @@
       <summary>What do the strands mean?</summary>
       <p>At each prime the map to the boundary looks like a cube. As we keep more digits, lower powers can appear. The number of gold strands is the degree of the first term we can see.</p>
       <p>Depth counts the slots with three strands. The Euler value reads three times that depth modulo the prime. The two readings need not contain the same information.</p>
-      <p>This sample includes 46 verified primes where the 21st multiple of P makes the first contact. Two composite factors remain.</p>
+      <p>This sample includes 48 verified primes where the 21st multiple of P makes the first contact. One composite factor remains.</p>
     </details>
     <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/jets/CONTACT-ATLAS.md">Read the calculation →</a>
   </div>
@@ -419,7 +419,7 @@
   <p>After inverting ξ, all three lattices give the same line. This calculation illustrates one local modification in known p-adic geometry. Its connection to the proposed absolute object is open. <a href="https://www.math.uni-bonn.de/people/scholze/Berkeley.pdf#page=125">Scholze and Weinstein, Lecture XIV</a>.</p>
 </details>
 </aside></div>
-<div class="under"><div><span class="kicker">MODEL READING</span><p id="formula"></p><p class="note" id="foot"></p><p id="period-value" hidden></p><div class="model-links"><a id="atlas-link" href="#transfer/atlas">Trace 46 prime contacts</a><a id="transfer-notes-link" href="#research/arithmetic-digits?jet=2" hidden>Verify the two Witt digits</a><a id="evidence-link" href="#research/definition">What can we verify?</a><a id="unified-link" href="#unified">Explore the unified model</a><a id="principles-link" href="#principles">Compare a prime in three different questions</a><a id="base-link" href="#base">Explore the base, fibers &amp; legs</a><a id="comparison-link" href="#comparison">Explore the Legendre comparison</a></div></div><div class="views"><label for="view">Camera</label><div class="select small"><select id="view"><option value="perspective">Perspective</option><option value="front">Front</option><option value="top">Top</option></select></div></div></div>
+<div class="under"><div><span class="kicker">MODEL READING</span><p id="formula"></p><p class="note" id="foot"></p><p id="period-value" hidden></p><div class="model-links"><a id="atlas-link" href="#transfer/atlas">Trace 48 prime contacts</a><a id="transfer-notes-link" href="#research/arithmetic-digits?jet=2" hidden>Verify the two Witt digits</a><a id="evidence-link" href="#research/definition">What can we verify?</a><a id="unified-link" href="#unified">Explore the unified model</a><a id="principles-link" href="#principles">Compare a prime in three different questions</a><a id="base-link" href="#base">Explore the base, fibers &amp; legs</a><a id="comparison-link" href="#comparison">Explore the Legendre comparison</a></div></div><div class="views"><label for="view">Camera</label><div class="select small"><select id="view"><option value="perspective">Perspective</option><option value="front">Front</option><option value="top">Top</option></select></div></div></div>
 <section class="experiment" id="prime-results" hidden>
 <h2 id="prime-result-title"></h2><p id="prime-global-question"></p>
 <dl id="prime-numbers"></dl>
@@ -455,14 +455,14 @@
 <p>At 163 the horizontal coordinate contains just one factor of 163. At 181 it contains two factors of 181. The gold hands read the successive Witt components of the difference between two lifts of the mark. At 163 the first is 23. At 181 the first is zero and the next is 73. Each dial stops at the first nonzero component when you choose full depth.</p>
 <a class="jump" href="#transfer?count=once">Reveal the extra band</a>
 <h3>How does that layer fit into a larger picture?</h3>
-<p>We checked 46 primes where the same 21st multiple first meets one of three boundary values. In the contact atlas, each prime receives a bead on the corresponding rim. At 163 the local expansion first shows a linear term in slot 2. At 181 it takes until slot 4. The shapes illustrate our construction. Two composite factors are still unresolved.</p>
+<p>We checked 48 primes where the same 21st multiple first meets one of three boundary values. In the contact atlas, each prime receives a bead on the corresponding rim. At 163 the local expansion first shows a linear term in slot 2. At 181 it takes until slot 4. The shapes illustrate our construction. Two composite factors are still unresolved.</p>
 <p>The <a href="https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/history.md#december-12-2026">December 12 OpenAI manuscripts</a> give an independent approach to the height question. Their abc bound would control the extra layers on our orbit. We checked the <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/formal/OrbitBalance.lean">conditional deduction in Lean</a>. We have not independently verified the external proofs or identified Alpöge’s definition.</p>
 <h3>Can the same dial help with the height problem?</h3>
 <p><strong>Our derivation.</strong> At an auxiliary prime, we can use the first displacement on the dial to construct a polynomial on a second elliptic curve. At 139, a polynomial with 210 coefficients meets 207 boundary conditions and gives the value 1 at multiples 3, 6 and 21. We tested 15,012 possible targets over that field. For 98 we needed the first derivative. The value alone worked for the rest. A <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/heights/CUBIC-WRONSKIAN.md">count of zeros</a> explains why every eligible target works at sufficiently large primes.</p>
 <p>At some primes, including 5, there is no consistent way to pick a zero for the dial across the whole curve. We can still <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/heights/CUBIC-TORSOR.md">compare two lifts</a>. Try adding ε in the arithmetic digits experiment below to see what changes.</p>
 <p><strong>Conditional result.</strong> The <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/heights/SQUARE-PROBES.md">new argument</a> uses a finite matrix theorem from the OpenAI manuscript. Deriving that step independently remains open. Two slots suffice at the auxiliary prime. Measuring the original contacts can still take arbitrarily many digits.</p>
 <p><strong>A test at 5.</strong> Two points on this orbit can agree to any fixed number of 5-adic digits while their Euler readings still differ. The <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/jets/CONTACT-ATLAS.md#no-fixed-number-of-digits-can-determine-the-euler-image">proof and numerical test</a> show why a fixed number of digits cannot replace the full local point.</p>
-<a class="jump" href="#transfer/atlas">See the 46 contacts</a>
+<a class="jump" href="#transfer/atlas">See the 48 contacts</a>
 <a class="jump" href="#research/arithmetic-digits?jet=2">Compare lifts and try ε</a>
 <h3>Can we reconstruct the space behind the dials?</h3>
 <p><strong>Our local result.</strong> At each finite order, take the reduced elliptic curve and a list of Witt digits. A <a href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/jets/JET-PUSHOUT.md">finite group scheme tells us how to glue them together</a>. Its map measures an obstruction to lifting torsion. The order of the kernel alone misses information. In 15,625 tests at 5, dropping a Frobenius correction kept those counts but broke agreement between levels 10,000 times.</p>
@@ -472,6 +472,7 @@
 <p>For one shift, write a = p + 1 − #E(𝔽ₚ). The map sends (X, Y) to (aX − Y, pX, pY) in ghosts. Here X and Y are points on the curve. Dropping the first entry leaves p times the original pair. The clocks test this formula on a cyclic subgroup of order 19. The minimum requires a separate integrality argument.</p>
 <a class="jump" href="#transfer/jet">Move the two inputs</a>
 <a class="jump" href="https://github.com/cole-dexter/absolute-shtuka/blob/main/research/jets/JET-TRANSFER.md">Read the classification</a>
+<a class="jump" href="structure.html">Compare an elliptic curve, a torus and a Jacobian</a>
 <h3>What the example leaves open</h3>
 <p>One shift for each of these two primes gives 163 × 181 = 29,503. Letting the marked point determine the number of shifts gives 163 × 181² = 5,340,043. These are two selected primes at rank 21. The full height problem asks whether the sum of the extra logarithmic costs over all primes of first rank n grows more slowly than n².</p>
 <p>The smooth closure of the recurrence lets us ask two different questions. How many connected components appear over an algebraic closure of the residue field? Does the constant jet of the mark land in the closure on reduction? At 53 the component count can increase while the mark leaves. The count alone cannot give the missing bound.</p>
@@ -680,7 +681,7 @@
 <details class="jp-method">
 <summary>How do we check for repeated factors?</summary>
 <p>Strip away 2, 3 and every prime seen at an earlier level. Take the cube root of what remains, then factor it. A prime appearing twice in this root contributes two copies of its logarithm. Counting it once drops the extra copy.</p>
-<p>At level 14 we can verify every prime. At level 21 the remaining two composite numbers have 143 and 144 digits. Each has at least two different prime factors above 100 million. Including that minimum gives a lower bound on the weight kept. These are finite checks on this orbit. The estimate for all levels remains open.</p>
+<p>At level 14 we can verify every prime. At level 21 the last composite has 144 digits. It has at least two different prime factors above 100 million. Including that minimum gives a lower bound on the weight kept. These are finite checks on this orbit. The estimate for all levels remains open.</p>
 </details>
 <details class="jp-method">
 <summary>Why does every third level look different?</summary>

@@ -43,13 +43,21 @@ lake env lean -DwarningAsError=true /workspace/absolute-shtuka/formal/SquareCont
 lake env lean -DwarningAsError=true /workspace/absolute-shtuka/formal/CubicTorsor.lean
 lake env lean -DwarningAsError=true /workspace/absolute-shtuka/formal/MaskBudget.lean
 lake env lean -DwarningAsError=true /workspace/absolute-shtuka/formal/JetPushout.lean
+lake env lean -DwarningAsError=true /workspace/absolute-shtuka/formal/JetPrecision.lean
+lake env lean -DwarningAsError=true /workspace/absolute-shtuka/formal/FrameDescent.lean
+lake env lean -DwarningAsError=true /workspace/absolute-shtuka/formal/IntrinsicTensor.lean
+lake env lean -DwarningAsError=true /workspace/absolute-shtuka/formal/TransferQuotient.lean
 ```
 
 On another machine, the same commands work from a Mathlib v4.24.0 checkout with its pinned Lean toolchain. Pass the paths to your local proof files. To prepare the required Mathlib modules, run the following from the Mathlib checkout.
 
 ```bash
-lake exe cache get Mathlib/Analysis/SpecialFunctions/Log/Basic.lean Mathlib/Tactic/Positivity.lean Mathlib/Data/Nat/Factorial/Basic.lean Mathlib/Algebra/Order/Field/Defs.lean Mathlib/Tactic/Linarith.lean Mathlib/Algebra/Field/Defs.lean Mathlib/Logic/Function/Iterate.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/FieldSimp.lean Mathlib/AlgebraicGeometry/EllipticCurve/VariableChange.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean Mathlib/Computability/Partrec.lean Mathlib/Algebra/Module/Basic.lean Mathlib/Algebra/Module/LinearMap/Basic.lean Mathlib/Tactic/Abel.lean Mathlib/GroupTheory/QuotientGroup/Defs.lean Mathlib/Algebra/Group/End.lean Mathlib/Data/Fintype/BigOperators.lean Mathlib/Data/Finset/SymmDiff.lean Mathlib/Data/Finset/Max.lean Mathlib/Algebra/Group/Subgroup/Ker.lean
+lake exe cache get Mathlib/Analysis/SpecialFunctions/Log/Basic.lean Mathlib/Tactic/Positivity.lean Mathlib/Data/Nat/Factorial/Basic.lean Mathlib/Algebra/Order/Field/Defs.lean Mathlib/Tactic/Linarith.lean Mathlib/Algebra/Field/Defs.lean Mathlib/Logic/Function/Iterate.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/FieldSimp.lean Mathlib/AlgebraicGeometry/EllipticCurve/VariableChange.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean Mathlib/Computability/Partrec.lean Mathlib/Algebra/Module/Basic.lean Mathlib/Algebra/Module/LinearMap/Basic.lean Mathlib/Tactic/Abel.lean Mathlib/GroupTheory/QuotientGroup/Defs.lean Mathlib/Algebra/Group/End.lean Mathlib/Data/Fintype/BigOperators.lean Mathlib/Data/Finset/SymmDiff.lean Mathlib/Data/Finset/Max.lean Mathlib/Algebra/Group/Subgroup/Ker.lean Mathlib/Data/Int/ModEq.lean Mathlib/Data/Nat/Prime/Basic.lean Mathlib/RingTheory/Coprime/Lemmas.lean
 ```
+
+[FrameDescent.lean](FrameDescent.lean) verifies the [common-unit obstructions](../research/descent/FRAME-DESCENT.md) for the replacements by $31P$ and $22P$ at 7, including the explicit certificates at 37 and 113. It handles all signed ratios of powers of 2 and 3 and proves the higher-precision implication given a character certificate. The existence of auxiliary primes and the implications from elliptic geometry remain paper arguments.
+
+[JetPrecision.lean](JetPrecision.lean) verifies the two [supersingular precision thresholds](../research/deformation/JET-PRECISION.md) for the coefficients at powers of $p$, assuming integer recurrences, a leading residue and the stated units. The logarithm estimates, geometric identification and changes of Witt coordinates are paper arguments.
 
 [JetPushout.lean](JetPushout.lean) checks the [gluing formula](../research/jets/JET-PUSHOUT.md) on abelian groups. After a base lift is given, it verifies the unique vertical coordinate, precisely which pairs are identified, invariance of the recurrence and the unique last-slot correction. It assumes exactness and the indicated maps. Faithfully flat descent, the geometric kernels and the Witt formulas require separate arguments.
 
@@ -60,6 +68,10 @@ lake exe cache get Mathlib/Analysis/SpecialFunctions/Log/Basic.lean Mathlib/Tact
 [SquareContact.lean](SquareContact.lean) checks the [square factor bounds](../research/heights/SQUARE-PROBES.md#a-square-factor-measures-the-problem). At a good prime the exponent in the square root of the largest square divisor bounds the Euler loss below and its multiple by 5/2 bounds it above. The upper factor is necessary at 5. The file also checks the weighted bounds, the split of denominator powers between two charts, the numerical contradiction from counting zeros, and the margin between the archimedean cost and the finite savings. It does not formalize the geometry, the construction of the integral matrices or the external obstruction.
 
 [OrbitBalance.lean](OrbitBalance.lean) verifies the [finite height identity and conditional asymptotic bound](../research/jets/CONTACT-ATLAS.md#the-relation-to-the-global-height). It assumes the triple and cube factorizations over the reals. For the final theorem it additionally assumes a common quadratic upper bound on log height and the logarithmic abc inequalities on the sequence for every positive epsilon. It does not import or verify the upstream OpenAI proofs.
+
+[IntrinsicTensor.lean](IntrinsicTensor.lean) checks five steps in the [intrinsic tensor calculation](../research/foundations/INTRINSIC-TENSOR.md). It proves the difference and ambiguity of the two multiples, equality of the quotient orbits under the kernel hypothesis, and the centroid and scalar uniqueness implications under trace separation. It does not establish the geometric hypotheses or the height bound.
+
+[TransferQuotient.lean](TransferQuotient.lean) verifies 19 additive results for the [elliptic tangent quotient](../research/jets/MIXED-QUOTIENT.md) including the kernel sum, universal factorization and the [two-direction comparison](../research/jets/ABELIAN-QUOTIENT.md#two-directions-force-the-comparison). Commutation with removal between nonempty boxes and pair transposition forces one output map when the multipliers act injectively. A shear witnesses failure with just one direction. The normalized rows are inputs. The geometric quotient and higher-dimensional scalar classification are paper arguments.
 
 [JetTransfer.lean](JetTransfer.lean) checks nine algebraic results in [the transfer calculation](../research/jets/JET-TRANSFER.md). They cover divisibility in the quadratic order, the two row operators and their iterates, the last two rows and the coefficient test. Rigidity of maps, the geometric image and the calculation of the special kernel and components are paper arguments.
 
@@ -157,3 +169,9 @@ The last proof checks the decoding step at 66,239. Given a projected generator o
 [SpacedResidues.lean](SpacedResidues.lean) checks the two degree budgets and the distinctness of the residue representatives for [spaced interpolation](../research/heights/SPACED-RESIDUES.md). It does not formalize the polynomial ideal argument, the analytic estimates, or the application to radicals.
 
 [WildMark.lean](WildMark.lean) checks two steps in the [wild inertia criterion](../research/descent/WILD-MARK.md#which-wild-extensions-actually-change-the-test). On the formal factor a nonempty common fixed locus stable under negation and the available translations must contain their orbit of zero. This assumes injectivity of doubling. The identification of inertia, the translation group and normality of the restricting subgroup are inputs.
+
+## December 13 verification scope
+
+These files check selected identities, implications and inequalities in the [current reconstruction](../research/foundations/ABSOLUTE-CANDIDATE.md#what-the-current-construction-explains). The geometric arguments, tensor comparison hypotheses and full height proofs remain outside these Lean checks.
+
+[ArithmeticCircuits](ArithmeticCircuits.lean) · [ConicDistance](ConicDistance.lean) · [ConsecutiveIntegers](ConsecutiveIntegers.lean) · [DecodedComparison](DecodedComparison.lean) · [ExponentFlags](ExponentFlags.lean) · [InputMasks](InputMasks.lean) · [JointContacts](JointContacts.lean) · [MovingKS](MovingKS.lean) · [OrbitBox](OrbitBox.lean) · [OrderedTensor](OrderedTensor.lean) · [PeriodicPrecision](PeriodicPrecision.lean) · [ProfileInequality](ProfileInequality.lean) · [ProfileKummer](ProfileKummer.lean) · [TameReconstruction](TameReconstruction.lean) · [ToroidalOrders](ToroidalOrders.lean)

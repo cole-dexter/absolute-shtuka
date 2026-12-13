@@ -1,7 +1,7 @@
 """Check the contact atlas from local equations, including the chart at infinity."""
 from math import log, log1p, exp
 from check_benchmarks import P, add, valuation
-from check_atlas import candidates
+from atlas_primes import candidates
 
 
 def coefficients(x, y, p, precision):
@@ -103,10 +103,10 @@ def check():
         totals = [u+v for u, v in zip(totals, orders)]
         gap += 22*log1p((p**(-1/h)-p**(-m/h))/(21+p**(-m/h)))
         excess += (m-1)*log(p)
-    assert totals == [138, 93, 47, 47, 46]
+    assert totals == [144, 97, 49, 49, 48]
     assert excess == log(181)
     assert exp(-1/3)*excess/h < gap < excess/h
-    print(f"Series at all 46 contacts verified. Strands {totals}. Restricted matrix gap {gap:.9f}.")
+    print(f"Series at all 48 contacts verified. Strands {totals}. Restricted matrix gap {gap:.9f}.")
 
 
 if __name__ == '__main__':

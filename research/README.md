@@ -1,5 +1,7 @@
 # Research library
 
+[Current reconstruction and its limits](foundations/ABSOLUTE-CANDIDATE.md#what-the-current-construction-explains) · [Conditional orbit bound](heights/TWO-SLOT-BOUND.md) · [Open lifting problem](heights/ARTIN-HASSE.md)
+
 [Project overview](../README.md) · [Research and viewer guide](RESEARCH-GUIDE.md) · [Public sources](RESEARCH.md#what-is-public) · [Lean proofs](../formal/README.md)
 
 Start with [what we can reconstruct](RESEARCH.md) for the mathematical background and the limits of the public evidence. The elliptic candidate is an independent proposal. Our [two-slot construction](heights/CUBIC-JETS.md) uses the first elliptic displacement to [reduce the orbit estimate to a finite matrix theorem](heights/SQUARE-PROBES.md). The matrix theorem is an external input. A fully independent global proof and identification with Alpöge’s definition remain open.
@@ -12,7 +14,21 @@ Start with [what we can reconstruct](RESEARCH.md) for the mathematical backgroun
 4. [See how the same displacement enters the auxiliary polynomial](heights/CUBIC-JETS.md#return-to-the-original-elliptic-curve).
 5. [Compare split and inert primes](heights/CUBIC-TORSOR.md) and [see why every target works](heights/CUBIC-WRONSKIAN.md).
 6. [Reconstruct the elliptic jet on the special fibre at every order](jets/JET-PUSHOUT.md).
-7. Check the two partial results on [polynomial degree](heights/WITT-DEGREE.md) and [decoding rules](heights/MASK-BUDGET.md).
+7. [Test a false mark at 5](descent/WITT-FRAMES.md#one-false-mark-on-the-original-curve) and [recover a curve digit by digit](deformation/JET-PRECISION.md).
+8. [See why the same false mark survives at 7 and test a common differential](descent/FRAME-DESCENT.md).
+9. [Recover the common line from all the transfer arrows](jets/MIXED-QUOTIENT.md) and [test a formal lift](jets/FORMAL-SCALARS.md).
+10. [See what all finite comparisons miss](descent/PROFINITE-FRAMES.md) and [what changing the field costs](descent/FIELD-COST.md).
+11. [Reduce the global obstruction to a lifting question at zero](heights/FRAME-HEIGHT.md). The earlier partial results concern [polynomial degree](heights/WITT-DEGREE.md) and [decoding rules](heights/MASK-BUDGET.md).
+12. [Try a different example on the three-punctured line at 59](spectral/FRAME-SPECTRUM.md).
+
+## Beyond the elliptic example
+
+- [Derive the contact tensors from two comparisons on our cubic](foundations/INTRINSIC-TENSOR.md)
+- [What OpenAI’s arithmetic tensor geometry can measure and what the full tensor recovers](foundations/NORM-TENSOR.md)
+
+- [Find the shortest transfer on a semiabelian group](jets/ABELIAN-QUOTIENT.md) and [compare three examples](../docs/structure.html).
+- [See how one extra prime can erase a torus mark](jets/TORUS-QUOTIENT.md) and [recover the obstruction to a global point](descent/QUOTIENT-DESCENT.md).
+- [Test the three matrices in the height argument](heights/TRANSLATION.md).
 
 ## Browse by subject
 

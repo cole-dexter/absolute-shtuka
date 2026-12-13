@@ -153,6 +153,8 @@ In particular, even a maximal component count does not force this mark into the 
 
 ## Simultaneous shifts give the radical exactly
 
+The [universal quotient](MIXED-QUOTIENT.md) of the simultaneous target by the sum of the flat closures of the directional transfer images recovers one line at order two. The [formal scalar test](FORMAL-SCALARS.md) computes which changes of this line can lift over the fixed initial elliptic curve.
+
 We can dispense with the choice of complex metric for one comparison. Take a finite set $S$ of good rational primes at least five and the elliptic model over the localization of $\mathbf Z$ at this set. Use order one at every prime in the source and orders $m_p=r_p'+1\ge1$ in the target. Write $\mathbf F^{\mathbf r'}$ for shifting $r_p'$ times at each prime, leaving the order-one box. Define
 $$
  \mu(\mathbf m)=\min\{D\in\mathbf Z_{>0}:

@@ -277,7 +277,7 @@ Run the [rational check](../../scripts/check_cubic_discriminants.py) and
 
 The former compares (1) through rank 60 with the independent ordinate
 calculation. The latter computes complete field discriminants
-through rank 14 and checks specified local factors at ranks 15–21.
+at ranks 1–16 and 18 and checks specified local factors at ranks 17 and 19–21.
 The remaining cofactors there are not certified by those local tests.
 The checks concern the arithmetic formulas. The zero identities follow
 from the analytic argument above.

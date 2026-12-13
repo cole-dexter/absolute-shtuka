@@ -90,7 +90,7 @@ $$
 $$
 This tends to zero for the stated scales, with no factor for the number of masks. This part follows the manuscript's discrepancy estimate.
 
-**Where the proof stops.** We can therefore exclude any such assembly with $m_+^n<\zeta N(1-\epsilon)d/(14r)$. For instance, $m_+\le\exp(B_0)$ would suffice at large scale because $r/d\le e^n$ and $N=\lceil\exp(1000 n B_0)\rceil$. The manuscript has this small bound on the **input** alphabet. Its output alphabet for two Witt slots is the box at scale $v B_0/8$. The three integer coordinates have weights $1,1,2$, so $\log m_+\ge v B_0/2$. Here $\lambda=1/1024$ and $v\lambda\ge\kappa+1$ with $\kappa=10000/\beta$. Thus the raw number of output tuples is far larger than $N$. Interchanging input and output would move the simultaneous small-kernel condition to the wrong side of (2). Our elementary calculation gives no such interchange.
+**Where the proof stops.** We can therefore exclude any such assembly with $m_+^n<\zeta N(1-\epsilon)d/(14r)$. For instance, $m_+\le\exp(B_0)$ would suffice at large scale because $r/d\le e^n$ and $N=\lceil\exp(1000 n B_0)\rceil$. The manuscript has this small bound on the **input** alphabet. Its output alphabet for two Witt slots is the box at scale $v B_0/8$. The three integer coordinates have weights $1,1,2$, so $\log m_+\ge v B_0/2$. Here $\lambda=1/1024$ and $v\lambda\ge\kappa+1$ with $\kappa=10000/\beta$. Thus the raw number of output tuples is far larger than $N$. Interchanging input and output would move the simultaneous small-kernel condition to the wrong side of (2). The [input determinant](INPUT-MASKS.md) gives an interchange for smaller or more structured errors. The constructed common subspace fails that test.
 
 ## Why the mask cost matters
 

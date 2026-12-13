@@ -1,5 +1,7 @@
 # What can we reconstruct about an absolute shtuka?
 
+[Current reconstruction and its limits](foundations/ABSOLUTE-CANDIDATE.md#what-the-current-construction-explains) · [Conditional orbit bound](heights/TWO-SLOT-BOUND.md) · [Open lifting problem](heights/ARTIN-HASSE.md)
+
 Picture a single rule that works across a curve. At a few marked points it can behave differently. A classical shtuka gives this idea precise meaning. **If you know where the changes happen and how large they are, can you recover the rule?** Even in the simple classical example below, two different rules give the same visible marks.
 
 “Absolute shtuka” here refers to the candidate in Levent Alpöge’s December 2026 announcement. The shell is this project's interpretation. The classical example, the arithmetic of a rational point, and the elliptic-curve experiments each have their own definitions. You can check their calculations independently. [Guided tour](https://cole-dexter.github.io/absolute-shtuka/#tour) · [Public sources](#what-is-public)
@@ -7,6 +9,16 @@ Picture a single rule that works across a curve. At a few marked points it can b
 ## How much local structure can we recover?
 
 **Our derivation for review.** At every finite order we [reconstruct the special fibre](jets/JET-PUSHOUT.md) of the elliptic jet by gluing a curve and an additive Witt group along one finite group scheme. The gluing map records which torsion points lift. Its image determines which Witt components are global functions on the extension. At supersingular primes all the geometric point values on the finite kernel vanish, yet the gluing is essential. We need the full group scheme to see it.
+
+**What extends beyond elliptic curves?** Our [semiabelian proposal](foundations/ABSOLUTE-CANDIDATE.md#a-candidate-for-semiabelian-groups-at-good-primes) specifies the maps allowed in a comparison. [Two directions](jets/ABELIAN-QUOTIENT.md#two-directions-force-the-comparison) force one output map. [The descent calculation](descent/QUOTIENT-DESCENT.md) identifies the obstruction on global sections. The existing [elliptic height problem](heights/TRANSLATION.md) remains open within our construction.
+
+**Which structure is necessary?** In the [additive comparison](descent/WITT-FRAMES.md) every lift of the same supersingular special curve gives an isomorphic unmarked tower, even after all residue field extensions. Keep the recurrence targets with their two shifts modulo $p^N$, and order $m$ determines the normalized varying coefficient precisely modulo $p^{\min(N,\lfloor m/2\rfloor+1)}$. The [proof with a fixed frame](deformation/JET-PRECISION.md) uses the formal logarithm. With a mark this rules out [a substitution at 5](descent/WITT-FRAMES.md#one-false-mark-on-the-original-curve) that survives all orders at precision two. At ordinary primes a unit can still identify any two unmarked towers of equal Frobenius-lifting depth. This ambiguity has a global consequence. The same substitution at 7 passes every local order and precision. If the derivatives come from one integral line automorphism for each finite test, [at most five primes suffice to detect any change at 7](descent/FRAME-DESCENT.md#consequence-and-limits) on the original cubic with all other marks fixed. The [simultaneous quotient](jets/MIXED-QUOTIENT.md) derives the line for the integral diagram. The separate special fibres admit comparisons that fail the test.
+
+## How do local comparisons fit together?
+
+Our [refined proposal](foundations/ABSOLUTE-CANDIDATE.md#which-comparisons-belong-to-one-object) keeps the maps that remove primes from the integral diagram. They force one scalar across all boxes. Allowing the scalar to vary between finite lists leaves [two $3$-adic parameters](descent/PROFINITE-FRAMES.md) of false matches on the cubic. In one example the underlying point changes at a set of primes of density $3/8$ and its reduction never changes. An independent [formal extension test](jets/FORMAL-SCALARS.md) imposes additional congruences on the scalar at every order.
+
+Any finite set of changed marks can be detected even over a [fixed number field](descent/UNIT-DETECTION.md). Letting the field vary changes the answer. For $[22]P$ at 7 the [minimum field degree](descent/FIELD-COST.md) increases sevenfold per digit in a family of tests. A different [example using Euler factors](spectral/FRAME-SPECTRUM.md) shows how much arithmetic information one fixed constant can contribute on the three-punctured line.
 
 ## Why the first jet enters the height estimate
 
@@ -16,7 +28,7 @@ Picture a single rule that works across a curve. At a few marked points it can b
 
 At an inert prime this scalar cannot be defined by a global choice of zero. We [compute the obstruction](heights/CUBIC-TORSOR.md) and find a global function of degree $p$ along each fibre, with differential equal to the invariant differential from the base. Both rules recover the same first logarithm digit on rational marks. A [determinant on the curve](heights/CUBIC-WRONSKIAN.md) now lets every eligible point serve as a target in both cases.
 
-We use this construction to compare three integral matrices across an entire list of marks. Assuming OpenAI’s finite obstruction for these matrices gives the fixed-orbit estimate. Our earlier argument used abc directly. The new argument derives the input to a theorem within that proof. Our independent arguments exclude [low second-slot degree](heights/WITT-DEGREE.md) and [a small number of output masks](heights/MASK-BUDGET.md) under explicit hypotheses. A proof of the full obstruction remains open.
+We use this construction to compare three integral matrices across an entire list of marks. Assuming OpenAI’s finite obstruction for these matrices gives the fixed-orbit estimate. Our earlier argument used abc directly. The new argument derives the input to a theorem within that proof. Our independent arguments exclude [low second-slot degree](heights/WITT-DEGREE.md) and [a small number of output masks](heights/MASK-BUDGET.md) under explicit hypotheses. A [new determinant reduction](heights/FRAME-HEIGHT.md) allows unrestricted second-slot degree and would give the orbit estimate from a height bound on one univariate jet at zero. The required height bound and a proof of the full obstruction remain open.
 
 ## From one point to three boundaries
 
@@ -121,7 +133,7 @@ The [normal closure over the torsion field](division/DISCRIMINANT-TOWER.md) has 
 | [Odd depths at prime multiples](ranks/SPLIT-COUNT.md) | For fixed $m$ and every sufficiently large prime $\ell$, each label at rank $m\ell$ has an odd-depth witness. | The depth could exceed one. Faltings' theorem gives no explicit threshold here. |
 | [Concentration at one rank](ranks/CM-RANK.md) | On products of consecutive split primes, even $(\log n)^{o(1)}$ primes together carry negligible weight. | Prime ranks and widespread first extra layers remain possible. |
 | [Interpolation determinants](heights/RANK-DETERMINANT.md) | We compute all Smith factors and check 325 valuations. Separate local points can match every labelled mass estimate while losing almost the entire weight. | These local points have no claimed common rational origin. |
-| [Finite certificates](marks/RANK-CERTIFICATES.md#finite-certificates) | Exact zero excess through rank 14. Rank 21 has $\log181\le E_{21}\le0.315W_{21}$. | Two composite cofactors remain at rank 21. |
+| [Finite certificates](marks/RANK-CERTIFICATES.md#finite-certificates) | Exact zero excess at ranks 1–16 and 18. Rank 21 has $\log181\le E_{21}\le0.160W_{21}$. | One 144-digit composite remains at rank 21. |
 | [Average contact loss](orbits/AVERAGE-DEPTH.md) | We bound the total excess with an exponential tail for four maps and check the means on 194,748 fractions. | Varying the input does not settle any one infinite orbit. |
 | [Concentration by prime size](heights/CRT-DEPTH.md) | Near the general lower bound for the radical, each label must have a single new prime carrying a positive fraction of the height. | Extends the [earlier determinant](orbits/DEPTH-BOUNDS.md). A larger radical can still coexist with a large excess. |
 | [Descent in wildly ramified towers](descent/RAMIFIED-DESCENT.md) | In the level-$i$ Galois closure, a formal mark can require its class modulo $p^i$ even for one step of descent. | The formal subgroup and full logarithm lattice can differ at anomalous primes. |

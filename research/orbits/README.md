@@ -6,6 +6,7 @@ How much of the height comes from repeated contact at a prime?
 
 ## The fixed orbit
 
+- [One determinant for several elliptic orbits](JOINT-CONTACTS.md)
 - [What the discriminant controls on the fixed orbit](FIXED-ORBIT.md)
 - [The abc test on one marked orbit](DIVISION-DEPTH.md)
 - [How many layers of a contact survive Frobenius?](CONTACTS.md)

@@ -38,7 +38,7 @@ export function createSharesProbe(root) {
     <div class="os-controls">
       <label for="os-n">Orbit level <i>n</i> <output id="os-level" for="os-n">21</output></label>
       <div class="os-compare" role="group" aria-label="Compare adjacent levels">
-        <span>Compare</span><button type="button" data-os-n="14">14</button><button type="button" data-os-n="20">20</button><button type="button" data-os-n="21">21</button>
+        <span>Compare</span><button type="button" data-os-n="16">16</button><button type="button" data-os-n="20">20</button><button type="button" data-os-n="21">21</button>
       </div>
     </div>
     <input type="range" id="os-n" min="1" step="1" value="21">
@@ -112,16 +112,17 @@ export function createSharesProbe(root) {
     proofTrack.hidden = !certificate;
     if (!certificate) {
       status.textContent = 'Unchecked';
-      detail.textContent = 'The label totals are known. Choose level 14 for an exact result or 21 for a proved lower bound.';
+      detail.textContent = 'The label totals are known. Choose level 16 for an exact result or 21 for a proved lower bound.';
       return;
     }
     const {primes, composites, retained} = certificate;
     proofTrack.style.setProperty('--os-retained', (retained / 10) + '%');
-    status.textContent = composites ? 'At least ' + (retained / 10).toFixed(1) + '%' : '100% · Exact';
+    status.textContent = retained < 1000 ? 'At least ' + (retained / 10).toFixed(1) + '%' : '100% · Exact';
     const proved = primes === 1 ? '1 new prime verified. ' : primes + ' new primes verified. ';
     detail.textContent = proved + (composites ?
       (composites === 1 ? '1 composite remains. ' : composites + ' composites remain. ') +
       'The striped part shows the most that repeated factors could contribute.' :
+      retained < 1000 ? 'All factors verified. The displayed share is rounded down to a tenth of a percent.' :
       'Every new factor has depth three. Counting each prime once keeps all the weight.');
   }
 

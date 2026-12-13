@@ -6,6 +6,7 @@ Can the same comparisons account for the contributions from zeros of zeta functi
 
 ## From contacts to spectra
 
+- [How much of a logarithmic mark do the Euler factors recover?](FRAME-SPECTRUM.md)
 - [Can the prime comparisons pass the spectral tests?](SPECTRAL-TEST.md)
 - [Truncated contacts from the same fields that enter ERH](SPECTRAL-CONTACTS.md)
 - [A cubic field and a zero sum at one exact rank](CUBIC-SPECTRUM.md)

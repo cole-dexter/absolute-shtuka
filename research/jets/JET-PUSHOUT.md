@@ -206,4 +206,6 @@ The zeroth output slot is zero modulo 5. The first is $f(Z^5)/5\bmod 25$ before 
 
 ## Scope of the reconstruction
 
+**Follow-up.** At supersingular primes, [a logarithm calculation](../deformation/JET-PRECISION.md) shows how $\chi_m$ recovers one deformation digit every two orders in a scalar frame. The [comparison of frames](../descent/WITT-FRAMES.md) shows that arbitrary additive changes can erase all this information, and determines exactly what returns if the recurrence targets retain Frobenius modulo $p^N$.
+
 The finite data in (1) recover the special fibres with their vertical frames, truncations and recurrence maps. A marked section would require a compatible choice of classes $[x,t]$ as well. For ordinary reductions (8) provides the finite maps from independent logarithmic measurements. The direct torsion recipe also works for nonreduced kernels given the elliptic model at the required finite precision. These statements supply neither the characteristic-zero family from special fibres alone nor a uniform bound on the summed height contributions over different primes. In particular the regular functions (7) are local in $p$. Nothing here excludes [the simultaneous large-degree certificates](../heights/SQUARE-PROBES.md#what-follows-and-what-is-still-missing) by itself.

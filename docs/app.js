@@ -350,7 +350,7 @@ function updateHeading(){
  const headings = {
    unified:bareForm ? ['The bare form','One sculpted surface, one handle and three open rims. Scrub the assembly to see how this illustration fits together. The topology of the proposed arithmetic object is open.'] : ['The unified model','Follow the same rational parameter through an elliptic curve, a finite-prime count and a physical swing. Dashed paths show how these examples inform the portrait.'],
    transfer:transfer.reading().view==='atlas'
-     ? ['One point, 46 primes','The 21st multiple of P meets three boundaries. Change the Witt slot to see how the strands separate.']
+     ? ['One point, 48 primes','The 21st multiple of P meets three boundaries. Change the Witt slot to see how the strands separate.']
      : ['Frobenius transfer',transfer.reading().view==='pair'?'Why does 181 count twice? Switch between the counts and watch the copper ring.':'Follow the output points of a jet as Frobenius shifts the sequence.'],
    absolute:['The absolute shtuka',usingPrimeLabels?'At 3/128, three primes meet the boundary. Select a prime to inspect its contact depth.':defaultSummary],
    base:inShell?['The shell analogy','The shell gives places an address. Follow a copper thread to inspect one place, or move a point on a known base to see how its fiber changes.']:['Base, fibers & legs','Compare a family of elliptic curves, a classical shtuka and a pendulum you can measure.'],

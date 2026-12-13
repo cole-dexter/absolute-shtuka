@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What survives a shift? · Shtuka Observatory</title>
+<link rel="icon" type="image/svg+xml" href="./media/observatory.svg">
+<link rel="stylesheet" href="structure.css">
+<script defer src="structure-model.js"></script>
+<script defer src="structure.js"></script>
+</head>
+<body>
+<header><a href="./index.html#transfer" class="brand"><svg viewBox="0 0 38 38" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="19" cy="19" rx="8" ry="17"/><ellipse cx="19" cy="19" rx="8" ry="17" transform="rotate(60 19 19)"/><ellipse cx="19" cy="19" rx="8" ry="17" transform="rotate(-60 19 19)"/></g><circle cx="19" cy="19" r="2.4" fill="currentColor"/></svg>Shtuka Observatory</a>
+<a href="./index.html#unified" class="back">Unified model →</a></header>
+<main>
+<div class="intro"><div><div class="eyebrow">Arithmetic jets &nbsp; / &nbsp; Independent candidate</div>
+<h1>What survives a shift?</h1></div>
+<p>A shift drops the first coordinate, called a ghost, from a jet. How many consecutive coordinates do we need to recover the input up to a multiplier?</p></div>
+<div class="controls">
+<div class="choice" id="groups" role="group" aria-label="Group">
+<button data-group="curve">Elliptic curve</button><button data-group="torus">Torus</button><button data-group="surface" aria-pressed="true">Jacobian</button>
+</div>
+<div class="control"><label for="prime">Prime</label><select id="prime"></select></div>
+<div class="control"><span id="shiftlabel">Shifts</span><div class="step" role="group" aria-labelledby="shiftlabel"><button id="less" aria-label="Remove a shift">−</button><output id="shifts">1</output><button id="more" aria-label="Add a shift">+</button></div></div>
+</div>
+<section class="plate" aria-label="Interactive ghost diagram">
+<div class="display">
+<div class="toolbar"><div class="choice" id="mode" role="group" aria-label="Map"><button data-mode="transfer" aria-pressed="true">Transfer</button><button data-mode="quotient">Quotient</button></div>
+<span class="mono" id="tag"></span></div>
+<svg id="diagram" role="img" aria-describedby="caption" viewBox="0 0 730 338"></svg>
+<div class="reader"><div class="readout"><span class="mono">Trace output</span><div id="rows" role="group" aria-label="Output row"></div></div>
+<output id="formula"></output></div>
+</div>
+<div class="facts" aria-live="polite">
+<div class="eyebrow" id="subject"></div>
+<h2 id="headline"></h2>
+<p id="caption"></p>
+<div class="arithmetic"><div><b id="minimum"></b><span>Minimum</span></div><i>÷</i><div><b id="factor"></b><span>Content</span></div><i>=</i><div><b id="cost"></b><span>Normalized</span></div></div>
+<p id="analysis"></p>
+<div class="polynomial"><span class="mono">Frobenius polynomial</span><output id="poly"></output></div>
+</div>
+</section>
+<div class="legend"><span><b>Reading the figure</b> &nbsp; Each strand connects a nonzero input term to its output. The rings are a schematic guide. Select a row to see its exact coefficients.</span>
+<span><b>What is content?</b> &nbsp; The largest common power of the prime in the integral derivative of the quotient. Dividing the minimum by this factor counts the prime once per shift.</span></div>
+
+<section class="corner">
+<div>
+<div class="eyebrow">Reconstruction &nbsp; / &nbsp; Two removal maps</div>
+<h2>Recover the missing corner</h2>
+<p>Start with three groups of tangent vectors and the two maps between them. Erase the prime labels and the common output. Can we recover them?</p>
+<div id="sample" class="choice" role="group" aria-label="Two-prime example"><button data-sample="curve">Curve</button><button data-sample="torus">Torus</button><button data-sample="surface" aria-pressed="true">Jacobian</button></div>
+<button id="recover" aria-expanded="false" aria-controls="calculation">Reveal the calculation</button>
+</div>
+<div class="reconstruction">
+<div class="square" aria-live="polite">
+<div id="pair"></div><span aria-hidden="true">→</span><div id="left"></div>
+<span aria-hidden="true">↓</span><span></span><span class="result" aria-hidden="true">↓</span>
+<div id="right"></div><span class="result" aria-hidden="true">→</span><div id="missing"></div>
+</div>
+<p id="calculation" hidden></p>
+</div>
+</section>
+<section class="mark">
+<div><div class="eyebrow">Two primes &nbsp; / &nbsp; One mark</div><h2>Where did the mark go?</h2>
+<p>On the norm-one torus of ∛2, follow the point (1 − ∛2)² at 5. Including 31 multiplies its reading by −30, which hides the first digit. An extra digit lets us recover it.</p>
+<div class="switches"><label><input id="extra" type="checkbox"> Include 31</label><label><input id="precision" type="checkbox"> Read two digits</label></div>
+<label class="primary"><input id="primary" type="checkbox"> Keep only the part of 2-power order at each prime</label>
+<p class="hint">This family still reduces to the same mark at 5. It matches a genuine point on every finite list of congruences, yet no single global point works everywhere.</p></div>
+<div class="experiment" aria-live="polite"><div class="mono">Mixed output at 5</div>
+<h3 id="visibility"></h3><div id="digits"></div><p id="reason"></p></div>
+</section>
+<section class="scope">
+<div class="eyebrow">What the model can tell us</div>
+<h2>From one prime to a global point</h2>
+<ol>
+<li><b>Established input</b><p>Witt ghosts describe the jet over the rationals. Frobenius links the coordinates after reduction. The formulas here use good primes and integral linear combinations of ghosts.</p></li>
+<li><b>Our derivation</b><p>Removing two primes in either order forces a common comparison on the quotient. The full collection of quotients also tests whether finite matches come from one section.</p></li>
+<li><b>Still open here</b><p>Why should all comparisons have this form? We have no independent global height inequality, spectral proof or identification with Alpöge’s proposed definition.</p></li>
+</ol>
+</section>
+</main>
+<footer><a href="./index.html#research/transfer">← Elliptic transfer</a><a href="./index.html#research/definition">What can we verify? →</a></footer>
+</body>
+</html>

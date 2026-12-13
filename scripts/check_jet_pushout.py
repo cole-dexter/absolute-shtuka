@@ -56,6 +56,8 @@ def check():
     assert verschiebung == [15*i % 25 for i in range(25)]
 
     counts = Counter()
+    normalized = {}
+    units = [c for c in range(25) if c % 5]
     failures = 0
     for a, b in product(range(1, 125, 5), repeat=2):
         chi1, chi2, raw = characters(line, a, b)
@@ -75,11 +77,24 @@ def check():
         assert [i for i, value in enumerate(chi2) if value == ZERO] == list(range(0, 25, 25//size))
         assert set(chi2) == {(0, t, 0, 0) for t in range(0, 25, size)}
         counts[size, len(set(chi2))] += 1
+        if a == 1:
+            # Fix A=1. For every normalized B compute the orbit of the
+            # entire pair of characters under a common differential unit.
+            # Additivity and truncation make one generator at each level enough.
+            pair = (chi2[1][1], chi1[15][1])
+            orbit = frozenset((c*pair[0] % 25, c*pair[1] % 5) for c in units)
+            assert pair not in normalized
+            normalized[pair] = orbit
         if a == 1 and b in (1, 16, 66):
             print(f"A={a}, B={b}: raw={raw[1][1]}u, chi_2(G)={chi2[1][1]}u, "
                   f"chi_1(V_E G)={chi1[15][1]}u.")
     assert counts == {(1, 25): 500, (5, 5): 100, (25, 1): 25}
     assert failures == 10000
+    classes = set(normalized.values())
+    assert len(normalized) == 25 and sorted(map(len, classes)) == [1, 4, 20]
+    assert all(pair in orbit and orbit.issubset(normalized)
+               for pair, orbit in normalized.items())
+    print("25 normalized ordinary lifts give three unit orbits of sizes 1, 4, 20.")
     print(f"Checked 625 lifts on all 25 points. Kernel/image orders: {dict(counts)}.")
     print(f"Omitting inverse Frobenius breaks reduction at {failures} of 15625 inputs.")
 

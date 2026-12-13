@@ -1,4 +1,4 @@
-// Proved first contacts at [21]P. The list is partial. Two composite remainders remain.
+// Proved first contacts at [21]P. The list is partial. One composite remainder remains.
 // p is a decimal string to preserve large primes. Regenerate with scripts/check_atlas.py --emit.
 export const atlasPrimes = [
   {p:'163', label:'1', depth:1},
@@ -43,8 +43,10 @@ export const atlasPrimes = [
   {p:'3484185820996728833', label:'0', depth:1},
   {p:'22838855192415533413', label:'0', depth:1},
   {p:'69872420425594175678899', label:'∞', depth:1},
+  {p:'183410243820835474056645401', label:'0', depth:1},
   {p:'17692334208721875306708515633921', label:'0', depth:1},
   {p:'532348455724351149647711185897380877', label:'1', depth:1},
   {p:'669968693920945904204402925984733909', label:'∞', depth:1},
   {p:'48778668631711189134171854777690867562819769', label:'∞', depth:1},
+  {p:'83633909320877287212432101988347054060421019193828269039095263435848027065963659158234489637139508763257539535559011', label:'0', depth:1},
 ];

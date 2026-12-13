@@ -1,4 +1,4 @@
-# One mark, three boundary values and 46 verified primes
+# One mark, three boundary values and 48 verified primes
 
 [Explore the contact atlas](https://cole-dexter.github.io/absolute-shtuka/#transfer/atlas) · [Compare two primes](https://cole-dexter.github.io/absolute-shtuka/#transfer) · [Research guide](../README.md)
 
@@ -86,11 +86,11 @@ Each bead in the [interactive scene](https://cole-dexter.github.io/absolute-shtu
 
 | Reduction | Verified primes | Remaining part of the first-contact product |
 | --- | ---: | --- |
-| $0$ | 12 | 143-digit composite |
+| $0$ | 14 | 1 |
 | $1$ | 20 | 144-digit composite |
 | $\infty$ | 14 | 1 |
 
-The [prime certificates and exact addition check](../../scripts/check_atlas.py) give 46 verified primes. All but 181 in this sample have depth one. The [independent expansion check](../../scripts/check_slot_orders.py) solves the implicit equations modulo $p^5$ at every sampled prime, including $w(1-w)+6z^3(w-2)^3=0$ at infinity with $w=1/t$. The five total strand counts are **138, 93, 47, 47, 46**. Additional prime factors of the two unresolved pieces could contribute more excess.
+The [prime certificates and exact addition check](../../scripts/check_atlas.py) give 48 verified primes. All but 181 in this sample have depth one. The [independent expansion check](../../scripts/check_slot_orders.py) solves the implicit equations modulo $p^5$ at every sampled prime, including $w(1-w)+6z^3(w-2)^3=0$ at infinity with $w=1/t$. The five total strand counts are **144, 97, 49, 49, 48**. Additional prime factors of the unresolved piece could contribute more excess.
 
 There is also a [matrix measurement](../heights/MATRIX-PROFILE.md) of the same depths. At a first return, evaluation of sections on the quotient curve at the first $n+1$ multiples starting with the origin gives $n$ unit Smith factors and a single factor of valuation $m_p$. Its finite logarithmic gap at parameter $s>0$ is
 $$
@@ -112,7 +112,7 @@ $$
  E_n\le\sum_{d\mid n}E_d=\log Z\le \log H-\log R+\tfrac23\log3 .
  \quad}                                                                  \tag{4}
 $$
-Indeed $(RUZ)^3=36abH$, and $H^2-4ab=(a-b)^2$. This finite inequality needs no asymptotic archimedean approximation. At $n=21$ the exact check gives $U=84$ and $Z=181\,C_*/\operatorname{rad}(C_*)$ with $C_*$ the 286-digit product of the two remaining factors. Treating either composite as a single prime would give an unjustified value for the radical.
+Indeed $(RUZ)^3=36abH$, and $H^2-4ab=(a-b)^2$. This finite inequality needs no asymptotic archimedean approximation. At $n=21$ the exact check gives $U=84$ and $Z=181\,C_*/\operatorname{rad}(C_*)$ with $C_*$ the remaining 144-digit composite. Treating it as a single prime would give an unjustified value for the radical.
 
 **What the new module measures.** From (2),
 $$

@@ -1,5 +1,7 @@
 # Research and viewer guide
 
+[Current reconstruction and its limits](foundations/ABSOLUTE-CANDIDATE.md#what-the-current-construction-explains) · [Conditional orbit bound](heights/TWO-SLOT-BOUND.md) · [Open lifting problem](heights/ARTIN-HASSE.md)
+
 [Project overview](../README.md) · [Open the transfer model](https://cole-dexter.github.io/absolute-shtuka/#transfer) · [Read the proposed definition](foundations/ABSOLUTE-CANDIDATE.md) · [Check the public sources](RESEARCH.md#what-is-public)
 
 The Observatory combines established mathematics, calculations by this project and visual hypotheses. Each research note gives the assumptions for its results. The model of an absolute shtuka is an independent proposal. The announced proofs and definition have yet to be identified in the [public materials we checked](RESEARCH.md#can-we-verify-a-replication).
@@ -14,6 +16,8 @@ The Observatory combines established mathematics, calculations by this project a
 | Reproduce a result | [Run locally](#run-locally) · [Python and Node.js](#reproduce-the-calculations) · [SageMath, PARI/GP and Lean](#independent-research-checks) |
 
 ## Arithmetic jets
+
+**Beyond elliptic curves.** In [What survives a shift?](../docs/structure.html) switch between the elliptic curve, the cubic norm-one torus and a genus-two Jacobian. Select a row to trace its exact coefficients. Compare the transfer and quotient, then include 31 in the mark experiment. Reading two digits restores the lost signal. Keeping just the [2-primary family](descent/QUOTIENT-DESCENT.md#a-family-invisible-at-every-order) removes the signal at every precision. Run `python3 scripts/check_abelian_quotient.py`, `python3 scripts/check_torus_quotient.py` and `python3 scripts/check_translation.py` for the [general transfer](jets/ABELIAN-QUOTIENT.md), [torus tests](jets/TORUS-QUOTIENT.md) and [matrix obstruction](heights/TRANSLATION.md).
 
 **One comparison that works beyond complex multiplication.** Take two consecutive points in arithmetic jet coordinates. How cheaply can we move them back through $r$ Frobenius shifts? Our [classification](jets/JET-TRANSFER.md), illustrated in the [transfer model](https://cole-dexter.github.io/absolute-shtuka/#transfer), gives a unique map at the least multiplier $p^r$ for any elliptic curve over the rationals with good reduction at $p\ge5$. At order two in several primes the minimum is [exactly their product](jets/JET-TRANSFER.md#simultaneous-shifts-give-the-radical-exactly). The same smooth group measures the deformation of the curve and the return of its mark. Try [Two tests at 53](https://cole-dexter.github.io/absolute-shtuka/#research/lift53?digit=37), then change 37 to 47. The geometric component count rises from 53 to 2,809 while the mark leaves the group. This is a candidate within arithmetic jet theory. The global height inequality and the identification with Alpöge’s definition remain open.
 
@@ -230,6 +234,16 @@ python3 scripts/check_stepanov_jets.py
 python3 scripts/check_arithmetic_digits.py
 python3 scripts/check_global_sections.py
 python3 scripts/check_witt_comparison.py
+python3 scripts/check_jet_pushout.py
+python3 scripts/check_inert_pushout.py
+python3 scripts/check_inert_precision.py
+python3 scripts/check_witt_frames.py
+python3 scripts/check_frame_descent.py
+python3 scripts/check_mixed_quotient.py
+python3 scripts/check_field_cost.py
+python3 scripts/check_profinite_frames.py
+python3 scripts/check_frame_spectrum.py
+python3 scripts/check_frame_height.py
 python3 scripts/check_jet_operators.py
 python3 scripts/check_jet_kernel.py
 python3 scripts/check_translated_evaluations.py
@@ -281,6 +295,7 @@ The optional SageMath and PARI/GP scripts check the sextic nearest lifts, cubic 
   sage -python scripts/verify_modular_tower.py
   sage -python scripts/verify_affine_image.py
   sage -python scripts/verify_ks_recovery.py
+  sage -python scripts/verify_empty_corner.py
   gp -fq scripts/verify_average.gp
   gp -fq scripts/verify_ramified_descent.gp
   gp -fq scripts/verify_division_disc.gp

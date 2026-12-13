@@ -35,19 +35,19 @@ export function atlasReading({prime,slot}) {
 
 export function atlasModel({chosen,slot,groups,total}) {
   return {
-    title:'46 known first contacts of the 21st multiple of P',
-    status:'[21]P · 46 primes',
+    title:atlasPrimes.length+' known first contacts of the 21st multiple of P',
+    status:'[21]P · '+atlasPrimes.length+' primes',
     text:'Each bead is a prime where the point first meets the boundary. Its rim tells you where. The gold path follows your prime. Copper marks the extra layer at 181.',
     labels:rims,
     names:['Boundary at zero','Boundary at one','Boundary at infinity'],
     tags:groups.map(group=>group.length+' primes'),
     details:groups.map((group,i)=>{
       const location=['numerator of t','numerator of 1 − t','denominator of t'][i];
-      const tail=['A 143-digit composite remains here.','The factor 181 occurs six times in the numerator of 1 − t. A 144-digit composite remains here.','The first contacts on this rim are fully factored.'][i];
+      const tail=['All first contacts on this rim are known, including a 116-digit prime.','The factor 181 occurs six times in the numerator of 1 − t. A 144-digit composite remains here.','The first contacts on this rim are fully factored.'][i];
       return 'These '+group.length+' primes divide the '+location+' in lowest terms. The smallest is '+group[0].p+'. '+tail;
     }),
-    formula:'Slot '+slot+' · '+total+' strands for 46 primes · order '+chosen.order+' at '+chosen.p,
-    foot:'On Y² = X³ + 576 we take t = (24 − Y)/48. The 46 primes are a verified subset. Two composite factors remain. The counts come from arithmetic. The surface and the spacing are illustrative.'
+    formula:'Slot '+slot+' · '+total+' strands for '+atlasPrimes.length+' primes · order '+chosen.order+' at '+chosen.p,
+    foot:'On Y² = X³ + 576 we take t = (24 − Y)/48. The first contacts over zero and infinity are fully factored. One composite remains over one. The counts come from arithmetic. The surface and the spacing are illustrative.'
   };
 }
 
